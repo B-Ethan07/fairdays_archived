@@ -11,6 +11,35 @@ pub struct Game {
     pub player: Character,
 }
 
+/// Ce qui s'est passé pendant une année. Le moteur ne produit aucun texte :
+/// c'est la couche d'affichage (i18n) qui transforme ces faits en phrases.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LogEvent {
+    PlayerDied {
+        age: u32,
+    },
+    /// `gender` indique s'il s'agit du père (Male) ou de la mère (Female).
+    ParentDied {
+        gender: Gender,
+        name: String,
+        age: u32,
+    },
+    SiblingDied {
+        gender: Gender,
+        name: String,
+        age: u32,
+    },
+    SiblingBorn {
+        gender: Gender,
+        name: String,
+    },
+    Inherited {
+        total: i32,
+        heirs: i32,
+        share: i32,
+    },
+}
+
 /// Fait vieillir une personne d'un an. Renvoie true si elle meurt cette année.
 fn tick(person: &mut Person, rng: &mut impl Rng) -> bool {
     if !person.alive {
@@ -36,7 +65,7 @@ impl Game {
     }
 
     /// Avance d'un an et renvoie ce qui s'est passé (le moteur n'affiche rien).
-    pub fn next_year(&mut self, rng: &mut impl Rng) -> Vec<String> {
+    pub fn next_year(&mut self, rng: &mut impl Rng) -> Vec<LogEvent> {
         let mut log = Vec::new();
         if self.is_over() {
             return log;
@@ -45,37 +74,35 @@ impl Game {
         // Le personnage
         let p = &mut self.player.person;
         if tick(p, rng) {
-            log.push(format!("Tu meurs à {} ans.", p.age));
+            log.push(LogEvent::PlayerDied { age: p.age });
             return log;
         }
 
         // Les parents
         let family = &mut self.player.family;
-        let father_was_alive = family.father.alive;
-        let mother_was_alive = family.mother.alive;
         if tick(&mut family.father, rng) {
-            log.push(format!(
-                "Ton père {} meurt à {} ans.",
-                family.father.name, family.father.age
-            ));
+            log.push(LogEvent::ParentDied {
+                gender: Gender::Male,
+                name: family.father.name.clone(),
+                age: family.father.age,
+            });
         }
         if tick(&mut family.mother, rng) {
-            log.push(format!(
-                "Ta mère {} meurt à {} ans.",
-                family.mother.name, family.mother.age
-            ));
+            log.push(LogEvent::ParentDied {
+                gender: Gender::Female,
+                name: family.mother.name.clone(),
+                age: family.mother.age,
+            });
         }
-        let _ = (father_was_alive, mother_was_alive);
 
         // Les frères et sœurs
         for s in &mut family.siblings {
             if tick(s, rng) {
-                log.push(format!(
-                    "{} {} meurt à {} ans.",
-                    s.sibling_label(),
-                    s.name,
-                    s.age
-                ));
+                log.push(LogEvent::SiblingDied {
+                    gender: s.gender,
+                    name: s.name.clone(),
+                    age: s.age,
+                });
             }
         }
 
@@ -87,11 +114,10 @@ impl Game {
             let look =
                 Appearance::inherit(rng, &family.father.appearance, &family.mother.appearance);
             let baby = Person::new(rng, self.player.culture, gender, 0, look);
-            log.push(format!(
-                "{} {} vient de naître.",
-                baby.sibling_label(),
-                baby.name
-            ));
+            log.push(LogEvent::SiblingBorn {
+                gender: baby.gender,
+                name: baby.name.clone(),
+            });
             family.siblings.push(baby);
         }
 
@@ -103,10 +129,11 @@ impl Game {
             let total = family.estate;
             family.estate = 0;
             self.player.money += share;
-            log.push(format!(
-                "Tes parents ne sont plus. Leur patrimoine ({} deniers) est partagé entre {} héritier(s) : tu reçois {} deniers.",
-                total, heirs, share
-            ));
+            log.push(LogEvent::Inherited {
+                total,
+                heirs,
+                share,
+            });
         }
 
         log

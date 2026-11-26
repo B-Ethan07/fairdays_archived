@@ -1,7 +1,9 @@
 use engine::game::Game;
+use engine::i18n::{self, Lang};
 use std::io::{self, Write};
 
 fn print_birth(game: &Game) {
+    // TODO : localiser aussi ces libellés (parentage, class.label, appearance...)
     let c = &game.player;
     println!("=== Une vie commence ===");
     println!("{}", c.parentage());
@@ -19,13 +21,24 @@ fn print_birth(game: &Game) {
     }
 }
 
+/// Lit `--lang fr|en` dans les arguments. Défaut : français.
+fn lang_from_args() -> Lang {
+    let args: Vec<String> = std::env::args().collect();
+    args.iter()
+        .position(|a| a == "--lang")
+        .and_then(|i| args.get(i + 1))
+        .and_then(|code| Lang::parse(code))
+        .unwrap_or_default()
+}
+
 fn main() {
+    let lang = lang_from_args();
     let mut rng = rand::rng();
     let mut game = Game::new(&mut rng);
     print_birth(&game);
 
     loop {
-        print!("\n[Entrée] pour vieillir d'un an, q pour quitter > ");
+        print!("\n{}", i18n::prompt(lang));
         io::stdout().flush().unwrap();
         let mut input = String::new();
         io::stdin().read_line(&mut input).unwrap();
@@ -35,17 +48,17 @@ fn main() {
 
         let log = game.next_year(&mut rng);
         println!(
-            "\n--- {} ans (argent : {} deniers) ---",
-            game.player.person.age, game.player.money
+            "\n{}",
+            i18n::year_header(game.player.person.age, game.player.money, lang)
         );
         if log.is_empty() {
-            println!("Une année passe sans événement notable.");
+            println!("{}", i18n::no_event(lang));
         }
-        for line in log {
-            println!("{line}");
+        for event in &log {
+            println!("{}", i18n::render(event, lang));
         }
         if game.is_over() {
-            println!("\nFin de la partie.");
+            println!("\n{}", i18n::game_over(lang));
             break;
         }
     }

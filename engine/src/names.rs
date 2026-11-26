@@ -10,8 +10,9 @@ pub enum Gender {
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum Culture {
-    French,
-    English,
+    Aldrenn, // royaume féodal du centre : noms au son "médiéval classique"
+    Korvash, // clans du nord, rudes : noms courts et durs
+    Selvane, // cités marchandes du sud : noms plus chantants
 }
 
 impl Gender {
@@ -22,7 +23,9 @@ impl Gender {
 
 impl Culture {
     pub fn random(rng: &mut impl Rng) -> Self {
-        *[Culture::French, Culture::English].choose(rng).unwrap()
+        *[Culture::Aldrenn, Culture::Korvash, Culture::Selvane]
+            .choose(rng)
+            .unwrap()
     }
 }
 
@@ -59,10 +62,12 @@ const ENGLISH_FEMALE: &[&str] = &[
 
 pub fn random_name(rng: &mut impl Rng, culture: Culture, gender: Gender) -> String {
     let list = match (culture, gender) {
-        (Culture::French, Gender::Male) => FRENCH_MALE,
-        (Culture::French, Gender::Female) => FRENCH_FEMALE,
-        (Culture::English, Gender::Male) => ENGLISH_MALE,
-        (Culture::English, Gender::Female) => ENGLISH_FEMALE,
+        (Culture::Aldrenn, Gender::Male) => FRENCH_MALE,
+        (Culture::Aldrenn, Gender::Female) => FRENCH_FEMALE,
+        (Culture::Korvash, Gender::Male) => ENGLISH_MALE,
+        (Culture::Korvash, Gender::Female) => ENGLISH_FEMALE,
+        (Culture::Selvane, Gender::Male) => FRENCH_MALE,
+        (Culture::Selvane, Gender::Female) => FRENCH_FEMALE,
     };
     list.choose(rng).unwrap().to_string()
 }
