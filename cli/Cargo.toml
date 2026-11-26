@@ -9,3 +9,4 @@ path = "src/main.rs"
 
 [dependencies]
 engine = { version = "0.1.0", path = "../engine" }
+rand = "0.10.4"
