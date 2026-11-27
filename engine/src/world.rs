@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
-use rand::Rng;
 use rand::seq::IndexedRandom;
+use rand::{Rng, RngExt};
 use serde::Deserialize;
 
 /// Données pures du monde, chargées depuis `engine/data/world.json`.
@@ -23,6 +23,7 @@ pub struct CultureData {
     pub id: String,
     pub names: Names,
     pub subcultures: Vec<SubcultureData>,
+    pub classes: Vec<ClassData>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -39,6 +40,24 @@ pub struct SubcultureData {
     pub initial_bonus: Bonus,
 }
 
+/// Une classe sociale d'une culture (l'échelle sociale diffère d'un peuple à l'autre).
+#[derive(Debug, Deserialize)]
+pub struct ClassData {
+    pub id: String,
+    pub weight: u32,
+    /// 0 = bas de l'échelle. Servira à la mobilité sociale.
+    pub rank: u32,
+    pub estate_min: i32,
+    pub estate_max: i32,
+}
+
+impl ClassData {
+    /// Patrimoine de départ de la famille, en deniers.
+    pub fn starting_estate(&self, rng: &mut impl Rng) -> i32 {
+        rng.random_range(self.estate_min..=self.estate_max)
+    }
+}
+
 /// Multiplicateurs de départ. Les noms de champs correspondent aux clés du JSON.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Bonus {
@@ -50,6 +69,13 @@ pub struct Bonus {
 }
 
 impl CultureData {
+    /// Tire une classe sociale selon son `weight`.
+    pub fn random_class(&self, rng: &mut impl Rng) -> &ClassData {
+        self.classes
+            .choose_weighted(rng, |c| c.weight)
+            .expect("une culture doit avoir au moins une classe de poids > 0")
+    }
+
     /// Tire une sous-culture selon son `weight`.
     pub fn random_subculture(&self, rng: &mut impl Rng) -> &SubcultureData {
         self.subcultures
@@ -137,6 +163,50 @@ mod tests {
                         c.id,
                         s.id
                     );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn les_classes_sociales_sont_valides() {
+        for c in &world().cultures {
+            assert!(!c.classes.is_empty(), "{} sans classe sociale", c.id);
+            let mut ids = HashSet::new();
+            let mut total = 0;
+            for cl in &c.classes {
+                assert!(
+                    ids.insert(cl.id.as_str()),
+                    "{} : classe en double {}",
+                    c.id,
+                    cl.id
+                );
+                assert!(
+                    cl.estate_min <= cl.estate_max,
+                    "{}.{} : patrimoine inversé",
+                    c.id,
+                    cl.id
+                );
+                assert!(
+                    cl.estate_min >= 0,
+                    "{}.{} : patrimoine négatif",
+                    c.id,
+                    cl.id
+                );
+                total += cl.weight;
+            }
+            assert!(total > 0, "{} : poids total des classes nul", c.id);
+        }
+    }
+
+    #[test]
+    fn le_patrimoine_tire_reste_dans_la_fourchette() {
+        let mut rng = rand::rng();
+        for c in &world().cultures {
+            for cl in &c.classes {
+                for _ in 0..50 {
+                    let e = cl.starting_estate(&mut rng);
+                    assert!((cl.estate_min..=cl.estate_max).contains(&e));
                 }
             }
         }

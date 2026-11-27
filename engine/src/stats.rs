@@ -2,7 +2,7 @@ use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::{Lang, t};
-use crate::world::Bonus;
+use crate::world::{Bonus, world};
 
 pub const STAT_MIN: i32 = 0;
 pub const STAT_MAX: i32 = 100;
@@ -46,6 +46,15 @@ impl Stat {
     /// Nom affiché ("Apparence" pour `Looks`).
     pub fn label(&self, lang: Lang) -> String {
         t(lang, &format!("stats.{}.name", self.id()), &[])
+    }
+
+    /// Peut-on l'entraîner ? (champ `trainable` de `world.json`)
+    pub fn is_trainable(&self) -> bool {
+        world()
+            .stats
+            .iter()
+            .find(|s| s.id == self.id())
+            .is_some_and(|s| s.trainable)
     }
 
     pub fn description(&self, lang: Lang) -> String {
@@ -99,6 +108,12 @@ impl Stats {
             let base: i32 = rng.random_range(BASE_MIN..=BASE_MAX);
             (base as f32 * bonus.for_stat(stat)).round() as i32
         })
+    }
+
+    /// Multiplicateur de la probabilité de mourir selon le Physique :
+    /// 1,5 à 0 ; 1,0 à 50 ; 0,5 à 100.
+    pub fn death_factor(&self) -> f64 {
+        1.5 - self.physical as f64 / 100.0
     }
 
     pub fn get(&self, stat: Stat) -> i32 {
@@ -264,5 +279,22 @@ mod tests {
         assert_eq!(bonus.for_stat(Stat::Physical), bonus.physical);
         assert_eq!(bonus.for_stat(Stat::Magic), bonus.magic);
         assert!(bonus.for_stat(Stat::Physical) > bonus.for_stat(Stat::Magic));
+    }
+
+    #[test]
+    fn le_physique_module_la_mortalite() {
+        let mut s = Stats::uniform(50);
+        assert!((s.death_factor() - 1.0).abs() < 1e-9);
+        s.set(Stat::Physical, 0);
+        assert!((s.death_factor() - 1.5).abs() < 1e-9);
+        s.set(Stat::Physical, 100);
+        assert!((s.death_factor() - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn tous_les_stats_sont_entrainables() {
+        for stat in Stat::ALL {
+            assert!(stat.is_trainable(), "{}", stat.id());
+        }
     }
 }

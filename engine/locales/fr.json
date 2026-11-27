@@ -50,6 +50,14 @@
           "type": "Diplomate spirituel / Sage",
           "trait_narrative": "Très adaptable. Sujet à l'instabilité émotionnelle (vulnérabilité au stress)."
         }
+      },
+      "classes": {
+        "temple_servant": "serviteurs du temple",
+        "highland_herder": "bergers des hautes terres",
+        "sanctuary_artisan": "artisans des sanctuaires",
+        "temple_guard": "gardes du culte",
+        "priest": "prêtres",
+        "high_clergy": "haut clergé"
       }
     },
     "iron_khanate": {
@@ -66,6 +74,14 @@
           "type": "Seigneur de guerre / Barbare",
           "trait_narrative": "Endurance exceptionnelle et force brute. A du mal avec les règles sociales complexes."
         }
+      },
+      "classes": {
+        "camp_servant": "serviteurs de camp",
+        "herder": "éleveurs",
+        "warrior": "guerriers",
+        "war_smith": "forgerons de guerre",
+        "war_captain": "capitaines de guerre",
+        "khan_kin": "lignée du Khan"
       }
     },
     "verridian_imperium": {
@@ -82,6 +98,14 @@
           "type": "Administrateur / Noble",
           "trait_narrative": "Fort potentiel d'ascension sociale. Extrêmement dépendant des systèmes structurés."
         }
+      },
+      "classes": {
+        "laborer": "journaliers",
+        "clerk": "scribes et commis",
+        "tradesman": "artisans et boutiquiers",
+        "magistrate": "fonctionnaires",
+        "officer": "officiers",
+        "senatorial": "noblesse sénatoriale"
       }
     },
     "azure_archipelago": {
@@ -98,6 +122,14 @@
           "type": "Marchand / Courtier",
           "trait_narrative": "Très adaptable et habile dans la négociation entre cultures. Facilement influencé par les variations du marché."
         }
+      },
+      "classes": {
+        "dockworker": "dockers et matelots",
+        "fisher": "pêcheurs",
+        "artisan": "artisans",
+        "trader": "marchands",
+        "ship_captain": "capitaines de navire",
+        "trading_house": "maisons de commerce"
       }
     },
     "eldhor": {
@@ -114,6 +146,14 @@
           "type": "Gardien / Sage / Mystique",
           "trait_narrative": "Profondément lié à la nature. Fortes capacités défensives. Résiste à la corruption extérieure."
         }
+      },
+      "classes": {
+        "forager": "cueilleurs et bûcherons",
+        "hunter": "chasseurs",
+        "woodcrafter": "artisans du bois",
+        "warden": "gardiens des bois",
+        "tree_sage": "sages des Arbres",
+        "clan_lord": "seigneurs de clan"
       }
     }
   },
@@ -122,7 +162,11 @@
     "begin": "[Entrée] pour commencer ta vie > ",
     "no_event": "Une année passe sans événement notable.",
     "game_over": "Fin de la partie.",
-    "year_header": "--- {age} ans (argent : {money} deniers) ---"
+    "year_header": "--- {age} ans (argent : {money} deniers) ---",
+    "train_header": "Que veux-tu entraîner cette année ?",
+    "train_option": "  {n}. {name} : {value}",
+    "train_prompt": "Choix [1-5], [Entrée] pour passer, q pour quitter > ",
+    "invalid_choice": "Choix invalide."
   },
   "event": {
     "player_died": "Tu meurs à {age} ans.",
@@ -141,7 +185,9 @@
     "inherited": {
       "one": "Tes parents ne sont plus. Tu hérites seul de leur patrimoine : {share} deniers.",
       "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
-    }
+    },
+    "stat_improved": "Tu t'entraînes : {stat} +{gain} (maintenant {value}).",
+    "stat_at_max": "Tu t'entraînes, mais {stat} est déjà au maximum."
   },
   "lore": {
     "title": "Le monde après Aythos",
@@ -166,7 +212,7 @@
   },
   "birth": {
     "title": "=== Une vie commence ===",
-    "status": "Statut : famille de {class}",
+    "status": "Milieu familial : {class}",
     "appearance": "Apparence : {text}",
     "father": "Père : {text}",
     "mother": "Mère : {text}",

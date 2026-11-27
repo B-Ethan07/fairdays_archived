@@ -1,10 +1,12 @@
 use engine::game::Game;
 use engine::i18n::{self, t, Lang};
 use engine::lore;
+use engine::social;
+use engine::stats::Stat;
 use std::io::{self, Write};
 
 fn print_birth(game: &Game, lang: Lang) {
-    // TODO : class.label(), appearance.describe(), summary() et parentage()
+    // TODO : appearance.describe(), summary() et parentage()
     // renvoient encore du français : à passer dans les fichiers de langue.
     let c = &game.player;
     println!("{}", t(lang, "birth.title", &[]));
@@ -19,7 +21,7 @@ fn print_birth(game: &Game, lang: Lang) {
         t(
             lang,
             "birth.status",
-            &[("class", c.class.label().to_string())]
+            &[("class", social::label(lang, c.culture, &c.class))]
         )
     );
     println!(
@@ -71,8 +73,7 @@ fn print_intro(lang: Lang) {
     }
     print!("\n{}", lore::continue_prompt(lang));
     io::stdout().flush().unwrap();
-    let mut wait = String::new();
-    io::stdin().read_line(&mut wait).unwrap();
+    read_line();
     println!();
 }
 
@@ -90,6 +91,73 @@ fn has_flag(flag: &str) -> bool {
     std::env::args().any(|a| a == flag)
 }
 
+/// Lit une ligne. Si l'entrée est fermée (Ctrl+Z / Ctrl+D), renvoie "q" pour quitter.
+fn read_line() -> String {
+    let mut input = String::new();
+    match io::stdin().read_line(&mut input) {
+        Ok(0) | Err(_) => "q".to_string(),
+        Ok(_) => input.trim().to_string(),
+    }
+}
+
+enum Action {
+    Quit,
+    /// Vieillir d'un an, en entraînant éventuellement un stat.
+    Age(Option<Stat>),
+}
+
+/// Demande au joueur ce qu'il fait cette année.
+fn ask_action(game: &Game, lang: Lang) -> Action {
+    if !game.can_train() {
+        print!("\n{}", i18n::prompt(lang));
+        io::stdout().flush().unwrap();
+        return if read_line() == "q" {
+            Action::Quit
+        } else {
+            Action::Age(None)
+        };
+    }
+
+    let all = Stat::ALL;
+    println!("\n{}", t(lang, "ui.train_header", &[]));
+    for (i, stat) in all.iter().enumerate() {
+        println!(
+            "{}",
+            t(
+                lang,
+                "ui.train_option",
+                &[
+                    ("n", (i + 1).to_string()),
+                    ("name", stat.label(lang)),
+                    ("value", game.player.stats.get(*stat).to_string()),
+                ]
+            )
+        );
+    }
+
+    loop {
+        print!("{}", t(lang, "ui.train_prompt", &[]));
+        io::stdout().flush().unwrap();
+        let input = read_line();
+        if input == "q" {
+            return Action::Quit;
+        }
+        if input.is_empty() {
+            return Action::Age(None);
+        }
+        let choice = input
+            .parse::<usize>()
+            .ok()
+            .and_then(|n| n.checked_sub(1))
+            .and_then(|i| all.get(i))
+            .copied();
+        match choice {
+            Some(stat) => return Action::Age(Some(stat)),
+            None => println!("{}", t(lang, "ui.invalid_choice", &[])),
+        }
+    }
+}
+
 fn main() {
     let lang = lang_from_args();
     if !has_flag("--skip-intro") {
@@ -101,15 +169,12 @@ fn main() {
     print_birth(&game, lang);
 
     loop {
-        print!("\n{}", i18n::prompt(lang));
-        io::stdout().flush().unwrap();
-        let mut input = String::new();
-        io::stdin().read_line(&mut input).unwrap();
-        if input.trim() == "q" {
-            break;
-        }
+        let training = match ask_action(&game, lang) {
+            Action::Quit => break,
+            Action::Age(training) => training,
+        };
 
-        let log = game.next_year(&mut rng);
+        let log = game.next_year(&mut rng, training);
         println!(
             "\n{}",
             i18n::year_header(game.player.person.age, game.player.money, lang)

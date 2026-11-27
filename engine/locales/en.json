@@ -50,6 +50,14 @@
           "type": "Spiritual Diplomat / Sage",
           "trait_narrative": "Highly adaptable. Prone to emotional instability (stress vulnerability)."
         }
+      },
+      "classes": {
+        "temple_servant": "temple servants",
+        "highland_herder": "highland herders",
+        "sanctuary_artisan": "sanctuary artisans",
+        "temple_guard": "temple guards",
+        "priest": "priests",
+        "high_clergy": "high clergy"
       }
     },
     "iron_khanate": {
@@ -66,6 +74,14 @@
           "type": "Warlord / Barbarian",
           "trait_narrative": "Exceptional stamina and brute strength. Struggles with complex societal rules."
         }
+      },
+      "classes": {
+        "camp_servant": "camp servants",
+        "herder": "herders",
+        "warrior": "warriors",
+        "war_smith": "war smiths",
+        "war_captain": "war captains",
+        "khan_kin": "the Khan's kin"
       }
     },
     "verridian_imperium": {
@@ -82,6 +98,14 @@
           "type": "Administrator / Noble",
           "trait_narrative": "High social climbing potential. Extremely reliant on structured systems."
         }
+      },
+      "classes": {
+        "laborer": "day laborers",
+        "clerk": "clerks and scribes",
+        "tradesman": "tradesmen and shopkeepers",
+        "magistrate": "magistrates",
+        "officer": "officers",
+        "senatorial": "senatorial nobility"
       }
     },
     "azure_archipelago": {
@@ -98,6 +122,14 @@
           "type": "Merchant / Broker",
           "trait_narrative": "Highly adaptable and skilled in cross-cultural negotiation. Easily influenced by market shifts."
         }
+      },
+      "classes": {
+        "dockworker": "dockworkers and sailors",
+        "fisher": "fishers",
+        "artisan": "artisans",
+        "trader": "traders",
+        "ship_captain": "ship captains",
+        "trading_house": "trading houses"
       }
     },
     "eldhor": {
@@ -114,6 +146,14 @@
           "type": "Guardian / Sage/Mystic",
           "trait_narrative": "Deeply connected to nature. Strong defensive capabilities. Resistant to outside corruption."
         }
+      },
+      "classes": {
+        "forager": "foragers and woodcutters",
+        "hunter": "hunters",
+        "woodcrafter": "woodcrafters",
+        "warden": "forest wardens",
+        "tree_sage": "sages of the Trees",
+        "clan_lord": "clan lords"
       }
     }
   },
@@ -122,7 +162,11 @@
     "begin": "[Enter] to begin your life > ",
     "no_event": "A year passes without anything notable happening.",
     "game_over": "Game over.",
-    "year_header": "--- Age {age} (money: {money} deniers) ---"
+    "year_header": "--- Age {age} (money: {money} deniers) ---",
+    "train_header": "What do you want to train this year?",
+    "train_option": "  {n}. {name}: {value}",
+    "train_prompt": "Choice [1-5], [Enter] to skip, q to quit > ",
+    "invalid_choice": "Invalid choice."
   },
   "event": {
     "player_died": "You die at the age of {age}.",
@@ -141,7 +185,9 @@
     "inherited": {
       "one": "Your parents are gone. You inherit their entire estate alone: {share} deniers.",
       "other": "Your parents are gone. Their estate ({total} deniers) is split between {heirs} heirs: you receive {share} deniers."
-    }
+    },
+    "stat_improved": "You train hard: {stat} +{gain} (now {value}).",
+    "stat_at_max": "You train, but {stat} is already at its maximum."
   },
   "lore": {
     "title": "The World After Aythos",
@@ -166,7 +212,7 @@
   },
   "birth": {
     "title": "=== A life begins ===",
-    "status": "Status: {class} family",
+    "status": "Family background: {class}",
     "appearance": "Appearance: {text}",
     "father": "Father: {text}",
     "mother": "Mother: {text}",

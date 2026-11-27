@@ -118,6 +118,50 @@
             "magic": 1.0
           }
         }
+      ],
+      "classes": [
+        {
+          "id": "temple_servant",
+          "weight": 30,
+          "rank": 0,
+          "estate_min": 5,
+          "estate_max": 20
+        },
+        {
+          "id": "highland_herder",
+          "weight": 30,
+          "rank": 1,
+          "estate_min": 15,
+          "estate_max": 60
+        },
+        {
+          "id": "sanctuary_artisan",
+          "weight": 15,
+          "rank": 2,
+          "estate_min": 50,
+          "estate_max": 180
+        },
+        {
+          "id": "temple_guard",
+          "weight": 8,
+          "rank": 3,
+          "estate_min": 100,
+          "estate_max": 350
+        },
+        {
+          "id": "priest",
+          "weight": 12,
+          "rank": 3,
+          "estate_min": 150,
+          "estate_max": 500
+        },
+        {
+          "id": "high_clergy",
+          "weight": 5,
+          "rank": 4,
+          "estate_min": 1500,
+          "estate_max": 6000
+        }
       ]
     },
     {
@@ -201,6 +245,50 @@
             "charisma": 1.0,
             "magic": 0.5
           }
+        }
+      ],
+      "classes": [
+        {
+          "id": "camp_servant",
+          "weight": 20,
+          "rank": 0,
+          "estate_min": 3,
+          "estate_max": 15
+        },
+        {
+          "id": "herder",
+          "weight": 35,
+          "rank": 1,
+          "estate_min": 15,
+          "estate_max": 70
+        },
+        {
+          "id": "warrior",
+          "weight": 28,
+          "rank": 2,
+          "estate_min": 40,
+          "estate_max": 150
+        },
+        {
+          "id": "war_smith",
+          "weight": 7,
+          "rank": 2,
+          "estate_min": 60,
+          "estate_max": 200
+        },
+        {
+          "id": "war_captain",
+          "weight": 8,
+          "rank": 3,
+          "estate_min": 200,
+          "estate_max": 800
+        },
+        {
+          "id": "khan_kin",
+          "weight": 2,
+          "rank": 4,
+          "estate_min": 1500,
+          "estate_max": 6000
         }
       ]
     },
@@ -286,6 +374,50 @@
             "magic": 0.9
           }
         }
+      ],
+      "classes": [
+        {
+          "id": "laborer",
+          "weight": 35,
+          "rank": 0,
+          "estate_min": 5,
+          "estate_max": 25
+        },
+        {
+          "id": "clerk",
+          "weight": 25,
+          "rank": 1,
+          "estate_min": 40,
+          "estate_max": 150
+        },
+        {
+          "id": "tradesman",
+          "weight": 18,
+          "rank": 1,
+          "estate_min": 60,
+          "estate_max": 220
+        },
+        {
+          "id": "magistrate",
+          "weight": 12,
+          "rank": 2,
+          "estate_min": 200,
+          "estate_max": 800
+        },
+        {
+          "id": "officer",
+          "weight": 6,
+          "rank": 2,
+          "estate_min": 150,
+          "estate_max": 600
+        },
+        {
+          "id": "senatorial",
+          "weight": 4,
+          "rank": 4,
+          "estate_min": 2000,
+          "estate_max": 9000
+        }
       ]
     },
     {
@@ -370,6 +502,50 @@
             "magic": 1.0
           }
         }
+      ],
+      "classes": [
+        {
+          "id": "dockworker",
+          "weight": 35,
+          "rank": 0,
+          "estate_min": 5,
+          "estate_max": 30
+        },
+        {
+          "id": "fisher",
+          "weight": 25,
+          "rank": 0,
+          "estate_min": 10,
+          "estate_max": 60
+        },
+        {
+          "id": "artisan",
+          "weight": 15,
+          "rank": 1,
+          "estate_min": 60,
+          "estate_max": 220
+        },
+        {
+          "id": "trader",
+          "weight": 15,
+          "rank": 2,
+          "estate_min": 150,
+          "estate_max": 700
+        },
+        {
+          "id": "ship_captain",
+          "weight": 7,
+          "rank": 3,
+          "estate_min": 400,
+          "estate_max": 1500
+        },
+        {
+          "id": "trading_house",
+          "weight": 3,
+          "rank": 4,
+          "estate_min": 3000,
+          "estate_max": 12000
+        }
       ]
     },
     {
@@ -453,6 +629,50 @@
             "charisma": 1.0,
             "magic": 1.8
           }
+        }
+      ],
+      "classes": [
+        {
+          "id": "forager",
+          "weight": 35,
+          "rank": 0,
+          "estate_min": 5,
+          "estate_max": 30
+        },
+        {
+          "id": "hunter",
+          "weight": 25,
+          "rank": 1,
+          "estate_min": 15,
+          "estate_max": 70
+        },
+        {
+          "id": "woodcrafter",
+          "weight": 15,
+          "rank": 1,
+          "estate_min": 50,
+          "estate_max": 180
+        },
+        {
+          "id": "warden",
+          "weight": 12,
+          "rank": 2,
+          "estate_min": 100,
+          "estate_max": 400
+        },
+        {
+          "id": "tree_sage",
+          "weight": 9,
+          "rank": 3,
+          "estate_min": 150,
+          "estate_max": 600
+        },
+        {
+          "id": "clan_lord",
+          "weight": 4,
+          "rank": 4,
+          "estate_min": 1500,
+          "estate_max": 6000
         }
       ]
     }

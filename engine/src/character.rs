@@ -4,9 +4,8 @@ use serde::{Deserialize, Serialize};
 use crate::appearance::Appearance;
 use crate::names::{Culture, Gender};
 use crate::person::Person;
-use crate::social::SocialClass;
 use crate::stats::Stats;
-use crate::world::SubcultureData;
+use crate::world::{ClassData, SubcultureData};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Family {
@@ -22,7 +21,8 @@ pub struct Character {
     pub culture: Culture,
     /// Identifiant de la sous-culture (dans `world.json`), ex. "solgard" ou "common".
     pub subculture: String,
-    pub class: SocialClass,
+    /// Identifiant de la classe sociale de la famille, propre à la culture (ex. "priest").
+    pub class: String,
     pub family: Family,
     /// Caractéristiques du personnage (0 à 100). Les parents et la fratrie n'en ont pas.
     pub stats: Stats,
@@ -46,7 +46,7 @@ impl Character {
         let culture = Culture::random(rng);
         let subculture = culture.data().random_subculture(rng);
         let gender = Gender::random(rng);
-        let class = SocialClass::random(rng);
+        let class = culture.data().random_class(rng);
 
         // Parents
         let mother_age: u32 = rng.random_range(17..=35);
@@ -84,7 +84,7 @@ impl Character {
             person,
             culture,
             subculture: subculture.id.clone(),
-            class,
+            class: class.id.clone(),
             family: Family {
                 father,
                 mother,
@@ -106,6 +106,11 @@ impl Character {
             .iter()
             .find(|s| s.id == self.subculture)
             .unwrap_or_else(|| panic!("sous-culture '{}' inconnue", self.subculture))
+    }
+
+    /// Les données de la classe sociale de la famille.
+    pub fn class_data(&self) -> &'static ClassData {
+        crate::social::class_data(self.culture, &self.class)
     }
 
     /// "Mirel, fille de Jean et de Marie"

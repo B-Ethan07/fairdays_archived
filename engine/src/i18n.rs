@@ -95,6 +95,16 @@ fn gender_key(g: Gender) -> &'static str {
 pub fn render(event: &LogEvent, lang: Lang) -> String {
     match event {
         LogEvent::PlayerDied { age } => t(lang, "event.player_died", &[("age", age.to_string())]),
+        LogEvent::StatImproved { stat, gain, value } => t(
+            lang,
+            "event.stat_improved",
+            &[
+                ("stat", stat.label(lang)),
+                ("gain", gain.to_string()),
+                ("value", value.to_string()),
+            ],
+        ),
+        LogEvent::StatAtMax { stat } => t(lang, "event.stat_at_max", &[("stat", stat.label(lang))]),
         LogEvent::ParentDied { gender, name, age } => t(
             lang,
             &format!("event.parent_died.{}", gender_key(*gender)),
@@ -223,6 +233,10 @@ mod tests {
                         let key = format!("cultures.{}.subcultures.{}.{f}", c.id, sc.id);
                         assert!(l.0.contains_key(&key), "{key} ({lang:?})");
                     }
+                }
+                for cl in &c.classes {
+                    let key = format!("cultures.{}.classes.{}", c.id, cl.id);
+                    assert!(l.0.contains_key(&key), "{key} ({lang:?})");
                 }
             }
         }
