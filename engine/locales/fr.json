@@ -160,7 +160,9 @@
       "subcultures": "  Courants :",
       "subculture_line": "    - {name} ({type}) : {trait}"
     },
-    "birth": "Origine : {name} — {location}"
+    "birth": "Origine : {name} — {location}",
+    "birth_subculture": "Courant : {name} — {type}",
+    "birth_trait": "Tempérament : {text}"
   },
   "birth": {
     "title": "=== Une vie commence ===",

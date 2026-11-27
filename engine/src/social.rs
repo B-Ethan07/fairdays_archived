@@ -1,49 +1,56 @@
-use rand::{Rng, RngExt};
-use serde::{Deserialize, Serialize};
+use crate::i18n::{Lang, t};
+use crate::names::Culture;
+use crate::world::ClassData;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SocialClass {
-    Serf,
-    Peasant,
-    Artisan,
-    Merchant,
-    Gentry,
-    Noble,
+// Les classes sociales dépendent de la culture : elles sont décrites dans
+// `data/world.json` (`classes` : poids, rang, patrimoine) et nommées dans
+// `locales/*.json` (`cultures.<culture>.classes.<id>`).
+// Un personnage ne stocke que l'identifiant de sa classe (ex. "priest").
+
+/// Les données d'une classe (poids, rang, patrimoine) pour une culture.
+pub fn class_data(culture: Culture, class_id: &str) -> &'static ClassData {
+    culture
+        .data()
+        .classes
+        .iter()
+        .find(|c| c.id == class_id)
+        .unwrap_or_else(|| panic!("classe '{class_id}' inconnue pour {}", culture.id()))
 }
 
-impl SocialClass {
-    pub fn random(rng: &mut impl Rng) -> Self {
-        match rng.random_range(0..100) {
-            0..=39 => SocialClass::Serf,
-            40..=69 => SocialClass::Peasant,
-            70..=81 => SocialClass::Artisan,
-            82..=89 => SocialClass::Merchant,
-            90..=97 => SocialClass::Gentry,
-            _ => SocialClass::Noble,
+/// Nom de la classe, au pluriel et en minuscules ("serviteurs du temple").
+pub fn label(lang: Lang, culture: Culture, class_id: &str) -> String {
+    t(
+        lang,
+        &format!("cultures.{}.classes.{class_id}", culture.id()),
+        &[],
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chaque_classe_a_ses_donnees_et_son_nom() {
+        for culture in Culture::ALL {
+            for class in &culture.data().classes {
+                assert_eq!(class_data(culture, &class.id).id, class.id);
+                for lang in [Lang::Fr, Lang::En] {
+                    let nom = label(lang, culture, &class.id);
+                    assert!(!nom.starts_with("cultures."), "nom manquant : {nom}");
+                }
+            }
         }
     }
 
-    pub fn label(&self) -> &'static str {
-        match self {
-            SocialClass::Serf => "serf",
-            SocialClass::Peasant => "paysan libre",
-            SocialClass::Artisan => "artisan",
-            SocialClass::Merchant => "marchand",
-            SocialClass::Gentry => "petite noblesse",
-            SocialClass::Noble => "noble",
+    #[test]
+    fn le_tirage_de_classe_donne_une_classe_de_la_culture() {
+        let mut rng = rand::rng();
+        for culture in Culture::ALL {
+            for _ in 0..100 {
+                let class = culture.data().random_class(&mut rng);
+                assert!(culture.data().classes.iter().any(|c| c.id == class.id));
+            }
         }
-    }
-
-    /// Patrimoine de départ de la famille, en deniers.
-    pub fn starting_estate(&self, rng: &mut impl Rng) -> i32 {
-        let (min, max) = match self {
-            SocialClass::Serf => (5, 20),
-            SocialClass::Peasant => (20, 80),
-            SocialClass::Artisan => (60, 200),
-            SocialClass::Merchant => (150, 600),
-            SocialClass::Gentry => (400, 1500),
-            SocialClass::Noble => (2000, 8000),
-        };
-        rng.random_range(min..=max)
     }
 }

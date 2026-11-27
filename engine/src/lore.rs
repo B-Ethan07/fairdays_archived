@@ -93,6 +93,38 @@ pub fn birth_line(culture: Culture, lang: Lang) -> String {
     )
 }
 
+/// Courant du personnage, seulement si sa culture en a plusieurs (ex. Solgard / Selenia).
+pub fn subculture_line(culture: Culture, subculture_id: &str, lang: Lang) -> Option<String> {
+    if culture.data().subcultures.len() < 2 {
+        return None;
+    }
+    let field = |f: &str| {
+        t(
+            lang,
+            &format!("cultures.{}.subcultures.{subculture_id}.{f}", culture.id()),
+            &[],
+        )
+    };
+    Some(t(
+        lang,
+        "lore.birth_subculture",
+        &[("name", field("name")), ("type", field("type"))],
+    ))
+}
+
+/// Phrase de tempérament de la sous-culture (`trait_narrative`).
+pub fn trait_line(culture: Culture, subculture_id: &str, lang: Lang) -> String {
+    let text = t(
+        lang,
+        &format!(
+            "cultures.{}.subcultures.{subculture_id}.trait_narrative",
+            culture.id()
+        ),
+        &[],
+    );
+    t(lang, "lore.birth_trait", &[("text", text)])
+}
+
 pub fn continue_prompt(lang: Lang) -> String {
     t(lang, "ui.begin", &[])
 }

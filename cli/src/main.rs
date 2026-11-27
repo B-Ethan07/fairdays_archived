@@ -9,6 +9,10 @@ fn print_birth(game: &Game, lang: Lang) {
     let c = &game.player;
     println!("{}", t(lang, "birth.title", &[]));
     println!("{}", lore::birth_line(c.culture, lang));
+    if let Some(line) = lore::subculture_line(c.culture, &c.subculture, lang) {
+        println!("{line}");
+    }
+    println!("{}", lore::trait_line(c.culture, &c.subculture, lang));
     println!("{}", c.parentage());
     println!(
         "{}",
