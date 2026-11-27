@@ -187,7 +187,51 @@
       "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
     },
     "stat_improved": "Tu t'entraînes : {stat} +{gain} (maintenant {value}).",
-    "stat_at_max": "Tu t'entraînes, mais {stat} est déjà au maximum."
+    "stat_at_max": "Tu t'entraînes, mais {stat} est déjà au maximum.",
+    "illness": {
+      "prompt": "Tu tombes malade. Comment réagis-tu ?",
+      "choice_1": "Te reposer et laisser passer la maladie.",
+      "choice_2": "Payer un guérisseur (10 deniers).",
+      "result_1": "Tu te reposes, mais la maladie affaiblit ta santé de 5 points.",
+      "result_2": "Le guérisseur te soigne. Tu perds 2 points de santé et 10 deniers."
+    },
+    "apprenticeship": {
+      "prompt": "Un artisan te propose de devenir son apprenti.",
+      "choice_1": "Accepter l'apprentissage.",
+      "choice_2": "Refuser et suivre ta propre voie.",
+      "result_1": "Tu deviens apprenti et gagnes 5 points d'Intellect.",
+      "result_2": "Tu déclines l'offre d'apprentissage."
+    },
+    "graduation": {
+      "prompt": "Tu as 18 ans et remplis les conditions requises : ton maître te propose de terminer ton apprentissage.",
+      "choice_1": "Accepter la graduation.",
+      "choice_2": "Poursuivre l'apprentissage.",
+      "result_1": "Tu termines ton apprentissage et deviens diplômé.",
+      "result_2": "Tu choisis de poursuivre ton apprentissage."
+    },
+    "apprenticeship_income": "Ton travail d'apprenti te rapporte {amount} deniers.",
+    "graduate_income": "Ton travail de diplômé te rapporte {amount} deniers.",
+    "marriage": {
+      "prompt": "Une occasion de mariage se présente.",
+      "choice_1": "Accepter le mariage.",
+      "choice_2": "Décliner la proposition.",
+      "result_1": "Tu te maries : ton Charisme augmente de 2 et ta réputation de 3.",
+      "result_2": "Tu déclines la proposition de mariage."
+    },
+    "family_debt": {
+      "prompt": "Ta famille te demande de l'aide pour régler une dette.",
+      "choice_1": "Payer 10 deniers pour l'aider.",
+      "choice_2": "Refuser de payer.",
+      "result_1": "Tu aides ta famille : tu perds 10 deniers et gagnes 1 point de réputation.",
+      "result_2": "Tu refuses. Ta réputation baisse de 2 points."
+    },
+    "magic_encounter": {
+      "prompt": "Une force magique étrange t'appelle dans les bois.",
+      "choice_1": "T'approcher et tenter de comprendre.",
+      "choice_2": "Fuir et te mettre à l'abri.",
+      "result_1": "La magie t'imprègne : Magie +5, santé -5.",
+      "result_2": "Tu t'échappes, mais l'expérience renforce ton Physique de 1 point."
+    }
   },
   "lore": {
     "title": "Le monde après Aythos",

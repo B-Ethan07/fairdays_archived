@@ -158,6 +158,27 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
     }
 }
 
+fn ask_event_choice(event: engine::event::LifeEvent, lang: Lang) -> u8 {
+    println!("{}", i18n::life_event_prompt(event, lang));
+    for choice in 0..2 {
+        println!(
+            "  {}. {}",
+            choice + 1,
+            i18n::life_event_choice(event, choice, lang)
+        );
+    }
+
+    loop {
+        print!("{}", t(lang, "ui.event_choice_prompt", &[]));
+        io::stdout().flush().unwrap();
+        match read_line().parse::<u8>() {
+            Ok(1) => return 0,
+            Ok(2) => return 1,
+            _ => println!("{}", t(lang, "ui.invalid_choice", &[])),
+        }
+    }
+}
+
 fn main() {
     let lang = lang_from_args();
     if !has_flag("--skip-intro") {
@@ -179,11 +200,18 @@ fn main() {
             "\n{}",
             i18n::year_header(game.player.person.age, game.player.money, lang)
         );
-        if log.is_empty() {
+        if log.is_empty() && game.pending_event().is_none() {
             println!("{}", i18n::no_event(lang));
         }
         for event in &log {
             println!("{}", i18n::render(event, lang));
+        }
+        if let Some(event) = game.pending_event() {
+            let choice = ask_event_choice(event, lang);
+            match game.resolve_event_choice(choice) {
+                Ok(result) => println!("{}", i18n::render(&result, lang)),
+                Err(_) => unreachable!("the CLI only submits valid event choices"),
+            }
         }
         if game.is_over() {
             println!("\n{}", i18n::game_over(lang));

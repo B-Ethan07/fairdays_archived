@@ -29,6 +29,12 @@ pub struct Character {
     pub health: i32,
     pub money: i32,
     pub reputation: i32,
+    #[serde(default)]
+    pub married: bool,
+    #[serde(default)]
+    pub apprenticed: bool,
+    #[serde(default)]
+    pub graduated: bool,
 }
 
 // "de Jean" mais "d'Agnès"
@@ -95,6 +101,9 @@ impl Character {
             health: 100,
             money: 0,
             reputation: 0,
+            married: false,
+            apprenticed: false,
+            graduated: false,
         }
     }
 

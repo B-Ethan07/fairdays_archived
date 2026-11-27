@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::appearance::Appearance;
 use crate::character::Character;
+use crate::event::LifeEvent;
 use crate::names::Gender;
 use crate::person::Person;
 use crate::stats::Stat;
@@ -12,10 +13,14 @@ pub const TRAINING_MIN_AGE: u32 = 6;
 /// Gain tiré au hasard à chaque entraînement.
 pub const TRAINING_GAIN_MIN: i32 = 1;
 pub const TRAINING_GAIN_MAX: i32 = 3;
+/// Le joueur subit un quart de la mortalité normale.
+const PLAYER_MORTALITY_MULTIPLIER: f64 = 0.25;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Game {
     pub player: Character,
+    #[serde(default)]
+    pending_event: Option<LifeEvent>,
 }
 
 /// Ce qui s'est passé pendant une année. Le moteur ne produit aucun texte :
@@ -55,6 +60,34 @@ pub enum LogEvent {
     StatAtMax {
         stat: Stat,
     },
+    ApprenticeshipIncome {
+        amount: i32,
+    },
+    GraduateIncome {
+        amount: i32,
+    },
+    LifeEventResolved {
+        event: LifeEvent,
+        choice: u8,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EventChoiceError {
+    NoPendingEvent,
+    InvalidChoice,
+}
+
+fn pay_annual_income(player: &mut Character) -> Option<LogEvent> {
+    if player.graduated {
+        player.money += 10;
+        Some(LogEvent::GraduateIncome { amount: 10 })
+    } else if player.apprenticed {
+        player.money += 5;
+        Some(LogEvent::ApprenticeshipIncome { amount: 5 })
+    } else {
+        None
+    }
 }
 
 /// Fait vieillir une personne d'un an. Renvoie true si elle meurt cette année.
@@ -72,11 +105,97 @@ fn tick(person: &mut Person, rng: &mut impl Rng, death_factor: f64) -> bool {
     false
 }
 
+fn player_death_factor(stats: &crate::stats::Stats) -> f64 {
+    stats.death_factor() * PLAYER_MORTALITY_MULTIPLIER
+}
+
 impl Game {
     pub fn new(rng: &mut impl Rng) -> Self {
         Game {
             player: Character::born(rng),
+            pending_event: None,
         }
+    }
+
+    pub fn pending_event(&self) -> Option<LifeEvent> {
+        self.pending_event
+    }
+
+    pub fn resolve_event_choice(&mut self, choice: u8) -> Result<LogEvent, EventChoiceError> {
+        let event = self.pending_event.ok_or(EventChoiceError::NoPendingEvent)?;
+        if choice > 1 {
+            return Err(EventChoiceError::InvalidChoice);
+        }
+
+        match (event, choice) {
+            (LifeEvent::Illness, 0) => {
+                self.player.health = (self.player.health - 5).max(0);
+            }
+            (LifeEvent::Illness, 1) => {
+                self.player.money -= 10;
+                self.player.health = (self.player.health - 2).max(0);
+            }
+            (LifeEvent::Apprenticeship, 0) => {
+                self.player.apprenticed = true;
+                self.player.stats.add(Stat::Intellect, 5);
+            }
+            (LifeEvent::Apprenticeship, 1) => {}
+            (LifeEvent::Graduation, 0) => {
+                self.player.graduated = true;
+            }
+            (LifeEvent::Graduation, 1) => {}
+            (LifeEvent::Marriage, 0) => {
+                self.player.married = true;
+                self.player.stats.add(Stat::Charisma, 2);
+                self.player.reputation += 3;
+            }
+            (LifeEvent::Marriage, 1) => {}
+            (LifeEvent::FamilyDebt, 0) => {
+                self.player.money -= 10;
+                self.player.reputation += 1;
+            }
+            (LifeEvent::FamilyDebt, 1) => {
+                self.player.reputation -= 2;
+            }
+            (LifeEvent::MagicEncounter, 0) => {
+                self.player.stats.add(Stat::Magic, 5);
+                self.player.health = (self.player.health - 5).max(0);
+            }
+            (LifeEvent::MagicEncounter, 1) => {
+                self.player.stats.add(Stat::Physical, 1);
+            }
+            _ => unreachable!("choice was validated"),
+        }
+
+        self.pending_event = None;
+        Ok(LogEvent::LifeEventResolved { event, choice })
+    }
+
+    fn available_life_events(&self) -> Vec<LifeEvent> {
+        let age = self.player.person.age;
+        let mut available = vec![LifeEvent::Illness];
+        let qualifies_for_apprenticeship = self.player.stats.get(Stat::Physical) >= 50
+            && self.player.stats.get(Stat::Intellect) >= 50;
+        if (12..18).contains(&age) && !self.player.apprenticed && qualifies_for_apprenticeship {
+            available.push(LifeEvent::Apprenticeship);
+        }
+        if age >= 18
+            && self.player.apprenticed
+            && !self.player.graduated
+            && qualifies_for_apprenticeship
+        {
+            available.push(LifeEvent::Graduation);
+        }
+        if age >= 16 && !self.player.married {
+            available.push(LifeEvent::Marriage);
+        }
+        if age >= 12 {
+            available.push(LifeEvent::FamilyDebt);
+        }
+        if age >= 10 {
+            available.push(LifeEvent::MagicEncounter);
+        }
+        available
     }
 
     pub fn is_over(&self) -> bool {
@@ -95,9 +214,13 @@ impl Game {
         if self.is_over() {
             return log;
         }
+        assert!(
+            self.pending_event.is_none(),
+            "the pending life event must be resolved before advancing the year"
+        );
 
         // Le personnage : sa mortalité dépend de son Physique
-        let factor = self.player.stats.death_factor();
+        let factor = player_death_factor(&self.player.stats);
         let p = &mut self.player.person;
         if tick(p, rng, factor) {
             log.push(LogEvent::PlayerDied { age: p.age });
@@ -120,6 +243,10 @@ impl Game {
                     log.push(LogEvent::StatAtMax { stat });
                 }
             }
+        }
+
+        if let Some(income) = pay_annual_income(&mut self.player) {
+            log.push(income);
         }
 
         // Les parents
@@ -178,6 +305,13 @@ impl Game {
                 heirs,
                 share,
             });
+        }
+
+        let available = self.available_life_events();
+        if available.contains(&LifeEvent::Graduation) {
+            self.pending_event = Some(LifeEvent::Graduation);
+        } else if rng.random_bool(0.12) {
+            self.pending_event = Some(available[rng.random_range(0..available.len())]);
         }
 
         log
@@ -258,5 +392,140 @@ mod tests {
         let robuste = morts(&mut person, &mut rng, 0.5);
         let fragile = morts(&mut person, &mut rng, 1.5);
         assert!(robuste < fragile, "robuste={robuste} fragile={fragile}");
+    }
+
+    #[test]
+    fn la_mortalite_du_joueur_est_reduite_aux_quarts() {
+        for physical in [0, 50, 100] {
+            let mut stats = Stats::uniform(50);
+            stats.set(Stat::Physical, physical);
+            assert_eq!(player_death_factor(&stats), stats.death_factor() * 0.25);
+        }
+    }
+
+    #[test]
+    fn accepter_un_mariage_enregistre_le_statut_et_applique_les_gains() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.pending_event = Some(LifeEvent::Marriage);
+        game.player.stats = Stats::uniform(50);
+
+        assert_eq!(
+            game.resolve_event_choice(0),
+            Ok(LogEvent::LifeEventResolved {
+                event: LifeEvent::Marriage,
+                choice: 0,
+            })
+        );
+        assert!(game.player.married);
+        assert_eq!(game.player.stats.get(Stat::Charisma), 52);
+        assert_eq!(game.player.reputation, 3);
+        assert!(!game.available_life_events().contains(&LifeEvent::Marriage));
+    }
+
+    #[test]
+    fn accepter_un_apprentissage_ne_le_repropose_pas() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.person.age = 18;
+        game.player.stats = Stats::uniform(50);
+        game.pending_event = Some(LifeEvent::Apprenticeship);
+
+        game.resolve_event_choice(0).unwrap();
+
+        assert!(game.player.apprenticed);
+        assert_eq!(game.player.stats.get(Stat::Intellect), 55);
+        assert!(
+            !game
+                .available_life_events()
+                .contains(&LifeEvent::Apprenticeship)
+        );
+    }
+
+    #[test]
+    fn les_offres_d_apprentissage_et_de_graduation_exigent_age_et_stats() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.person.age = 17;
+        game.player.stats = Stats::uniform(49);
+        assert!(
+            !game
+                .available_life_events()
+                .contains(&LifeEvent::Apprenticeship)
+        );
+
+        game.player.stats.set(Stat::Physical, 50);
+        game.player.stats.set(Stat::Intellect, 50);
+        assert!(
+            game.available_life_events()
+                .contains(&LifeEvent::Apprenticeship)
+        );
+        game.player.apprenticed = true;
+        game.player.person.age = 18;
+        assert!(
+            game.available_life_events()
+                .contains(&LifeEvent::Graduation)
+        );
+
+        game.player.stats.set(Stat::Intellect, 49);
+        assert!(
+            !game
+                .available_life_events()
+                .contains(&LifeEvent::Graduation)
+        );
+    }
+
+    #[test]
+    fn l_apprenti_et_le_diplome_recoivent_leur_revenu_annuel() {
+        let mut rng = rand::rng();
+        let mut player = Game::new(&mut rng).player;
+
+        player.apprenticed = true;
+        assert_eq!(
+            pay_annual_income(&mut player),
+            Some(LogEvent::ApprenticeshipIncome { amount: 5 })
+        );
+        assert_eq!(player.money, 5);
+
+        player.graduated = true;
+        assert_eq!(
+            pay_annual_income(&mut player),
+            Some(LogEvent::GraduateIncome { amount: 10 })
+        );
+        assert_eq!(player.money, 15);
+    }
+
+    #[test]
+    fn accepter_la_graduation_enregistre_le_statut() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.apprenticed = true;
+        game.pending_event = Some(LifeEvent::Graduation);
+
+        game.resolve_event_choice(0).unwrap();
+
+        assert!(game.player.graduated);
+    }
+
+    #[test]
+    fn un_choix_invalide_ne_consomme_pas_evenement() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.pending_event = Some(LifeEvent::Illness);
+
+        assert_eq!(
+            game.resolve_event_choice(2),
+            Err(EventChoiceError::InvalidChoice)
+        );
+        assert_eq!(game.pending_event(), Some(LifeEvent::Illness));
+        assert_eq!(
+            game.resolve_event_choice(0),
+            Ok(LogEvent::LifeEventResolved {
+                event: LifeEvent::Illness,
+                choice: 0,
+            })
+        );
+        assert_eq!(game.player.health, 95);
+        assert_eq!(game.pending_event(), None);
     }
 }

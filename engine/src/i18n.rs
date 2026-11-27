@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
+use crate::event::LifeEvent;
 use crate::game::LogEvent;
 use crate::names::Gender;
 
@@ -136,7 +137,34 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
                 ],
             )
         }
+        LogEvent::LifeEventResolved { event, choice } => t(
+            lang,
+            &format!("event.{}.result_{}", event.id(), choice + 1),
+            &[],
+        ),
+        LogEvent::ApprenticeshipIncome { amount } => t(
+            lang,
+            "event.apprenticeship_income",
+            &[("amount", amount.to_string())],
+        ),
+        LogEvent::GraduateIncome { amount } => t(
+            lang,
+            "event.graduate_income",
+            &[("amount", amount.to_string())],
+        ),
     }
+}
+
+pub fn life_event_prompt(event: LifeEvent, lang: Lang) -> String {
+    t(lang, &format!("event.{}.prompt", event.id()), &[])
+}
+
+pub fn life_event_choice(event: LifeEvent, choice: u8, lang: Lang) -> String {
+    t(
+        lang,
+        &format!("event.{}.choice_{}", event.id(), choice + 1),
+        &[],
+    )
 }
 
 // --- Interface --------------------------------------------------------------
