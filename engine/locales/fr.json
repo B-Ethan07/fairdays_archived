@@ -1,0 +1,145 @@
+{
+  "ui": {
+    "prompt": "[Entrée] pour vieillir d'un an, q pour quitter > ",
+    "no_event": "Une année passe sans événement notable.",
+    "game_over": "Fin de la partie.",
+    "year_header": "--- {age} ans (argent : {money} deniers) ---"
+  },
+  "event": {
+    "player_died": "Tu meurs à {age} ans.",
+    "parent_died": {
+      "male": "Ton père {name} meurt à {age} ans.",
+      "female": "Ta mère {name} meurt à {age} ans."
+    },
+    "sibling_died": {
+      "male": "Ton frère {name} meurt à {age} ans.",
+      "female": "Ta sœur {name} meurt à {age} ans."
+    },
+    "sibling_born": {
+      "male": "Ton frère {name} vient de naître.",
+      "female": "Ta sœur {name} vient de naître."
+    },
+    "inherited": {
+      "one": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) te revient : tu reçois {share} deniers.",
+      "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
+    }
+  },
+  "universe": {
+    "aythos": {
+      "name": "Aythos / Méridien d'Or",
+      "description": "La cité perdue de la perfection divine. L'ultime étalon de l'ordre et du savoir. La cause de la fragmentation du monde.",
+      "game_status": "Quête / Condition ultime",
+      "key_philosophy": "La quête de l'harmonie perdue et de l'ordre parfait."
+    }
+  },
+  "stats": {
+    "physical": {
+      "name": "Physique",
+      "description": "Endurance, force brute, capacité de survie, condition physique générale. L'entraîner améliore la santé ; une valeur élevée réduit les pertes de santé."
+    },
+    "looks": {
+      "name": "Apparence",
+      "description": "Charisme visuel, dignité, élégance, première impression."
+    },
+    "intellect": {
+      "name": "Intellect",
+      "description": "Savoir, logique, mémoire, apprentissage académique."
+    },
+    "charisma": {
+      "name": "Charisme",
+      "description": "Influence sociale, persuasion, leadership, réputation."
+    },
+    "magic": {
+      "name": "Magie",
+      "description": "Lien spirituel, manifestation des pouvoirs."
+    }
+  },
+  "cultures": {
+    "atheria": {
+      "name": "Atheria",
+      "location": "Montagnes / Hautes terres",
+      "cultural_trait": "Dualisme sacré (ordre divin contre cycle cosmique).",
+      "philosophy": "L'univers est régi par des lois divines (Soleil/Lune). La religion dicte la loi.",
+      "politics": "Oligarchie théocratique. La hiérarchie religieuse prime sur le droit civil.",
+      "religion": "Culte du Soleil et de la Lune (dualisme divin).",
+      "subcultures": {
+        "solgard": {
+          "name": "Solgard (la Garde du Soleil)",
+          "accent": "Discipline / Ordre",
+          "type": "Garde divin / Régent",
+          "trait_narrative": "Très fiable et rigide. A du mal avec le changement et l'ambiguïté."
+        },
+        "selenia": {
+          "name": "Selenia (la Marche lunaire)",
+          "accent": "Intuition / Cycle",
+          "type": "Diplomate spirituel / Sage",
+          "trait_narrative": "Très adaptable. Sujet à l'instabilité émotionnelle (vulnérabilité au stress)."
+        }
+      }
+    },
+    "iron_khanate": {
+      "name": "Khanat de Fer",
+      "location": "Steppes / Déserts hostiles",
+      "cultural_trait": "Assaut perpétuel (stress élevé inhérent dans les zones sédentaires).",
+      "philosophy": "Le mouvement constant. La survie est la seule loi. Le pouvoir est absolu.",
+      "politics": "Nomadisme militaire. Unifié par la force du Khan.",
+      "religion": "Culte de la force brute et du sang des ancêtres.",
+      "subcultures": {
+        "common": {
+          "name": "Khanat de Fer",
+          "accent": "Physique",
+          "type": "Seigneur de guerre / Barbare",
+          "trait_narrative": "Endurance exceptionnelle et force brute. A du mal avec les règles sociales complexes."
+        }
+      }
+    },
+    "verridian_imperium": {
+      "name": "Empire Verridien",
+      "location": "Vastes plaines / Capitales institutionnelles",
+      "cultural_trait": "Ordre absolu (perfection systématique et centralisation du pouvoir).",
+      "philosophy": "L'ordre règne en maître. La Loi est supérieure à l'individu.",
+      "politics": "Hiérarchie bureaucratique. Le pouvoir se répartit en strates administratives.",
+      "religion": "Culte de l'Ordre universel et du droit civil.",
+      "subcultures": {
+        "common": {
+          "name": "Empire Verridien",
+          "accent": "Charisme (social)",
+          "type": "Administrateur / Noble",
+          "trait_narrative": "Fort potentiel d'ascension sociale. Extrêmement dépendant des systèmes structurés."
+        }
+      }
+    },
+    "azure_archipelago": {
+      "name": "Archipel d'Azur",
+      "location": "Îles montagneuses / Routes maritimes",
+      "cultural_trait": "Flux des échanges (les relations sont fluides ; le statut change selon la richesse).",
+      "philosophy": "Le flux et le Karma. Le profit et le mouvement définissent l'existence.",
+      "politics": "République marchande. Le pouvoir appartient aux riches maisons de commerce.",
+      "religion": "Philosophie du Karma et du mouvement.",
+      "subcultures": {
+        "common": {
+          "name": "Archipel d'Azur",
+          "accent": "Charisme (négociation)",
+          "type": "Marchand / Courtier",
+          "trait_narrative": "Très adaptable et habile dans la négociation entre cultures. Facilement influencé par les variations du marché."
+        }
+      }
+    },
+    "eldhor": {
+      "name": "Eldhor",
+      "location": "Forêts anciennes / Terres primordiales",
+      "cultural_trait": "Pacte naturel (la magie est profondément liée à l'environnement et difficile à perdre).",
+      "philosophy": "Le Pacte vivant. L'humanité fait partie d'un immense organisme ancien.",
+      "politics": "Monarchie de clans. Décentralisée, ancrée dans une géographie sacrée.",
+      "religion": "Pacte des Arbres (vie primordiale).",
+      "subcultures": {
+        "common": {
+          "name": "Eldhor",
+          "accent": "Magie",
+          "type": "Gardien / Sage / Mystique",
+          "trait_narrative": "Profondément lié à la nature. Fortes capacités défensives. Résiste à la corruption extérieure."
+        }
+      }
+    }
+  }
+}

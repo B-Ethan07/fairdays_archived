@@ -1,8 +1,11 @@
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use serde_json::Value;
+
 use crate::game::LogEvent;
 use crate::names::Gender;
 
-/// Langue d'affichage. Elle ne fait PAS partie de `Game` :
-/// une sauvegarde reste valable quelle que soit la langue choisie.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lang {
     #[default]
@@ -21,121 +24,147 @@ impl Lang {
     }
 }
 
-// --- Petits mots réutilisés (évite de dupliquer les `match`) ---------------
+/// Textes d'une langue, à plat : "cultures.atheria.philosophy" -> "..."
+struct Locale(HashMap<String, String>);
 
-fn parent_word(gender: Gender, lang: Lang) -> &'static str {
-    match (gender, lang) {
-        (Gender::Male, Lang::Fr) => "Ton père",
-        (Gender::Female, Lang::Fr) => "Ta mère",
-        (Gender::Male, Lang::En) => "Your father",
-        (Gender::Female, Lang::En) => "Your mother",
+fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
+    match value {
+        Value::Object(map) => {
+            for (k, child) in map {
+                let key = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{prefix}.{k}")
+                };
+                flatten(&key, child, out);
+            }
+        }
+        Value::String(s) => {
+            out.insert(prefix.to_string(), s.clone());
+        }
+        _ => {}
     }
 }
 
-fn sibling_word(gender: Gender, lang: Lang) -> &'static str {
-    match (gender, lang) {
-        (Gender::Male, Lang::Fr) => "Ton frère",
-        (Gender::Female, Lang::Fr) => "Ta sœur",
-        (Gender::Male, Lang::En) => "Your brother",
-        (Gender::Female, Lang::En) => "Your sister",
+fn load(json: &str) -> Locale {
+    let value: Value = serde_json::from_str(json).expect("fichier de langue invalide");
+    let mut map = HashMap::new();
+    flatten("", &value, &mut map);
+    Locale(map)
+}
+
+fn locale(lang: Lang) -> &'static Locale {
+    static FR: OnceLock<Locale> = OnceLock::new();
+    static EN: OnceLock<Locale> = OnceLock::new();
+    match lang {
+        Lang::Fr => FR.get_or_init(|| load(include_str!("../locales/fr.json"))),
+        Lang::En => EN.get_or_init(|| load(include_str!("../locales/en.json"))),
     }
 }
 
-fn heirs_word(heirs: i32, lang: Lang) -> &'static str {
-    match (heirs, lang) {
-        (1, Lang::Fr) => "héritier",
-        (_, Lang::Fr) => "héritiers",
-        (1, Lang::En) => "heir",
-        (_, Lang::En) => "heirs",
+/// Traduit une clé. Repli : anglais, puis la clé elle-même (visible en dev).
+pub fn t(lang: Lang, key: &str, args: &[(&str, String)]) -> String {
+    let template = locale(lang)
+        .0
+        .get(key)
+        .or_else(|| locale(Lang::En).0.get(key))
+        .map(String::as_str)
+        .unwrap_or(key);
+    let mut out = template.to_string();
+    for (name, value) in args {
+        out = out.replace(&format!("{{{name}}}"), value);
     }
+    out
 }
 
-// --- Rendu des événements ---------------------------------------------------
+fn gender_key(g: Gender) -> &'static str {
+    match g {
+        Gender::Male => "male",
+        Gender::Female => "female",
+    }
+}
 
 pub fn render(event: &LogEvent, lang: Lang) -> String {
-    match (event, lang) {
-        (LogEvent::PlayerDied { age }, Lang::Fr) => format!("Tu meurs à {age} ans."),
-        (LogEvent::PlayerDied { age }, Lang::En) => {
-            format!("You die at the age of {age}.")
-        }
-
-        (LogEvent::ParentDied { gender, name, age }, Lang::Fr) => {
-            format!("{} {name} meurt à {age} ans.", parent_word(*gender, lang))
-        }
-        (LogEvent::ParentDied { gender, name, age }, Lang::En) => {
-            format!(
-                "{} {name} dies at the age of {age}.",
-                parent_word(*gender, lang)
+    match event {
+        LogEvent::PlayerDied { age } => t(lang, "event.player_died", &[("age", age.to_string())]),
+        LogEvent::ParentDied { gender, name, age } => t(
+            lang,
+            &format!("event.parent_died.{}", gender_key(*gender)),
+            &[("name", name.clone()), ("age", age.to_string())],
+        ),
+        LogEvent::SiblingDied { gender, name, age } => t(
+            lang,
+            &format!("event.sibling_died.{}", gender_key(*gender)),
+            &[("name", name.clone()), ("age", age.to_string())],
+        ),
+        LogEvent::SiblingBorn { gender, name } => t(
+            lang,
+            &format!("event.sibling_born.{}", gender_key(*gender)),
+            &[("name", name.clone())],
+        ),
+        LogEvent::Inherited {
+            total,
+            heirs,
+            share,
+        } => {
+            let form = if *heirs == 1 { "one" } else { "other" };
+            t(
+                lang,
+                &format!("event.inherited.{form}"),
+                &[
+                    ("total", total.to_string()),
+                    ("heirs", heirs.to_string()),
+                    ("share", share.to_string()),
+                ],
             )
         }
-
-        (LogEvent::SiblingDied { gender, name, age }, Lang::Fr) => {
-            format!("{} {name} meurt à {age} ans.", sibling_word(*gender, lang))
-        }
-        (LogEvent::SiblingDied { gender, name, age }, Lang::En) => {
-            format!(
-                "{} {name} dies at the age of {age}.",
-                sibling_word(*gender, lang)
-            )
-        }
-
-        (LogEvent::SiblingBorn { gender, name }, Lang::Fr) => {
-            format!("{} {name} vient de naître.", sibling_word(*gender, lang))
-        }
-        (LogEvent::SiblingBorn { gender, name }, Lang::En) => {
-            format!("{} {name} has just been born.", sibling_word(*gender, lang))
-        }
-
-        (
-            LogEvent::Inherited {
-                total,
-                heirs,
-                share,
-            },
-            Lang::Fr,
-        ) => format!(
-            "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} {} : tu reçois {share} deniers.",
-            heirs_word(*heirs, lang)
-        ),
-        (
-            LogEvent::Inherited {
-                total,
-                heirs,
-                share,
-            },
-            Lang::En,
-        ) => format!(
-            "Your parents are gone. Their estate ({total} deniers) is split between {heirs} {}: you receive {share} deniers.",
-            heirs_word(*heirs, lang)
-        ),
     }
 }
 
-/// Phrases génériques de l'interface (hors événements du moteur).
-pub fn no_event(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Fr => "Une année passe sans événement notable.",
-        Lang::En => "A year passes without anything notable happening.",
-    }
+// Interface : une ligne chacune, plus aucun `match` sur la langue.
+pub fn prompt(lang: Lang) -> String {
+    t(lang, "ui.prompt", &[])
 }
-
-pub fn game_over(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Fr => "Fin de la partie.",
-        Lang::En => "Game over.",
-    }
+pub fn no_event(lang: Lang) -> String {
+    t(lang, "ui.no_event", &[])
 }
-
-pub fn prompt(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Fr => "[Entrée] pour vieillir d'un an, q pour quitter > ",
-        Lang::En => "[Enter] to age one year, q to quit > ",
-    }
+pub fn game_over(lang: Lang) -> String {
+    t(lang, "ui.game_over", &[])
 }
-
 pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
-    match lang {
-        Lang::Fr => format!("--- {age} ans (argent : {money} deniers) ---"),
-        Lang::En => format!("--- Age {age} (money: {money} deniers) ---"),
+    t(
+        lang,
+        "ui.year_header",
+        &[("age", age.to_string()), ("money", money.to_string())],
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fr_et_en_ont_les_memes_cles() {
+        let mut fr: Vec<_> = locale(Lang::Fr).0.keys().cloned().collect();
+        let mut en: Vec<_> = locale(Lang::En).0.keys().cloned().collect();
+        fr.sort();
+        en.sort();
+        assert_eq!(fr, en);
+    }
+
+    #[test]
+    fn chaque_culture_a_ses_textes() {
+        for c in &crate::world::world().cultures {
+            for lang in [Lang::Fr, Lang::En] {
+                assert!(
+                    locale(lang)
+                        .0
+                        .contains_key(&format!("cultures.{}.name", c.id)),
+                    "{} {:?}",
+                    c.id,
+                    lang
+                );
+            }
+        }
     }
 }

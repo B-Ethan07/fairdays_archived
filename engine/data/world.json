@@ -1,0 +1,460 @@
+{
+  "myth_origin": {
+    "id": "aythos"
+  },
+  "stats": [
+    {
+      "id": "physical",
+      "trainable": true
+    },
+    {
+      "id": "looks",
+      "trainable": true
+    },
+    {
+      "id": "intellect",
+      "trainable": true
+    },
+    {
+      "id": "charisma",
+      "trainable": true
+    },
+    {
+      "id": "magic",
+      "trainable": true
+    }
+  ],
+  "cultures": [
+    {
+      "id": "atheria",
+      "names": {
+        "male": [
+          "Cassian",
+          "Lyraen",
+          "Aethel",
+          "Aurion",
+          "Solian",
+          "Lumin",
+          "Helion",
+          "Silas",
+          "Theron",
+          "Davian",
+          "Orin",
+          "Kyros",
+          "Lysander",
+          "Pharos",
+          "Orpheus",
+          "Nikanor",
+          "Jorian",
+          "Aerion",
+          "Eudor",
+          "Galen"
+        ],
+        "female": [
+          "Aurora",
+          "Elara",
+          "Solene",
+          "Celestis",
+          "Luminia",
+          "Aetheria",
+          "Orina",
+          "Serena",
+          "Lysandra",
+          "Lyra",
+          "Aethelia",
+          "Kyra",
+          "Dahlia",
+          "Ione",
+          "Galena",
+          "Aeris",
+          "Thalia",
+          "Silene",
+          "Phoebe",
+          "Callista"
+        ],
+        "family": [
+          "Heliodar",
+          "Selenor",
+          "Astrakis",
+          "Phosaris",
+          "Lunaris",
+          "Solvane",
+          "Ethereon",
+          "Chrysalor",
+          "Meridios",
+          "Zenithar",
+          "Hesperon",
+          "Eclipsis",
+          "Equinar",
+          "Solstian",
+          "Phaeton",
+          "Argyros",
+          "Chronaris",
+          "Noctaris",
+          "Daylor",
+          "Orionis"
+        ]
+      },
+      "subcultures": [
+        {
+          "id": "solgard",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.5,
+            "looks": 0.8,
+            "intellect": 1.0,
+            "charisma": 1.0,
+            "magic": 1.0
+          }
+        },
+        {
+          "id": "selenia",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.0,
+            "looks": 1.2,
+            "intellect": 1.1,
+            "charisma": 1.5,
+            "magic": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "iron_khanate",
+      "names": {
+        "male": [
+          "Borak",
+          "Temir",
+          "Ulgur",
+          "Khanar",
+          "Rogun",
+          "Zhalak",
+          "Baruk",
+          "Ulan",
+          "Kesh",
+          "Jagar",
+          "Volkar",
+          "Saruk",
+          "Khasar",
+          "Tolgai",
+          "Ilgar",
+          "Batur",
+          "Gerel",
+          "Targun",
+          "Zorig",
+          "Munkhar"
+        ],
+        "female": [
+          "Bora",
+          "Tuya",
+          "Zana",
+          "Khanaa",
+          "Rukna",
+          "Altana",
+          "Bira",
+          "Tegza",
+          "Uliga",
+          "Sarga",
+          "Kamra",
+          "Zharna",
+          "Ayana",
+          "Yesui",
+          "Rokana",
+          "Umarra",
+          "Zelga",
+          "Khulan",
+          "Sarira",
+          "Oyuna"
+        ],
+        "family": [
+          "Tarkhan",
+          "Dorgun",
+          "Ulaghar",
+          "Zhurgan",
+          "Bortai",
+          "Khargul",
+          "Temuran",
+          "Jalair",
+          "Sukhar",
+          "Belgut",
+          "Nogai",
+          "Arkhan",
+          "Orlokh",
+          "Mergan",
+          "Tengur",
+          "Yesugar",
+          "Chagan",
+          "Dulakh",
+          "Bayarun",
+          "Kharaz"
+        ]
+      },
+      "subcultures": [
+        {
+          "id": "common",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.8,
+            "looks": 1.2,
+            "intellect": 0.8,
+            "charisma": 1.0,
+            "magic": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "verridian_imperium",
+      "names": {
+        "male": [
+          "Corvin",
+          "Praxius",
+          "Varro",
+          "Caius",
+          "Lucius",
+          "Julian",
+          "Tarquin",
+          "Maximian",
+          "Emilian",
+          "Valerius",
+          "Decimus",
+          "Aurelian",
+          "Flavian",
+          "Octavius",
+          "Tiberius",
+          "Sextus",
+          "Marcian",
+          "Regius",
+          "Ignatius",
+          "Quintus"
+        ],
+        "female": [
+          "Valeria",
+          "Seraphina",
+          "Praxia",
+          "Aurelia",
+          "Livia",
+          "Serenita",
+          "Octavia",
+          "Claudia",
+          "Aemilia",
+          "Sabina",
+          "Vestalia",
+          "Victoria",
+          "Lydia",
+          "Portia",
+          "Faustina",
+          "Marcella",
+          "Pomona",
+          "Cornelia",
+          "Flavia",
+          "Tullia"
+        ],
+        "family": [
+          "Severin",
+          "Vitelli",
+          "Marcellan",
+          "Tullian",
+          "Caldrin",
+          "Fabrian",
+          "Lucretan",
+          "Maxentis",
+          "Domitar",
+          "Pontarus",
+          "Sullian",
+          "Cantorin",
+          "Veritan",
+          "Gracchan",
+          "Antonell",
+          "Brutian",
+          "Camillar",
+          "Placidus",
+          "Novarin",
+          "Rutilan"
+        ]
+      },
+      "subcultures": [
+        {
+          "id": "common",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.0,
+            "looks": 1.2,
+            "intellect": 1.3,
+            "charisma": 1.8,
+            "magic": 0.9
+          }
+        }
+      ]
+    },
+    {
+      "id": "azure_archipelago",
+      "names": {
+        "male": [
+          "Kai",
+          "Makoa",
+          "Jayan",
+          "Lin",
+          "Zhen",
+          "Ryzen",
+          "Jian",
+          "Rami",
+          "Soran",
+          "Arun",
+          "Taro",
+          "Kaelen",
+          "Kalani",
+          "Zyro",
+          "Tian",
+          "Zian",
+          "Ren",
+          "Koa",
+          "Keanu",
+          "Dara"
+        ],
+        "female": [
+          "Linnea",
+          "Mira",
+          "Kaya",
+          "Zara",
+          "Tia",
+          "Zhenia",
+          "Alani",
+          "Renna",
+          "Koana",
+          "Zaiya",
+          "Lilei",
+          "Finna",
+          "Zyria",
+          "Tara",
+          "Kaimana",
+          "Anari",
+          "Nalani",
+          "Mirai",
+          "Rai",
+          "Kiana"
+        ],
+        "family": [
+          "Kalanui",
+          "Marouvai",
+          "Tsukuro",
+          "Navarai",
+          "Haelani",
+          "Ouvarin",
+          "Sorenai",
+          "Kaimoku",
+          "Taruvan",
+          "Yorishi",
+          "Liangmar",
+          "Zhoran",
+          "Pelagai",
+          "Vaitane",
+          "Rananui",
+          "Meruvan",
+          "Oshiran",
+          "Kesaro",
+          "Tavarai",
+          "Lumiari"
+        ]
+      },
+      "subcultures": [
+        {
+          "id": "common",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.1,
+            "looks": 1.3,
+            "intellect": 1.2,
+            "charisma": 1.6,
+            "magic": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "eldhor",
+      "names": {
+        "male": [
+          "Eldrin",
+          "Faelen",
+          "Sylvar",
+          "Torvin",
+          "Veridan",
+          "Ashar",
+          "Groven",
+          "Rowan",
+          "Trellan",
+          "Endrel",
+          "Runeth",
+          "Ashwen",
+          "Thornel",
+          "Wyren",
+          "Thessal",
+          "Rivan",
+          "Virel",
+          "Alder",
+          "Elmoran",
+          "Haldrin"
+        ],
+        "female": [
+          "Lirael",
+          "Faena",
+          "Sylwen",
+          "Elowen",
+          "Briar",
+          "Grovelle",
+          "Willow",
+          "Ashlyn",
+          "Trellen",
+          "Rivenna",
+          "Maelin",
+          "Faelina",
+          "Deriel",
+          "Thistelle",
+          "Viridia",
+          "Rowena",
+          "Windrael",
+          "Silvana",
+          "Briella",
+          "Aelindra"
+        ],
+        "family": [
+          "Aldenroot",
+          "Silvarun",
+          "Mossenvale",
+          "Thornavel",
+          "Oakenmere",
+          "Eldervine",
+          "Ashenmere",
+          "Fernhaven",
+          "Brackenfell",
+          "Willowrun",
+          "Rivenglade",
+          "Hollowbough",
+          "Stormbark",
+          "Dewmantle",
+          "Starroot",
+          "Hartwell",
+          "Ivenhollow",
+          "Larkenshade",
+          "Verdenholt",
+          "Wyldmoor"
+        ]
+      },
+      "subcultures": [
+        {
+          "id": "common",
+          "weight": 1,
+          "initial_bonus": {
+            "physical": 1.0,
+            "looks": 1.2,
+            "intellect": 1.1,
+            "charisma": 1.0,
+            "magic": 1.8
+          }
+        }
+      ]
+    }
+  ]
+}
