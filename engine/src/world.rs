@@ -1,6 +1,11 @@
-use serde::Deserialize;
 use std::sync::OnceLock;
 
+use rand::Rng;
+use rand::seq::IndexedRandom;
+use serde::Deserialize;
+
+/// Données pures du monde, chargées depuis `engine/data/world.json`.
+/// Les textes (descriptions, libellés) sont dans `engine/locales/*.json`.
 #[derive(Debug, Deserialize)]
 pub struct World {
     pub stats: Vec<StatData>,
@@ -34,6 +39,7 @@ pub struct SubcultureData {
     pub initial_bonus: Bonus,
 }
 
+/// Multiplicateurs de départ. Les noms de champs correspondent aux clés du JSON.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Bonus {
     pub physical: f32,
@@ -43,9 +49,96 @@ pub struct Bonus {
     pub magic: f32,
 }
 
+impl CultureData {
+    /// Tire une sous-culture selon son `weight`.
+    pub fn random_subculture(&self, rng: &mut impl Rng) -> &SubcultureData {
+        self.subcultures
+            .choose_weighted(rng, |s| s.weight)
+            .expect("une culture doit avoir au moins une sous-culture de poids > 0")
+    }
+}
+
+impl World {
+    pub fn culture(&self, id: &str) -> Option<&CultureData> {
+        self.cultures.iter().find(|c| c.id == id)
+    }
+}
+
+/// Le monde, chargé une seule fois (JSON intégré à l'exécutable à la compilation).
 pub fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        serde_json::from_str(include_str!("../data/world.json")).expect("world.json invalide")
+        serde_json::from_str(include_str!("../data/world.json")).expect("data/world.json invalide")
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn world_json_est_coherent() {
+        let w = world();
+        assert_eq!(w.stats.len(), 5);
+        assert_eq!(w.cultures.len(), 5);
+        for c in &w.cultures {
+            assert!(!c.subcultures.is_empty(), "{} sans sous-culture", c.id);
+            assert!(!c.names.male.is_empty(), "{} sans prénoms masculins", c.id);
+            assert!(!c.names.female.is_empty(), "{} sans prénoms féminins", c.id);
+            assert!(!c.names.family.is_empty(), "{} sans noms de famille", c.id);
+        }
+    }
+
+    #[test]
+    fn les_noms_sont_uniques_et_sans_titre() {
+        // Unicité sur l'ensemble du monde : couvre les doublons dans une liste,
+        // entre prénoms masculins/féminins et entre cultures.
+        let mut vus = HashSet::new();
+        for c in &world().cultures {
+            let listes = [
+                ("male", &c.names.male),
+                ("female", &c.names.female),
+                ("family", &c.names.family),
+            ];
+            for (genre, liste) in listes {
+                for nom in liste {
+                    assert!(
+                        !nom.contains(' '),
+                        "'{nom}' contient un espace (titre ?) : {}",
+                        c.id
+                    );
+                    assert!(
+                        nom.chars().next().is_some_and(char::is_uppercase),
+                        "'{nom}' sans majuscule : {}",
+                        c.id
+                    );
+                    assert!(
+                        vus.insert(nom.as_str()),
+                        "doublon : '{nom}' ({}, {genre})",
+                        c.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn poids_et_bonus_sont_valides() {
+        for c in &world().cultures {
+            let total: u32 = c.subcultures.iter().map(|s| s.weight).sum();
+            assert!(total > 0, "{} : poids total nul", c.id);
+            for s in &c.subcultures {
+                let b = s.initial_bonus;
+                for m in [b.physical, b.looks, b.intellect, b.charisma, b.magic] {
+                    assert!(
+                        m > 0.0 && m <= 3.0,
+                        "{}.{} : bonus {m} hors limites",
+                        c.id,
+                        s.id
+                    );
+                }
+            }
+        }
+    }
 }

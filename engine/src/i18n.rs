@@ -6,6 +6,8 @@ use serde_json::Value;
 use crate::game::LogEvent;
 use crate::names::Gender;
 
+/// Langue d'affichage. Elle ne fait PAS partie de `Game` :
+/// une sauvegarde reste valable quelle que soit la langue choisie.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lang {
     #[default]
@@ -23,6 +25,8 @@ impl Lang {
         }
     }
 }
+
+// --- Chargement des fichiers de langue --------------------------------------
 
 /// Textes d'une langue, à plat : "cultures.atheria.philosophy" -> "..."
 struct Locale(HashMap<String, String>);
@@ -53,6 +57,7 @@ fn load(json: &str) -> Locale {
     Locale(map)
 }
 
+// Les JSON sont intégrés à l'exécutable à la compilation.
 fn locale(lang: Lang) -> &'static Locale {
     static FR: OnceLock<Locale> = OnceLock::new();
     static EN: OnceLock<Locale> = OnceLock::new();
@@ -62,7 +67,8 @@ fn locale(lang: Lang) -> &'static Locale {
     }
 }
 
-/// Traduit une clé. Repli : anglais, puis la clé elle-même (visible en dev).
+/// Traduit une clé et remplace les `{variables}`.
+/// Repli : anglais, puis la clé elle-même (visible en développement).
 pub fn t(lang: Lang, key: &str, args: &[(&str, String)]) -> String {
     let template = locale(lang)
         .0
@@ -76,6 +82,8 @@ pub fn t(lang: Lang, key: &str, args: &[(&str, String)]) -> String {
     }
     out
 }
+
+// --- Rendu des événements ---------------------------------------------------
 
 fn gender_key(g: Gender) -> &'static str {
     match g {
@@ -121,16 +129,20 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
     }
 }
 
-// Interface : une ligne chacune, plus aucun `match` sur la langue.
+// --- Interface --------------------------------------------------------------
+
 pub fn prompt(lang: Lang) -> String {
     t(lang, "ui.prompt", &[])
 }
+
 pub fn no_event(lang: Lang) -> String {
     t(lang, "ui.no_event", &[])
 }
+
 pub fn game_over(lang: Lang) -> String {
     t(lang, "ui.game_over", &[])
 }
+
 pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
     t(
         lang,
@@ -139,9 +151,28 @@ pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
     )
 }
 
+// --- Tests : détectent les oublis de traduction avec `cargo test` -----------
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::world::world;
+
+    fn placeholders(s: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut rest = s;
+        while let Some(start) = rest.find('{') {
+            match rest[start..].find('}') {
+                Some(end) => {
+                    out.push(rest[start + 1..start + end].to_string());
+                    rest = &rest[start + end + 1..];
+                }
+                None => break,
+            }
+        }
+        out.sort();
+        out
+    }
 
     #[test]
     fn fr_et_en_ont_les_memes_cles() {
@@ -153,17 +184,46 @@ mod tests {
     }
 
     #[test]
-    fn chaque_culture_a_ses_textes() {
-        for c in &crate::world::world().cultures {
-            for lang in [Lang::Fr, Lang::En] {
-                assert!(
-                    locale(lang)
-                        .0
-                        .contains_key(&format!("cultures.{}.name", c.id)),
-                    "{} {:?}",
-                    c.id,
-                    lang
-                );
+    fn fr_et_en_ont_les_memes_variables() {
+        for (key, fr) in &locale(Lang::Fr).0 {
+            let en = &locale(Lang::En).0[key];
+            assert_eq!(
+                placeholders(fr),
+                placeholders(en),
+                "variables différentes : {key}"
+            );
+        }
+    }
+
+    #[test]
+    fn chaque_element_du_monde_a_ses_textes() {
+        let w = world();
+        for lang in [Lang::Fr, Lang::En] {
+            let l = locale(lang);
+            for s in &w.stats {
+                for f in ["name", "description"] {
+                    let key = format!("stats.{}.{f}", s.id);
+                    assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                }
+            }
+            for c in &w.cultures {
+                for f in [
+                    "name",
+                    "location",
+                    "cultural_trait",
+                    "philosophy",
+                    "politics",
+                    "religion",
+                ] {
+                    let key = format!("cultures.{}.{f}", c.id);
+                    assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                }
+                for sc in &c.subcultures {
+                    for f in ["name", "accent", "type", "trait_narrative"] {
+                        let key = format!("cultures.{}.subcultures.{}.{f}", c.id, sc.id);
+                        assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                    }
+                }
             }
         }
     }

@@ -1,29 +1,4 @@
 {
-  "ui": {
-    "prompt": "[Entrée] pour vieillir d'un an, q pour quitter > ",
-    "no_event": "Une année passe sans événement notable.",
-    "game_over": "Fin de la partie.",
-    "year_header": "--- {age} ans (argent : {money} deniers) ---"
-  },
-  "event": {
-    "player_died": "Tu meurs à {age} ans.",
-    "parent_died": {
-      "male": "Ton père {name} meurt à {age} ans.",
-      "female": "Ta mère {name} meurt à {age} ans."
-    },
-    "sibling_died": {
-      "male": "Ton frère {name} meurt à {age} ans.",
-      "female": "Ta sœur {name} meurt à {age} ans."
-    },
-    "sibling_born": {
-      "male": "Ton frère {name} vient de naître.",
-      "female": "Ta sœur {name} vient de naître."
-    },
-    "inherited": {
-      "one": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) te revient : tu reçois {share} deniers.",
-      "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
-    }
-  },
   "universe": {
     "aythos": {
       "name": "Aythos / Méridien d'Or",
@@ -141,5 +116,62 @@
         }
       }
     }
+  },
+  "ui": {
+    "prompt": "[Entrée] pour vieillir d'un an, q pour quitter > ",
+    "begin": "[Entrée] pour commencer ta vie > ",
+    "no_event": "Une année passe sans événement notable.",
+    "game_over": "Fin de la partie.",
+    "year_header": "--- {age} ans (argent : {money} deniers) ---"
+  },
+  "event": {
+    "player_died": "Tu meurs à {age} ans.",
+    "parent_died": {
+      "male": "Ton père {name} meurt à {age} ans.",
+      "female": "Ta mère {name} meurt à {age} ans."
+    },
+    "sibling_died": {
+      "male": "Ton frère {name} meurt à {age} ans.",
+      "female": "Ta sœur {name} meurt à {age} ans."
+    },
+    "sibling_born": {
+      "male": "Ton frère {name} vient de naître.",
+      "female": "Ta sœur {name} vient de naître."
+    },
+    "inherited": {
+      "one": "Tes parents ne sont plus. Tu hérites seul de leur patrimoine : {share} deniers.",
+      "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
+    }
+  },
+  "lore": {
+    "title": "Le monde après Aythos",
+    "intro": {
+      "p1": "On raconte qu'il exista jadis une cité, Aythos, le Méridien d'Or, où l'ordre et le savoir atteignirent la perfection divine. Sa disparition a fragmenté le monde, et chaque peuple prétend en avoir gardé l'héritage.",
+      "p2": "Cinq peuples se partagent aujourd'hui ce monde brisé. Chacun croit détenir la clé de l'harmonie perdue, et aucun n'accepte que l'autre l'ait trouvée.",
+      "p3": "Tu vas naître dans l'un d'eux. Tu ne choisiras ni ton peuple, ni ta famille, ni ton rang. Le reste dépendra de la chance, et de ce que tu en feras."
+    },
+    "peoples": "--- Les peuples ---",
+    "culture": {
+      "header": "* {name} — {location}",
+      "trait": "  {text}",
+      "philosophy": "  Philosophie : {text}",
+      "politics": "  Politique : {text}",
+      "religion": "  Religion : {text}",
+      "subcultures": "  Courants :",
+      "subculture_line": "    - {name} ({type}) : {trait}"
+    },
+    "birth": "Origine : {name} — {location}"
+  },
+  "birth": {
+    "title": "=== Une vie commence ===",
+    "status": "Statut : famille de {class}",
+    "appearance": "Apparence : {text}",
+    "father": "Père : {text}",
+    "mother": "Mère : {text}",
+    "only_child": "Tu es enfant unique.",
+    "siblings": "Frères et sœurs :",
+    "sibling_line": "  - {text}",
+    "stats": "Caractéristiques :",
+    "stat_line": "  {name} : {value}"
   }
 }

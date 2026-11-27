@@ -7,4 +7,5 @@ pub mod lore;
 pub mod names;
 pub mod person;
 pub mod social;
+pub mod stats;
 pub mod world;

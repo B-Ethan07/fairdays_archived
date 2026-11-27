@@ -1,24 +1,61 @@
 use engine::game::Game;
-use engine::i18n::{self, Lang};
+use engine::i18n::{self, t, Lang};
 use engine::lore;
 use std::io::{self, Write};
 
 fn print_birth(game: &Game, lang: Lang) {
-    // TODO : localiser aussi ces libellés (parentage, class.label, appearance...)
+    // TODO : class.label(), appearance.describe(), summary() et parentage()
+    // renvoient encore du français : à passer dans les fichiers de langue.
     let c = &game.player;
-    println!("=== Une vie commence ===");
+    println!("{}", t(lang, "birth.title", &[]));
     println!("{}", lore::birth_line(c.culture, lang));
     println!("{}", c.parentage());
-    println!("Statut : famille de {}", c.class.label());
-    println!("Apparence : {}", c.person.appearance.describe());
-    println!("\nPère : {}", c.family.father.summary());
-    println!("Mère : {}", c.family.mother.summary());
+    println!(
+        "{}",
+        t(
+            lang,
+            "birth.status",
+            &[("class", c.class.label().to_string())]
+        )
+    );
+    println!(
+        "{}",
+        t(
+            lang,
+            "birth.appearance",
+            &[("text", c.person.appearance.describe())]
+        )
+    );
+
+    println!("\n{}", t(lang, "birth.stats", &[]));
+    for (stat, value) in c.stats.iter() {
+        println!(
+            "{}",
+            t(
+                lang,
+                "birth.stat_line",
+                &[("name", stat.label(lang)), ("value", value.to_string())]
+            )
+        );
+    }
+
+    println!(
+        "\n{}",
+        t(lang, "birth.father", &[("text", c.family.father.summary())])
+    );
+    println!(
+        "{}",
+        t(lang, "birth.mother", &[("text", c.family.mother.summary())])
+    );
     if c.family.siblings.is_empty() {
-        println!("Tu es enfant unique.");
+        println!("{}", t(lang, "birth.only_child", &[]));
     } else {
-        println!("Frères et sœurs :");
+        println!("{}", t(lang, "birth.siblings", &[]));
         for s in &c.family.siblings {
-            println!("  - {}", s.summary());
+            println!(
+                "{}",
+                t(lang, "birth.sibling_line", &[("text", s.summary())])
+            );
         }
     }
 }

@@ -116,5 +116,62 @@
         }
       }
     }
+  },
+  "ui": {
+    "prompt": "[Enter] to age one year, q to quit > ",
+    "begin": "[Enter] to begin your life > ",
+    "no_event": "A year passes without anything notable happening.",
+    "game_over": "Game over.",
+    "year_header": "--- Age {age} (money: {money} deniers) ---"
+  },
+  "event": {
+    "player_died": "You die at the age of {age}.",
+    "parent_died": {
+      "male": "Your father {name} dies at the age of {age}.",
+      "female": "Your mother {name} dies at the age of {age}."
+    },
+    "sibling_died": {
+      "male": "Your brother {name} dies at the age of {age}.",
+      "female": "Your sister {name} dies at the age of {age}."
+    },
+    "sibling_born": {
+      "male": "Your brother {name} has just been born.",
+      "female": "Your sister {name} has just been born."
+    },
+    "inherited": {
+      "one": "Your parents are gone. You inherit their entire estate alone: {share} deniers.",
+      "other": "Your parents are gone. Their estate ({total} deniers) is split between {heirs} heirs: you receive {share} deniers."
+    }
+  },
+  "lore": {
+    "title": "The World After Aythos",
+    "intro": {
+      "p1": "It is said that a city once stood here, Aythos, the Golden Meridian, where order and knowledge reached divine perfection. Its disappearance fragmented the world, and every people claims to have kept its legacy.",
+      "p2": "Five peoples now share this broken world. Each believes it holds the key to the lost harmony, and none accepts that another has found it.",
+      "p3": "You are about to be born into one of them. You will not choose your people, your family, or your rank. The rest depends on luck, and on what you make of it."
+    },
+    "peoples": "--- The peoples ---",
+    "culture": {
+      "header": "* {name} — {location}",
+      "trait": "  {text}",
+      "philosophy": "  Philosophy: {text}",
+      "politics": "  Politics: {text}",
+      "religion": "  Religion: {text}",
+      "subcultures": "  Currents:",
+      "subculture_line": "    - {name} ({type}): {trait}"
+    },
+    "birth": "Origin: {name} — {location}"
+  },
+  "birth": {
+    "title": "=== A life begins ===",
+    "status": "Status: {class} family",
+    "appearance": "Appearance: {text}",
+    "father": "Father: {text}",
+    "mother": "Mother: {text}",
+    "only_child": "You are an only child.",
+    "siblings": "Siblings:",
+    "sibling_line": "  - {text}",
+    "stats": "Attributes:",
+    "stat_line": "  {name}: {value}"
   }
 }
