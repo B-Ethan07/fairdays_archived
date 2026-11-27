@@ -1,0 +1,23 @@
+{
+  "lore": {
+    "title": "Le monde après Aythos",
+    "intro": {
+      "p1": "On raconte qu'il exista jadis une cité, Aythos, le Méridien d'Or, où l'ordre et le savoir atteignirent la perfection divine. Sa disparition a fragmenté le monde, et chaque peuple prétend en avoir gardé l'héritage.",
+      "p2": "Cinq peuples se partagent aujourd'hui ce monde brisé. Chacun croit détenir la clé de l'harmonie perdue, et aucun n'accepte que l'autre l'ait trouvée.",
+      "p3": "Tu vas naître dans l'un d'eux. Tu ne choisiras ni ton peuple, ni ta famille, ni ton rang. Le reste dépendra de la chance, et de ce que tu en feras."
+    },
+    "peoples": "--- Les peuples ---",
+    "culture": {
+      "header": "* {name} — {location}",
+      "trait": "  {text}",
+      "philosophy": "  Philosophie : {text}",
+      "politics": "  Politique : {text}",
+      "religion": "  Religion : {text}",
+      "subcultures": "  Courants :",
+      "subculture_line": "    - {name} ({type}) : {trait}"
+    },
+    "birth": "Origine : {name} — {location}",
+    "birth_subculture": "Courant : {name} — {type}",
+    "birth_trait": "Tempérament : {text}"
+  }
+}

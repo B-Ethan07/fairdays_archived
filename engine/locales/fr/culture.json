@@ -1,0 +1,129 @@
+{"cultures": {
+    "atheria": {
+      "name": "Atheria",
+      "location": "Montagnes / Hautes terres",
+      "cultural_trait": "Dualisme sacré (ordre divin contre cycle cosmique).",
+      "philosophy": "L'univers est régi par des lois divines (Soleil/Lune). La religion dicte la loi.",
+      "politics": "Oligarchie théocratique. La hiérarchie religieuse prime sur le droit civil.",
+      "religion": "Culte du Soleil et de la Lune (dualisme divin).",
+      "subcultures": {
+        "solgard": {
+          "name": "Solgard (la Garde du Soleil)",
+          "accent": "Discipline / Ordre",
+          "type": "Garde divin / Régent",
+          "trait_narrative": "Très fiable et rigide. A du mal avec le changement et l'ambiguïté."
+        },
+        "selenia": {
+          "name": "Selenia (la Marche lunaire)",
+          "accent": "Intuition / Cycle",
+          "type": "Diplomate spirituel / Sage",
+          "trait_narrative": "Très adaptable. Sujet à l'instabilité émotionnelle (vulnérabilité au stress)."
+        }
+      },
+      "classes": {
+        "temple_servant": "serviteurs du temple",
+        "highland_herder": "bergers des hautes terres",
+        "sanctuary_artisan": "artisans des sanctuaires",
+        "temple_guard": "gardes du culte",
+        "priest": "prêtres",
+        "high_clergy": "haut clergé"
+      }
+    },
+    "iron_khanate": {
+      "name": "Khanat de Fer",
+      "location": "Steppes / Déserts hostiles",
+      "cultural_trait": "Assaut perpétuel (stress élevé inhérent dans les zones sédentaires).",
+      "philosophy": "Le mouvement constant. La survie est la seule loi. Le pouvoir est absolu.",
+      "politics": "Nomadisme militaire. Unifié par la force du Khan.",
+      "religion": "Culte de la force brute et du sang des ancêtres.",
+      "subcultures": {
+        "common": {
+          "name": "Khanat de Fer",
+          "accent": "Physique",
+          "type": "Seigneur de guerre / Barbare",
+          "trait_narrative": "Endurance exceptionnelle et force brute. A du mal avec les règles sociales complexes."
+        }
+      },
+      "classes": {
+        "camp_servant": "serviteurs de camp",
+        "herder": "éleveurs",
+        "warrior": "guerriers",
+        "war_smith": "forgerons de guerre",
+        "war_captain": "capitaines de guerre",
+        "khan_kin": "lignée du Khan"
+      }
+    },
+    "verridian_imperium": {
+      "name": "Empire Verridien",
+      "location": "Vastes plaines / Capitales institutionnelles",
+      "cultural_trait": "Ordre absolu (perfection systématique et centralisation du pouvoir).",
+      "philosophy": "L'ordre règne en maître. La Loi est supérieure à l'individu.",
+      "politics": "Hiérarchie bureaucratique. Le pouvoir se répartit en strates administratives.",
+      "religion": "Culte de l'Ordre universel et du droit civil.",
+      "subcultures": {
+        "common": {
+          "name": "Empire Verridien",
+          "accent": "Charisme (social)",
+          "type": "Administrateur / Noble",
+          "trait_narrative": "Fort potentiel d'ascension sociale. Extrêmement dépendant des systèmes structurés."
+        }
+      },
+      "classes": {
+        "laborer": "journaliers",
+        "clerk": "scribes et commis",
+        "tradesman": "artisans et boutiquiers",
+        "magistrate": "fonctionnaires",
+        "officer": "officiers",
+        "senatorial": "noblesse sénatoriale"
+      }
+    },
+    "azure_archipelago": {
+      "name": "Archipel d'Azur",
+      "location": "Îles montagneuses / Routes maritimes",
+      "cultural_trait": "Flux des échanges (les relations sont fluides ; le statut change selon la richesse).",
+      "philosophy": "Le flux et le Karma. Le profit et le mouvement définissent l'existence.",
+      "politics": "République marchande. Le pouvoir appartient aux riches maisons de commerce.",
+      "religion": "Philosophie du Karma et du mouvement.",
+      "subcultures": {
+        "common": {
+          "name": "Archipel d'Azur",
+          "accent": "Charisme (négociation)",
+          "type": "Marchand / Courtier",
+          "trait_narrative": "Très adaptable et habile dans la négociation entre cultures. Facilement influencé par les variations du marché."
+        }
+      },
+      "classes": {
+        "dockworker": "dockers et matelots",
+        "fisher": "pêcheurs",
+        "artisan": "artisans",
+        "trader": "marchands",
+        "ship_captain": "capitaines de navire",
+        "trading_house": "maisons de commerce"
+      }
+    },
+    "eldhor": {
+      "name": "Eldhor",
+      "location": "Forêts anciennes / Terres primordiales",
+      "cultural_trait": "Pacte naturel (la magie est profondément liée à l'environnement et difficile à perdre).",
+      "philosophy": "Le Pacte vivant. L'humanité fait partie d'un immense organisme ancien.",
+      "politics": "Monarchie de clans. Décentralisée, ancrée dans une géographie sacrée.",
+      "religion": "Pacte des Arbres (vie primordiale).",
+      "subcultures": {
+        "common": {
+          "name": "Eldhor",
+          "accent": "Magie",
+          "type": "Gardien / Sage / Mystique",
+          "trait_narrative": "Profondément lié à la nature. Fortes capacités défensives. Résiste à la corruption extérieure."
+        }
+      },
+      "classes": {
+        "forager": "cueilleurs et bûcherons",
+        "hunter": "chasseurs",
+        "woodcrafter": "artisans du bois",
+        "warden": "gardiens des bois",
+        "tree_sage": "sages des Arbres",
+        "clan_lord": "seigneurs de clan"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "birth": {
+    "title": "=== A life begins ===",
+    "status": "Family profession: {class} (rank {rank})",
+    "appearance": "Appearance: {text}",
+    "father": "Father: {text}",
+    "mother": "Mother: {text}",
+    "only_child": "You are an only child.",
+    "siblings": "Siblings:",
+    "sibling_line": "  - {text}",
+    "stats": "Attributes:",
+    "stat_line": "  {name}: {value}"
+  }
+}

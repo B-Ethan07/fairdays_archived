@@ -1,0 +1,21 @@
+{
+  "character_sheet": {
+    "title": "=== Fiche du personnage ===",
+    "age": "Âge : {value}",
+    "health": "Santé : {value}",
+    "money": "Argent : {value} deniers",
+    "reputation": "Réputation : {value}",
+    "family_estate": "Patrimoine familial restant : {value} deniers",
+    "culture": "Culture : {value}",
+    "subculture": "Courant : {value}",
+    "profession": "Métier : {value}",
+    "rank": "Rang : {value}",
+    "experience": "Expérience professionnelle : {value}",
+    "married": "Marié : {value}",
+    "apprenticed": "Apprenti : {value}",
+    "graduated": "Diplômé : {value}",
+    "yes": "oui",
+    "no": "non",
+    "stats": "Caractéristiques :"
+  }
+}

@@ -36,10 +36,11 @@ fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
     match value {
         Value::Object(map) => {
             for (k, child) in map {
+                // L'utilisation de la clé de préfixe permet la modularisation !
                 let key = if prefix.is_empty() {
                     k.clone()
                 } else {
-                    format!("{prefix}.{k}")
+                    format!("{prefix}.{k}") // Exemple : si prefix = "lore.", la clé devient "lore.cultures"
                 };
                 flatten(&key, child, out);
             }
@@ -51,20 +52,45 @@ fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
     }
 }
 
-fn load(json: &str) -> Locale {
-    let value: Value = serde_json::from_str(json).expect("fichier de langue invalide");
+fn load_locale(files: &[&str]) -> Locale {
     let mut map = HashMap::new();
-    flatten("", &value, &mut map);
+
+    for json_data in files {
+        let value: Value = serde_json::from_str(json_data).expect("fichier de langue invalide");
+        flatten("", &value, &mut map);
+    }
     Locale(map)
 }
 
-// Les JSON sont intégrés à l'exécutable à la compilation.
 fn locale(lang: Lang) -> &'static Locale {
     static FR: OnceLock<Locale> = OnceLock::new();
     static EN: OnceLock<Locale> = OnceLock::new();
+
     match lang {
-        Lang::Fr => FR.get_or_init(|| load(include_str!("../locales/fr.json"))),
-        Lang::En => EN.get_or_init(|| load(include_str!("../locales/en.json"))),
+        Lang::Fr => FR.get_or_init(|| {
+            load_locale(&[
+                include_str!("../locales/fr/ui.json"),
+                include_str!("../locales/fr/event.json"),
+                include_str!("../locales/fr/lore.json"),
+                include_str!("../locales/fr/birth.json"),
+                include_str!("../locales/fr/character_sheet.json"),
+                include_str!("../locales/fr/culture.json"),
+                include_str!("../locales/fr/stats.json"),
+                include_str!("../locales/fr/universe.json"),
+            ])
+        }),
+        Lang::En => EN.get_or_init(|| {
+            load_locale(&[
+                include_str!("../locales/en/ui.json"),
+                include_str!("../locales/en/event.json"),
+                include_str!("../locales/en/lore.json"),
+                include_str!("../locales/en/birth.json"),
+                include_str!("../locales/en/character_sheet.json"),
+                include_str!("../locales/en/culture.json"),
+                include_str!("../locales/en/stats.json"),
+                include_str!("../locales/en/universe.json"),
+            ])
+        }),
     }
 }
 

@@ -1,0 +1,14 @@
+{
+  "ui": {
+    "prompt": "[Entrée] vieillir d'un an, stats afficher les caractéristiques, q quitter > ",
+    "begin": "[Entrée] pour commencer ta vie > ",
+    "no_event": "Une année passe sans événement notable.",
+    "game_over": "Fin de la partie.",
+    "year_header": "--- {age} ans (argent : {money} deniers) ---",
+    "train_header": "Que veux-tu entraîner cette année ?",
+    "train_option": "  {n}. {name} : {value}",
+    "train_prompt": "Choix [1-5], stats afficher la fiche, [Entrée] passer, q quitter > ",
+    "work_hard_prompt": "Travailler dur cette année pour gagner plus et progresser plus vite ? [o/N] > ",
+    "invalid_choice": "Choix invalide."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "character_sheet": {
+    "title": "=== Character sheet ===",
+    "age": "Age: {value}",
+    "health": "Health: {value}",
+    "money": "Money: {value} deniers",
+    "reputation": "Reputation: {value}",
+    "family_estate": "Remaining family estate: {value} deniers",
+    "culture": "Culture: {value}",
+    "subculture": "Current: {value}",
+    "profession": "Profession: {value}",
+    "rank": "Rank: {value}",
+    "experience": "Career experience: {value}",
+    "married": "Married: {value}",
+    "apprenticed": "Apprentice: {value}",
+    "graduated": "Graduated: {value}",
+    "yes": "yes",
+    "no": "no",
+    "stats": "Attributes:"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "lore": {
+    "title": "The World After Aythos",
+    "intro": {
+      "p1": "It is said that a city once stood here, Aythos, the Golden Meridian, where order and knowledge reached divine perfection. Its disappearance fragmented the world, and every people claims to have kept its legacy.",
+      "p2": "Five peoples now share this broken world. Each believes it holds the key to the lost harmony, and none accepts that another has found it.",
+      "p3": "You are about to be born into one of them. You will not choose your people, your family, or your rank. The rest depends on luck, and on what you make of it."
+    },
+    "peoples": "--- The peoples ---",
+    "culture": {
+      "header": "* {name} — {location}",
+      "trait": "  {text}",
+      "philosophy": "  Philosophy: {text}",
+      "politics": "  Politics: {text}",
+      "religion": "  Religion: {text}",
+      "subcultures": "  Currents:",
+      "subculture_line": "    - {name} ({type}): {trait}"
+    },
+    "birth": "Origin: {name} — {location}",
+    "birth_subculture": "Current: {name} — {type}",
+    "birth_trait": "Temperament: {text}"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "stats": {
+    "physical": {
+      "name": "Physical",
+      "description": "Endurance, brute strength, survival ability, general fitness. Training it improves health; a high value reduces health loss."
+    },
+    "looks": {
+      "name": "Appearance",
+      "description": "Visual charisma, dignity, elegance, first impression."
+    },
+    "intellect": {
+      "name": "Intellect",
+      "description": "Knowledge, logic, memory, academic learning."
+    },
+    "charisma": {
+      "name": "Charisma",
+      "description": "Social influence, persuasion, leadership, reputation."
+    },
+    "magic": {
+      "name": "Magic",
+      "description": "Spiritual connection, manifestation of powers."
+    }
+  }
+}

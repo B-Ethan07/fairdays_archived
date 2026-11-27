@@ -1,0 +1,130 @@
+{
+  "cultures": {
+    "atheria": {
+      "name": "Atheria",
+      "location": "Mountainous / Highlands",
+      "cultural_trait": "Sacred Dualism (Divine order vs. Cosmic cycle).",
+      "philosophy": "The universe is governed by divine laws (Sun/Moon). Religion dictates law.",
+      "politics": "Theocratic Oligarchy. Religious hierarchy supersedes civil law.",
+      "religion": "Sun and Moon Cult (Divine Dualism).",
+      "subcultures": {
+        "solgard": {
+          "name": "Solgard (The Sun Guard)",
+          "accent": "Discipline / Order",
+          "type": "Divine Guard / Regent",
+          "trait_narrative": "Highly reliable and rigid. Struggles with change and ambiguity."
+        },
+        "selenia": {
+          "name": "Selenia (Lunar Reach)",
+          "accent": "Intuition / Cycle",
+          "type": "Spiritual Diplomat / Sage",
+          "trait_narrative": "Highly adaptable. Prone to emotional instability (stress vulnerability)."
+        }
+      },
+      "classes": {
+        "temple_servant": "temple servants",
+        "highland_herder": "highland herders",
+        "sanctuary_artisan": "sanctuary artisans",
+        "temple_guard": "temple guards",
+        "priest": "priests",
+        "high_clergy": "high clergy"
+      }
+    },
+    "iron_khanate": {
+      "name": "Iron Khanate",
+      "location": "Steppes / Desert Hostile",
+      "cultural_trait": "Perpetual Assault (High inherent stress in settled areas).",
+      "philosophy": "The constant motion. Survival is the only law. Power is absolute.",
+      "politics": "Military Nomadism. Unified by the strength of the Khan.",
+      "religion": "Worship of Raw Strength and Ancestral Blood.",
+      "subcultures": {
+        "common": {
+          "name": "Iron Khanate",
+          "accent": "Physicality",
+          "type": "Warlord / Barbarian",
+          "trait_narrative": "Exceptional stamina and brute strength. Struggles with complex societal rules."
+        }
+      },
+      "classes": {
+        "camp_servant": "camp servants",
+        "herder": "herders",
+        "warrior": "warriors",
+        "war_smith": "war smiths",
+        "war_captain": "war captains",
+        "khan_kin": "the Khan's kin"
+      }
+    },
+    "verridian_imperium": {
+      "name": "Verridian Imperium",
+      "location": "Vast Plains / Institutional Capitals",
+      "cultural_trait": "Absolute Order (Systematic perfection and centralization of power).",
+      "philosophy": "Order reigns supreme. The Law is greater than the individual.",
+      "politics": "Bureaucratic Hierarchy. Power is distributed through bureaucratic layers.",
+      "religion": "Cult of Universal Order and Civil Law.",
+      "subcultures": {
+        "common": {
+          "name": "Verridian Imperium",
+          "accent": "Charisma (Social)",
+          "type": "Administrator / Noble",
+          "trait_narrative": "High social climbing potential. Extremely reliant on structured systems."
+        }
+      },
+      "classes": {
+        "laborer": "day laborers",
+        "clerk": "clerks and scribes",
+        "tradesman": "tradesmen and shopkeepers",
+        "magistrate": "magistrates",
+        "officer": "officers",
+        "senatorial": "senatorial nobility"
+      }
+    },
+    "azure_archipelago": {
+      "name": "Azure Archipelago",
+      "location": "Mountainous Islands / Maritime Routes",
+      "cultural_trait": "Flow of Exchange (Relationships are fluid; status changes based on wealth).",
+      "philosophy": "The flow and the Karma. Profit and movement define existence.",
+      "politics": "Merchant Republic. Power rests with the wealthy trading houses.",
+      "religion": "Philosophy of Karma and Movement.",
+      "subcultures": {
+        "common": {
+          "name": "Azure Archipelago",
+          "accent": "Charisma (Negotiation)",
+          "type": "Merchant / Broker",
+          "trait_narrative": "Highly adaptable and skilled in cross-cultural negotiation. Easily influenced by market shifts."
+        }
+      },
+      "classes": {
+        "dockworker": "dockworkers and sailors",
+        "fisher": "fishers",
+        "artisan": "artisans",
+        "trader": "traders",
+        "ship_captain": "ship captains",
+        "trading_house": "trading houses"
+      }
+    },
+    "eldhor": {
+      "name": "Eldhor",
+      "location": "Ancient Forests / Primary Lands",
+      "cultural_trait": "Natural Covenant (Magic is deeply tied to the environment and is difficult to lose).",
+      "philosophy": "The Living Pact. Humanity is a part of a grand, ancient organism.",
+      "politics": "Clan Monarchy. Decentralized, rooted in sacred geography.",
+      "religion": "Covenant of the Trees (Primal Life).",
+      "subcultures": {
+        "common": {
+          "name": "Eldhor",
+          "accent": "Magic",
+          "type": "Guardian / Sage/Mystic",
+          "trait_narrative": "Deeply connected to nature. Strong defensive capabilities. Resistant to outside corruption."
+        }
+      },
+      "classes": {
+        "forager": "foragers and woodcutters",
+        "hunter": "hunters",
+        "woodcrafter": "woodcrafters",
+        "warden": "forest wardens",
+        "tree_sage": "sages of the Trees",
+        "clan_lord": "clan lords"
+      }
+    }
+  }
+}

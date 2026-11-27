@@ -1,0 +1,24 @@
+{
+  "stats": {
+    "physical": {
+      "name": "Physique",
+      "description": "Endurance, force brute, capacité de survie, condition physique générale. L'entraîner améliore la santé ; une valeur élevée réduit les pertes de santé."
+    },
+    "looks": {
+      "name": "Apparence",
+      "description": "Charisme visuel, dignité, élégance, première impression."
+    },
+    "intellect": {
+      "name": "Intellect",
+      "description": "Savoir, logique, mémoire, apprentissage académique."
+    },
+    "charisma": {
+      "name": "Charisme",
+      "description": "Influence sociale, persuasion, leadership, réputation."
+    },
+    "magic": {
+      "name": "Magie",
+      "description": "Lien spirituel, manifestation des pouvoirs."
+    }
+  }
+}

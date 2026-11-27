@@ -1,0 +1,69 @@
+{
+  "event": {
+    "player_died": "You die at the age of {age}.",
+    "parent_died": {
+      "male": "Your father {name} dies at the age of {age}.",
+      "female": "Your mother {name} dies at the age of {age}."
+    },
+    "sibling_died": {
+      "male": "Your brother {name} dies at the age of {age}.",
+      "female": "Your sister {name} dies at the age of {age}."
+    },
+    "sibling_born": {
+      "male": "Your brother {name} has just been born.",
+      "female": "Your sister {name} has just been born."
+    },
+    "inherited": {
+      "one": "Your parents are gone. You inherit their entire estate alone: {share} deniers.",
+      "other": "Your parents are gone. Their estate ({total} deniers) is split between {heirs} heirs: you receive {share} deniers."
+    },
+    "stat_improved": "You train hard: {stat} +{gain} (now {value}).",
+    "stat_at_max": "You train, but {stat} is already at its maximum.",
+    "illness": {
+      "prompt": "You fall ill. How do you respond?",
+      "choice_1": "Rest and let the illness pass.",
+      "choice_2": "Pay a healer (10 deniers).",
+      "result_1": "You rest, but the illness costs you 5 health.",
+      "result_2": "The healer treats you. You lose 2 health and 10 deniers."
+    },
+    "apprenticeship": {
+      "prompt": "A craftsperson offers to take you on as an apprentice.",
+      "choice_1": "Accept the apprenticeship.",
+      "choice_2": "Decline and follow your own path.",
+      "result_1": "You become an apprentice and gain 5 Intellect.",
+      "result_2": "You turn down the apprenticeship."
+    },
+    "graduation": {
+      "prompt": "You are 18 and meet the requirements: your mentor offers to graduate you from your apprenticeship.",
+      "choice_1": "Accept graduation.",
+      "choice_2": "Continue your apprenticeship.",
+      "result_1": "You complete your apprenticeship and graduate.",
+      "result_2": "You choose to continue your apprenticeship."
+    },
+    "apprenticeship_income": "Your apprenticeship earns you {amount} deniers.",
+    "graduate_income": "Your work as a graduate earns you {amount} deniers.",
+    "career_income": "Your profession earns you {amount} deniers.",
+    "career_promotion": "Your hard work pays off: you reach rank {rank}.",
+    "marriage": {
+      "prompt": "A marriage opportunity presents itself.",
+      "choice_1": "Accept the marriage.",
+      "choice_2": "Decline the proposal.",
+      "result_1": "You marry: Charisma increases by 2 and reputation by 3.",
+      "result_2": "You decline the marriage proposal."
+    },
+    "family_debt": {
+      "prompt": "Your family asks for help paying off a debt.",
+      "choice_1": "Pay 10 deniers to help them.",
+      "choice_2": "Refuse to pay.",
+      "result_1": "You help your family: you lose 10 deniers and gain 1 reputation.",
+      "result_2": "You refuse. Your reputation drops by 2."
+    },
+    "magic_encounter": {
+      "prompt": "A strange magical force calls to you from the woods.",
+      "choice_1": "Approach and try to understand it.",
+      "choice_2": "Flee to safety.",
+      "result_1": "The magic touches you: Magic +5, health -5.",
+      "result_2": "You escape, but the experience strengthens your Physical stat by 1."
+    }
+  }
+}
