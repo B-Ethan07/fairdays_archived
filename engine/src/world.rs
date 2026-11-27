@@ -45,13 +45,22 @@ pub struct SubcultureData {
 pub struct ClassData {
     pub id: String,
     pub weight: u32,
-    /// 0 = bas de l'échelle. Servira à la mobilité sociale.
+    /// Rang social de départ et rang minimal du métier.
     pub rank: u32,
+    /// Salaire annuel de base, en deniers.
+    pub income: i32,
     pub estate_min: i32,
     pub estate_max: i32,
 }
 
 impl ClassData {
+    /// Salaire annuel au rang actuel, avec une hausse de 20 % par promotion.
+    pub fn annual_income(&self, rank: u32) -> i32 {
+        let increase_per_rank = (self.income / 5).max(1);
+        self.income
+            .saturating_add(increase_per_rank.saturating_mul(rank.saturating_sub(self.rank) as i32))
+    }
+
     /// Patrimoine de départ de la famille, en deniers.
     pub fn starting_estate(&self, rng: &mut impl Rng) -> i32 {
         rng.random_range(self.estate_min..=self.estate_max)
@@ -193,6 +202,7 @@ mod tests {
                     c.id,
                     cl.id
                 );
+                assert!(cl.income > 0, "{}.{} : salaire invalide", c.id, cl.id);
                 total += cl.weight;
             }
             assert!(total > 0, "{} : poids total des classes nul", c.id);

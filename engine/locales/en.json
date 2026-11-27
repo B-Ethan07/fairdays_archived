@@ -158,14 +158,15 @@
     }
   },
   "ui": {
-    "prompt": "[Enter] to age one year, q to quit > ",
+    "prompt": "[Enter] age one year, stats show character sheet, q to quit > ",
     "begin": "[Enter] to begin your life > ",
     "no_event": "A year passes without anything notable happening.",
     "game_over": "Game over.",
     "year_header": "--- Age {age} (money: {money} deniers) ---",
     "train_header": "What do you want to train this year?",
     "train_option": "  {n}. {name}: {value}",
-    "train_prompt": "Choice [1-5], [Enter] to skip, q to quit > ",
+    "train_prompt": "Choice [1-5], stats show character sheet, [Enter] skip, q quit > ",
+    "work_hard_prompt": "Work hard this year to earn more and advance faster? [y/N] > ",
     "invalid_choice": "Invalid choice."
   },
   "event": {
@@ -211,6 +212,8 @@
     },
     "apprenticeship_income": "Your apprenticeship earns you {amount} deniers.",
     "graduate_income": "Your work as a graduate earns you {amount} deniers.",
+    "career_income": "Your profession earns you {amount} deniers.",
+    "career_promotion": "Your hard work pays off: you reach rank {rank}.",
     "marriage": {
       "prompt": "A marriage opportunity presents itself.",
       "choice_1": "Accept the marriage.",
@@ -256,7 +259,7 @@
   },
   "birth": {
     "title": "=== A life begins ===",
-    "status": "Family background: {class}",
+    "status": "Family profession: {class} (rank {rank})",
     "appearance": "Appearance: {text}",
     "father": "Father: {text}",
     "mother": "Mother: {text}",
@@ -265,5 +268,24 @@
     "sibling_line": "  - {text}",
     "stats": "Attributes:",
     "stat_line": "  {name}: {value}"
+  },
+  "character_sheet": {
+    "title": "=== Character sheet ===",
+    "age": "Age: {value}",
+    "health": "Health: {value}",
+    "money": "Money: {value} deniers",
+    "reputation": "Reputation: {value}",
+    "family_estate": "Remaining family estate: {value} deniers",
+    "culture": "Culture: {value}",
+    "subculture": "Current: {value}",
+    "profession": "Profession: {value}",
+    "rank": "Rank: {value}",
+    "experience": "Career experience: {value}",
+    "married": "Married: {value}",
+    "apprenticed": "Apprentice: {value}",
+    "graduated": "Graduated: {value}",
+    "yes": "yes",
+    "no": "no",
+    "stats": "Attributes:"
   }
 }

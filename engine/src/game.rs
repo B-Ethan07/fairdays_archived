@@ -66,6 +66,12 @@ pub enum LogEvent {
     GraduateIncome {
         amount: i32,
     },
+    CareerIncome {
+        amount: i32,
+    },
+    CareerPromotion {
+        rank: u32,
+    },
     LifeEventResolved {
         event: LifeEvent,
         choice: u8,
@@ -78,16 +84,42 @@ pub enum EventChoiceError {
     InvalidChoice,
 }
 
-fn pay_annual_income(player: &mut Character) -> Option<LogEvent> {
-    if player.graduated {
-        player.money += 10;
-        Some(LogEvent::GraduateIncome { amount: 10 })
-    } else if player.apprenticed {
+fn pay_annual_income(player: &mut Character, work_hard: bool) -> Vec<LogEvent> {
+    if player.apprenticed && !player.graduated {
         player.money += 5;
-        Some(LogEvent::ApprenticeshipIncome { amount: 5 })
-    } else {
-        None
+        return vec![LogEvent::ApprenticeshipIncome { amount: 5 }];
     }
+    if player.person.age < 16 {
+        return Vec::new();
+    }
+
+    let old_rank = player.career_rank();
+    if old_rank < player
+        .culture
+        .data()
+        .classes
+        .iter()
+        .map(|class| class.rank)
+        .max()
+        .unwrap_or(old_rank)
+    {
+        player.career_experience += 1 + u32::from(work_hard);
+    }
+    let new_rank = player.career_rank();
+    let mut log = Vec::new();
+    if new_rank > old_rank {
+        log.push(LogEvent::CareerPromotion { rank: new_rank });
+    }
+
+    let base_income = player.class_data().annual_income(new_rank);
+    let amount = if work_hard {
+        base_income.saturating_mul(3) / 2
+    } else {
+        base_income
+    };
+    player.money += amount;
+    log.push(LogEvent::CareerIncome { amount });
+    log
 }
 
 /// Fait vieillir une personne d'un an. Renvoie true si elle meurt cette année.
@@ -207,9 +239,26 @@ impl Game {
         !self.is_over() && self.player.person.age + 1 >= TRAINING_MIN_AGE
     }
 
+    /// Le joueur pourra-t-il travailler cette année une fois qu'il aura vieilli ?
+    pub fn can_work_hard(&self) -> bool {
+        !self.is_over()
+            && self.player.person.age + 1 >= 16
+            && (!self.player.apprenticed || self.player.graduated)
+    }
+
     /// Avance d'un an et renvoie ce qui s'est passé (le moteur n'affiche rien).
     /// `training` : le stat que le joueur choisit d'entraîner cette année (ou rien).
     pub fn next_year(&mut self, rng: &mut impl Rng, training: Option<Stat>) -> Vec<LogEvent> {
+        self.next_year_with_effort(rng, training, false)
+    }
+
+    /// Avance d'un an, avec une option de travail intensif qui accélère les promotions.
+    pub fn next_year_with_effort(
+        &mut self,
+        rng: &mut impl Rng,
+        training: Option<Stat>,
+        work_hard: bool,
+    ) -> Vec<LogEvent> {
         let mut log = Vec::new();
         if self.is_over() {
             return log;
@@ -245,9 +294,7 @@ impl Game {
             }
         }
 
-        if let Some(income) = pay_annual_income(&mut self.player) {
-            log.push(income);
-        }
+        log.extend(pay_annual_income(&mut self.player, work_hard));
 
         // Les parents
         let family = &mut self.player.family;
@@ -476,23 +523,30 @@ mod tests {
     }
 
     #[test]
-    fn l_apprenti_et_le_diplome_recoivent_leur_revenu_annuel() {
+    fn les_metiers_rapportent_un_salaire_et_le_travail_dur_accelere_les_promotions() {
         let mut rng = rand::rng();
         let mut player = Game::new(&mut rng).player;
+        player.person.age = 16;
+        player.class = "temple_servant".to_string();
 
-        player.apprenticed = true;
         assert_eq!(
-            pay_annual_income(&mut player),
-            Some(LogEvent::ApprenticeshipIncome { amount: 5 })
+            pay_annual_income(&mut player, false),
+            vec![LogEvent::CareerIncome { amount: 5 }]
         );
         assert_eq!(player.money, 5);
 
-        player.graduated = true;
+        for _ in 0..2 {
+            pay_annual_income(&mut player, true);
+        }
+        assert_eq!(player.career_rank(), 1);
         assert_eq!(
-            pay_annual_income(&mut player),
-            Some(LogEvent::GraduateIncome { amount: 10 })
+            pay_annual_income(&mut player, false),
+            vec![
+                LogEvent::CareerPromotion { rank: 1 },
+                LogEvent::CareerIncome { amount: 6 },
+            ]
         );
-        assert_eq!(player.money, 15);
+        assert_eq!(player.money, 5 + 7 + 7 + 6);
     }
 
     #[test]

@@ -21,7 +21,10 @@ fn print_birth(game: &Game, lang: Lang) {
         t(
             lang,
             "birth.status",
-            &[("class", social::label(lang, c.culture, &c.class))]
+            &[
+                ("class", social::label(lang, c.culture, &c.class)),
+                ("rank", c.career_rank().to_string()),
+            ]
         )
     );
     println!(
@@ -66,6 +69,94 @@ fn print_birth(game: &Game, lang: Lang) {
     }
 }
 
+fn print_character_stats(game: &Game, lang: Lang) {
+    let c = &game.player;
+    println!("\n{}", t(lang, "character_sheet.title", &[]));
+    for (key, value) in [
+        ("age", c.person.age.to_string()),
+        ("health", c.health.to_string()),
+        ("money", c.money.to_string()),
+        ("reputation", c.reputation.to_string()),
+        ("family_estate", c.family.estate.to_string()),
+        (
+            "culture",
+            t(lang, &format!("cultures.{}.name", c.culture.id()), &[]),
+        ),
+        (
+            "subculture",
+            t(
+                lang,
+                &format!(
+                    "cultures.{}.subcultures.{}.name",
+                    c.culture.id(),
+                    c.subculture
+                ),
+                &[],
+            ),
+        ),
+        ("profession", social::label(lang, c.culture, &c.class)),
+        ("rank", c.career_rank().to_string()),
+        ("experience", c.career_experience.to_string()),
+        (
+            "married",
+            t(
+                lang,
+                if c.married {
+                    "character_sheet.yes"
+                } else {
+                    "character_sheet.no"
+                },
+                &[],
+            ),
+        ),
+        (
+            "apprenticed",
+            t(
+                lang,
+                if c.apprenticed {
+                    "character_sheet.yes"
+                } else {
+                    "character_sheet.no"
+                },
+                &[],
+            ),
+        ),
+        (
+            "graduated",
+            t(
+                lang,
+                if c.graduated {
+                    "character_sheet.yes"
+                } else {
+                    "character_sheet.no"
+                },
+                &[],
+            ),
+        ),
+    ] {
+        println!(
+            "{}",
+            t(
+                lang,
+                &format!("character_sheet.{key}"),
+                &[("value", value)]
+            )
+        );
+    }
+
+    println!("\n{}", t(lang, "character_sheet.stats", &[]));
+    for (stat, value) in c.stats.iter() {
+        println!(
+            "{}",
+            t(
+                lang,
+                "birth.stat_line",
+                &[("name", stat.label(lang)), ("value", value.to_string())]
+            )
+        );
+    }
+}
+
 fn print_intro(lang: Lang) {
     println!();
     for line in lore::intro_lines(lang) {
@@ -103,19 +194,42 @@ fn read_line() -> String {
 enum Action {
     Quit,
     /// Vieillir d'un an, en entraînant éventuellement un stat.
-    Age(Option<Stat>),
+    Age {
+        training: Option<Stat>,
+        work_hard: bool,
+    },
+}
+
+fn ask_work_hard(lang: Lang) -> Option<bool> {
+    loop {
+        print!("{}", t(lang, "ui.work_hard_prompt", &[]));
+        io::stdout().flush().unwrap();
+        match read_line().to_lowercase().as_str() {
+            "o" | "oui" | "y" | "yes" => return Some(true),
+            "" | "n" | "non" | "no" => return Some(false),
+            "q" => return None,
+            _ => println!("{}", t(lang, "ui.invalid_choice", &[])),
+        }
+    }
 }
 
 /// Demande au joueur ce qu'il fait cette année.
 fn ask_action(game: &Game, lang: Lang) -> Action {
     if !game.can_train() {
-        print!("\n{}", i18n::prompt(lang));
-        io::stdout().flush().unwrap();
-        return if read_line() == "q" {
-            Action::Quit
-        } else {
-            Action::Age(None)
-        };
+        loop {
+            print!("\n{}", i18n::prompt(lang));
+            io::stdout().flush().unwrap();
+            match read_line().to_lowercase().as_str() {
+                "q" => return Action::Quit,
+                "stats" | "s" => print_character_stats(game, lang),
+                _ => {
+                    return Action::Age {
+                        training: None,
+                        work_hard: false,
+                    };
+                }
+            }
+        }
     }
 
     let all = Stat::ALL;
@@ -139,22 +253,43 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
         print!("{}", t(lang, "ui.train_prompt", &[]));
         io::stdout().flush().unwrap();
         let input = read_line();
-        if input == "q" {
-            return Action::Quit;
+        match input.to_lowercase().as_str() {
+            "q" => return Action::Quit,
+            "stats" | "s" => {
+                print_character_stats(game, lang);
+                continue;
+            }
+            _ => {}
         }
-        if input.is_empty() {
-            return Action::Age(None);
-        }
-        let choice = input
-            .parse::<usize>()
-            .ok()
-            .and_then(|n| n.checked_sub(1))
-            .and_then(|i| all.get(i))
-            .copied();
-        match choice {
-            Some(stat) => return Action::Age(Some(stat)),
-            None => println!("{}", t(lang, "ui.invalid_choice", &[])),
-        }
+        let training = if input.is_empty() {
+            None
+        } else {
+            let choice = input
+                .parse::<usize>()
+                .ok()
+                .and_then(|n| n.checked_sub(1))
+                .and_then(|i| all.get(i))
+                .copied();
+            match choice {
+                Some(stat) => Some(stat),
+                None => {
+                    println!("{}", t(lang, "ui.invalid_choice", &[]));
+                    continue;
+                }
+            }
+        };
+        let work_hard = if game.can_work_hard() {
+            match ask_work_hard(lang) {
+                Some(work_hard) => work_hard,
+                None => return Action::Quit,
+            }
+        } else {
+            false
+        };
+        return Action::Age {
+            training,
+            work_hard,
+        };
     }
 }
 
@@ -190,12 +325,15 @@ fn main() {
     print_birth(&game, lang);
 
     loop {
-        let training = match ask_action(&game, lang) {
+        let (training, work_hard) = match ask_action(&game, lang) {
             Action::Quit => break,
-            Action::Age(training) => training,
+            Action::Age {
+                training,
+                work_hard,
+            } => (training, work_hard),
         };
 
-        let log = game.next_year(&mut rng, training);
+        let log = game.next_year_with_effort(&mut rng, training, work_hard);
         println!(
             "\n{}",
             i18n::year_header(game.player.person.age, game.player.money, lang)

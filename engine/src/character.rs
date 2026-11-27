@@ -29,6 +29,9 @@ pub struct Character {
     pub health: i32,
     pub money: i32,
     pub reputation: i32,
+    /// Expérience professionnelle accumulée (deux points par année travaillée dur).
+    #[serde(default)]
+    pub career_experience: u32,
     #[serde(default)]
     pub married: bool,
     #[serde(default)]
@@ -101,6 +104,7 @@ impl Character {
             health: 100,
             money: 0,
             reputation: 0,
+            career_experience: 0,
             married: false,
             apprenticed: false,
             graduated: false,
@@ -120,6 +124,19 @@ impl Character {
     /// Les données de la classe sociale de la famille.
     pub fn class_data(&self) -> &'static ClassData {
         crate::social::class_data(self.culture, &self.class)
+    }
+
+    /// Rang courant, plafonné au rang le plus élevé de cette culture.
+    pub fn career_rank(&self) -> u32 {
+        let max_rank = self
+            .culture
+            .data()
+            .classes
+            .iter()
+            .map(|class| class.rank)
+            .max()
+            .unwrap_or(self.class_data().rank);
+        (self.class_data().rank + self.career_experience / 5).min(max_rank)
     }
 
     /// "Mirel, fille de Jean et de Marie"

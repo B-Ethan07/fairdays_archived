@@ -152,6 +152,16 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
             "event.graduate_income",
             &[("amount", amount.to_string())],
         ),
+        LogEvent::CareerIncome { amount } => t(
+            lang,
+            "event.career_income",
+            &[("amount", amount.to_string())],
+        ),
+        LogEvent::CareerPromotion { rank } => t(
+            lang,
+            "event.career_promotion",
+            &[("rank", rank.to_string())],
+        ),
     }
 }
 
