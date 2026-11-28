@@ -4,6 +4,8 @@ use rand::seq::IndexedRandom;
 use rand::{Rng, RngExt};
 use serde::Deserialize;
 
+use crate::appearance::AppearanceProfile;
+
 /// Données pures du monde, chargées depuis `engine/data/world.json`.
 /// Les textes (descriptions, libellés) sont dans `engine/locales/*.json`.
 #[derive(Debug, Deserialize)]
@@ -22,6 +24,8 @@ pub struct StatData {
 pub struct CultureData {
     pub id: String,
     pub names: Names,
+    /// Traits physiques typiques de la culture (couleurs de cheveux, yeux, peau).
+    pub appearance: AppearanceProfile,
     pub subcultures: Vec<SubcultureData>,
     pub classes: Vec<ClassData>,
 }
@@ -129,6 +133,28 @@ mod tests {
             assert!(!c.names.male.is_empty(), "{} sans prénoms masculins", c.id);
             assert!(!c.names.female.is_empty(), "{} sans prénoms féminins", c.id);
             assert!(!c.names.family.is_empty(), "{} sans noms de famille", c.id);
+        }
+    }
+
+    #[test]
+    fn les_profils_d_apparence_sont_valides() {
+        for c in &world().cultures {
+            let a = &c.appearance;
+            assert!(
+                a.hair.iter().map(|(_, w)| w).sum::<u32>() > 0,
+                "{} : cheveux",
+                c.id
+            );
+            assert!(
+                a.eyes.iter().map(|(_, w)| w).sum::<u32>() > 0,
+                "{} : yeux",
+                c.id
+            );
+            assert!(
+                a.skin.iter().map(|(_, w)| w).sum::<u32>() > 0,
+                "{} : peau",
+                c.id
+            );
         }
     }
 

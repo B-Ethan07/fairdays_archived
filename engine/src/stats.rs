@@ -1,8 +1,8 @@
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{t, Lang};
-use crate::world::{world, Bonus};
+use crate::i18n::{Lang, t};
+use crate::world::{Bonus, world};
 
 pub const STAT_MIN: i32 = 0;
 pub const STAT_MAX: i32 = 100;
@@ -236,7 +236,7 @@ mod tests {
         assert_eq!(s.add(Stat::Physical, 10), STAT_MAX);
         assert_eq!(s.add(Stat::Looks, -200), STAT_MIN);
         assert_eq!(s.add(Stat::Looks, i32::MAX), STAT_MAX); // pas de dépassement
-                                                            // les autres stats n'ont pas bougé
+        // les autres stats n'ont pas bougé
         assert_eq!(s.get(Stat::Intellect), 95);
     }
 
@@ -422,4 +422,3 @@ mod tests {
         }
     }
 }
-

@@ -36,7 +36,9 @@
       "pale": "pale",
       "fair": "fair",
       "olive": "olive",
-      "tanned": "tanned"
+      "tanned": "tanned",
+      "brown": "brown",
+      "dark": "dark"
     }
   }
 }

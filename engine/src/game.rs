@@ -414,8 +414,12 @@ impl Game {
             family.father.alive && family.mother.alive && (16..=40).contains(&family.mother.age);
         if can_have_child && rng.random_bool(0.2) {
             let gender = Gender::random(rng);
-            let look =
-                Appearance::inherit(rng, &family.father.appearance, &family.mother.appearance);
+            let look = Appearance::inherit(
+                rng,
+                &family.father.appearance,
+                &family.mother.appearance,
+                &self.player.culture.data().appearance,
+            );
             let baby = Person::new(rng, self.player.culture, gender, 0, look);
             log.push(LogEvent::SiblingBorn {
                 gender: baby.gender,

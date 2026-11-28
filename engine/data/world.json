@@ -27,6 +27,27 @@
   "cultures": [
     {
       "id": "atheria",
+      "appearance": {
+        "hair": [
+          ["Black", 35],
+          ["Brown", 40],
+          ["Chestnut", 20],
+          ["Blond", 3],
+          ["Red", 2]
+        ],
+        "eyes": [
+          ["Brown", 60],
+          ["Hazel", 20],
+          ["Green", 10],
+          ["Blue", 5],
+          ["Grey", 5]
+        ],
+        "skin": [
+          ["Fair", 20],
+          ["Olive", 60],
+          ["Tanned", 20]
+        ]
+      },
       "names": {
         "male": [
           "Cassian",
@@ -174,6 +195,24 @@
     },
     {
       "id": "iron_khanate",
+      "appearance": {
+        "hair": [
+          ["Black", 70],
+          ["Brown", 25],
+          ["Chestnut", 5]
+        ],
+        "eyes": [
+          ["Brown", 75],
+          ["Hazel", 15],
+          ["Green", 7],
+          ["Grey", 3]
+        ],
+        "skin": [
+          ["Fair", 10],
+          ["Olive", 55],
+          ["Tanned", 35]
+        ]
+      },
       "names": {
         "male": [
           "Borak",
@@ -309,6 +348,22 @@
     },
     {
       "id": "verridian_imperium",
+      "appearance": {
+        "hair": [
+          ["Black", 92],
+          ["Brown", 8]
+        ],
+        "eyes": [
+          ["Brown", 97],
+          ["Hazel", 3]
+        ],
+        "skin": [
+          ["Dark", 40],
+          ["Brown", 45],
+          ["Tanned", 12],
+          ["Olive", 3]
+        ]
+      },
       "names": {
         "male": [
           "Corvin",
@@ -444,6 +499,23 @@
     },
     {
       "id": "azure_archipelago",
+      "appearance": {
+        "hair": [
+          ["Black", 85],
+          ["Brown", 12],
+          ["Chestnut", 3]
+        ],
+        "eyes": [
+          ["Brown", 94],
+          ["Hazel", 6]
+        ],
+        "skin": [
+          ["Pale", 5],
+          ["Fair", 45],
+          ["Olive", 40],
+          ["Tanned", 10]
+        ]
+      },
       "names": {
         "male": [
           "Kai",
@@ -579,6 +651,27 @@
     },
     {
       "id": "eldhor",
+      "appearance": {
+        "hair": [
+          ["Chestnut", 25],
+          ["Blond", 25],
+          ["Red", 20],
+          ["Brown", 20],
+          ["Black", 10]
+        ],
+        "eyes": [
+          ["Green", 30],
+          ["Blue", 25],
+          ["Grey", 20],
+          ["Hazel", 15],
+          ["Brown", 10]
+        ],
+        "skin": [
+          ["Pale", 40],
+          ["Fair", 50],
+          ["Olive", 10]
+        ]
+      },
       "names": {
         "male": [
           "Eldrin",

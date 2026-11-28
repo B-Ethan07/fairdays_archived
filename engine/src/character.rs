@@ -60,8 +60,8 @@ impl Character {
         // Parents : adultes, avec leurs propres stats (transmises en partie à l'enfant)
         let mother_age: u32 = rng.random_range(17..=35);
         let father_age: u32 = mother_age + rng.random_range(0..=10);
-        let father_look = Appearance::random(rng);
-        let mother_look = Appearance::random(rng);
+        let father_look = Appearance::random(rng, &culture.data().appearance);
+        let mother_look = Appearance::random(rng, &culture.data().appearance);
         let father_stats = Stats::adult(
             rng,
             &subculture.initial_bonus,
@@ -86,7 +86,12 @@ impl Character {
                 break;
             }
             let sibling_gender = Gender::random(rng);
-            let look = Appearance::inherit(rng, &father.appearance, &mother.appearance);
+            let look = Appearance::inherit(
+                rng,
+                &father.appearance,
+                &mother.appearance,
+                &culture.data().appearance,
+            );
             siblings.push(Person::new(
                 rng,
                 culture,
@@ -98,7 +103,12 @@ impl Character {
         siblings.sort_by(|a, b| b.age.cmp(&a.age));
 
         // Le personnage
-        let look = Appearance::inherit(rng, &father.appearance, &mother.appearance);
+        let look = Appearance::inherit(
+            rng,
+            &father.appearance,
+            &mother.appearance,
+            &culture.data().appearance,
+        );
         let person = Person::new(rng, culture, gender, 0, look);
 
         // Stats de naissance : faibles, modulées par la culture et les parents
