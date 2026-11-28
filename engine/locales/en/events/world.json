@@ -1,0 +1,23 @@
+{
+  "life": {
+    "good_harvest": {
+      "outcome_1": "The harvest is exceptional this year: you gain {money} deniers.",
+      "outcome_2": "The harvest is decent and the markets are lively: you gain {money} deniers."
+    },
+    "harsh_winter": {
+      "outcome_1": "A harsh winter grips the region. You spend {money} deniers on food and your health drops by {health}."
+    },
+    "tax_collector": {
+      "prompt": "The tax collector knocks at your door and demands his share.",
+      "pay": {
+        "label": "Pay the tax without argument.",
+        "outcome_1": "You pay the tax: you lose {money} deniers."
+      },
+      "hide": {
+        "label": "Hide your savings.",
+        "outcome_1": "The tax collector leaves empty-handed. You keep your savings.",
+        "outcome_2": "The tax collector sees through the trick. You pay a fine of {money} deniers and your reputation drops by {reputation}."
+      }
+    }
+  }
+}

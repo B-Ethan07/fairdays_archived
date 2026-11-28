@@ -1,0 +1,40 @@
+{
+  "life": {
+    "family_debt": {
+      "prompt": "Your family asks for help paying off a debt.",
+      "pay": {
+        "label": "Pay the debt to help them.",
+        "outcome_1": "You help your family: you lose {money} deniers and gain {reputation} reputation."
+      },
+      "refuse": {
+        "label": "Refuse to pay.",
+        "outcome_1": "You refuse. Your reputation drops by {reputation}.",
+        "outcome_2": "You refuse, and nobody holds it against you."
+      },
+      "negotiate": {
+        "label": "Negotiate with the creditors.",
+        "outcome_1": "You negotiate skilfully: the debt is reduced and you only pay {money} deniers.",
+        "outcome_2": "The negotiation goes badly. You pay {money} deniers and your reputation drops by {reputation}."
+      }
+    },
+    "marriage": {
+      "prompt": "A marriage opportunity presents itself.",
+      "accept": {
+        "label": "Accept the marriage.",
+        "outcome_1": "You marry: Charisma increases by {charisma} and reputation by {reputation}.",
+        "outcome_2": "The union is a cold one, but both families are delighted: your reputation increases by {reputation}."
+      },
+      "decline": {
+        "label": "Decline the proposal.",
+        "outcome_1": "You decline the marriage proposal."
+      }
+    },
+    "sibling_quarrel": {
+      "outcome_1": "A quarrel breaks out with one of your siblings and the whole neighbourhood hears of it. Your reputation drops by {reputation}.",
+      "outcome_2": "After an argument, you make up sincerely. Your reputation increases by {reputation}."
+    },
+    "family_gift": {
+      "outcome_1": "A relative slips you a few coins: you gain {money} deniers."
+    }
+  }
+}

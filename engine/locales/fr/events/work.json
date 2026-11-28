@@ -1,0 +1,22 @@
+{
+  "life": {
+    "apprenticeship_offer": {
+      "prompt": "Un artisan te propose de devenir son apprenti.",
+      "accept": {
+        "label": "Accepter l'apprentissage.",
+        "outcome_1": "Tu deviens apprenti et gagnes {intellect} points d'Intellect."
+      },
+      "decline": {
+        "label": "Refuser et suivre ta propre voie.",
+        "outcome_1": "Tu déclines l'offre d'apprentissage."
+      }
+    },
+    "generous_tip": {
+      "outcome_1": "Un client satisfait te laisse un généreux pourboire : tu gagnes {money} deniers."
+    },
+    "workplace_rumor": {
+      "outcome_1": "Une rumeur flatteuse sur ton travail circule en ville. Ta réputation augmente de {reputation}.",
+      "outcome_2": "Une rumeur injuste court sur ton compte. Ta réputation baisse de {reputation}."
+    }
+  }
+}

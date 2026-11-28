@@ -1,0 +1,22 @@
+{
+  "life": {
+    "apprenticeship_offer": {
+      "prompt": "A craftsperson offers to take you on as an apprentice.",
+      "accept": {
+        "label": "Accept the apprenticeship.",
+        "outcome_1": "You become an apprentice and gain {intellect} Intellect."
+      },
+      "decline": {
+        "label": "Decline and follow your own path.",
+        "outcome_1": "You turn down the apprenticeship."
+      }
+    },
+    "generous_tip": {
+      "outcome_1": "A satisfied customer leaves you a generous tip: you gain {money} deniers."
+    },
+    "workplace_rumor": {
+      "outcome_1": "A flattering rumour about your work spreads through town. Your reputation increases by {reputation}.",
+      "outcome_2": "An unfair rumour about you goes around. Your reputation drops by {reputation}."
+    }
+  }
+}

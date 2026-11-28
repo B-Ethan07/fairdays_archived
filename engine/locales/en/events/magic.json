@@ -1,0 +1,20 @@
+{
+  "life": {
+    "magic_encounter": {
+      "prompt": "A strange magical force calls to you from the woods.",
+      "approach": {
+        "label": "Approach and try to understand it.",
+        "outcome_1": "The magic touches you: Magic +{magic}, health -{health}.",
+        "outcome_2": "You understand nothing of what you see, but something has touched you: Magic +{magic}."
+      },
+      "flee": {
+        "label": "Flee to safety.",
+        "outcome_1": "You escape, but the race through the woods strengthens your Physical stat by {physical}."
+      }
+    },
+    "strange_dream": {
+      "outcome_1": "You dream of a city of gold calling out to you. You wake with a clearer mind: Intellect +{intellect}.",
+      "outcome_2": "A voice whispers your name in your sleep. You wake shaken: Magic +{magic}."
+    }
+  }
+}

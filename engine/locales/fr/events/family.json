@@ -1,0 +1,40 @@
+{
+  "life": {
+    "family_debt": {
+      "prompt": "Ta famille te demande de l'aide pour régler une dette.",
+      "pay": {
+        "label": "Payer la dette pour les aider.",
+        "outcome_1": "Tu aides ta famille : tu perds {money} deniers et gagnes {reputation} point de réputation."
+      },
+      "refuse": {
+        "label": "Refuser de payer.",
+        "outcome_1": "Tu refuses. Ta réputation baisse de {reputation}.",
+        "outcome_2": "Tu refuses, et personne ne t'en tient rigueur."
+      },
+      "negotiate": {
+        "label": "Négocier avec les créanciers.",
+        "outcome_1": "Tu négocies habilement : la dette est réduite et tu ne paies que {money} deniers.",
+        "outcome_2": "La négociation tourne mal. Tu paies {money} deniers et ta réputation baisse de {reputation}."
+      }
+    },
+    "marriage": {
+      "prompt": "Une occasion de mariage se présente.",
+      "accept": {
+        "label": "Accepter le mariage.",
+        "outcome_1": "Tu te maries : ton Charisme augmente de {charisma} et ta réputation de {reputation}.",
+        "outcome_2": "L'union est froide, mais les deux familles s'en réjouissent : ta réputation augmente de {reputation}."
+      },
+      "decline": {
+        "label": "Décliner la proposition.",
+        "outcome_1": "Tu déclines la proposition de mariage."
+      }
+    },
+    "sibling_quarrel": {
+      "outcome_1": "Une dispute éclate avec l'un de tes frères ou sœurs et tout le voisinage l'apprend. Ta réputation baisse de {reputation}.",
+      "outcome_2": "Après une dispute, vous vous réconciliez sincèrement. Ta réputation augmente de {reputation}."
+    },
+    "family_gift": {
+      "outcome_1": "Un proche te glisse quelques pièces : tu gagnes {money} deniers."
+    }
+  }
+}

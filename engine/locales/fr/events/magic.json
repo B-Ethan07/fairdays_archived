@@ -1,0 +1,20 @@
+{
+  "life": {
+    "magic_encounter": {
+      "prompt": "Une force magique étrange t'appelle dans les bois.",
+      "approach": {
+        "label": "T'approcher et tenter de comprendre.",
+        "outcome_1": "La magie t'imprègne : Magie +{magic}, santé -{health}.",
+        "outcome_2": "Tu ne comprends rien à ce que tu vois, mais quelque chose t'a touché : Magie +{magic}."
+      },
+      "flee": {
+        "label": "Fuir et te mettre à l'abri.",
+        "outcome_1": "Tu t'échappes, mais la course à travers les bois renforce ton Physique de {physical}."
+      }
+    },
+    "strange_dream": {
+      "outcome_1": "Tu fais un rêve étrange où une cité d'or t'appelle. Tu te réveilles l'esprit plus clair : Intellect +{intellect}.",
+      "outcome_2": "Une voix murmure ton nom dans ton sommeil. Tu te réveilles troublé : Magie +{magic}."
+    }
+  }
+}

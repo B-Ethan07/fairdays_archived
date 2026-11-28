@@ -1,0 +1,24 @@
+{
+  "life": {
+    "illness": {
+      "prompt": "Tu tombes malade. Comment réagis-tu ?",
+      "rest": {
+        "label": "Te reposer et laisser passer la maladie.",
+        "outcome_1": "Tu gardes le lit quelques jours et la fièvre passe. Ta santé baisse de {health}.",
+        "outcome_2": "La maladie s'installe durablement. Ta santé baisse de {health}."
+      },
+      "healer": {
+        "label": "Faire appeler un guérisseur.",
+        "outcome_1": "Le guérisseur te soigne : tu perds {money} deniers et {health} points de santé."
+      }
+    },
+    "injury": {
+      "outcome_1": "Une mauvaise chute te laisse une vilaine blessure. Ta santé baisse de {health}.",
+      "outcome_2": "Tu fais une chute spectaculaire, mais tu t'en sors avec quelques bleus."
+    },
+    "healthy_year": {
+      "outcome_1": "Une année sans le moindre souci : ta santé remonte de {health}.",
+      "outcome_2": "Le grand air et une bonne table te réussissent : ta santé remonte de {health}."
+    }
+  }
+}

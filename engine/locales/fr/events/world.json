@@ -1,0 +1,23 @@
+{
+  "life": {
+    "good_harvest": {
+      "outcome_1": "La récolte est exceptionnelle cette année : tu gagnes {money} deniers.",
+      "outcome_2": "La récolte est correcte et les marchés sont animés : tu gagnes {money} deniers."
+    },
+    "harsh_winter": {
+      "outcome_1": "Un hiver rigoureux frappe la région. Tu dépenses {money} deniers en vivres et ta santé baisse de {health}."
+    },
+    "tax_collector": {
+      "prompt": "Le percepteur frappe à ta porte et réclame sa part.",
+      "pay": {
+        "label": "Payer l'impôt sans discuter.",
+        "outcome_1": "Tu paies l'impôt : tu perds {money} deniers."
+      },
+      "hide": {
+        "label": "Cacher tes économies.",
+        "outcome_1": "Le percepteur repart bredouille. Tu gardes tes économies.",
+        "outcome_2": "Le percepteur découvre la ruse. Tu paies {money} deniers d'amende et ta réputation baisse de {reputation}."
+      }
+    }
+  }
+}

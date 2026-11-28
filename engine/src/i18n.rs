@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
-use crate::event::LifeEvent;
+use crate::event::Effect;
 use crate::game::LogEvent;
 use crate::names::Gender;
 
@@ -32,15 +32,16 @@ impl Lang {
 /// Textes d'une langue, à plat : "cultures.atheria.philosophy" -> "..."
 struct Locale(HashMap<String, String>);
 
+/// Aplatit un JSON imbriqué en clés pointées. Le préfixe n'a pas de point
+/// final : `flatten("a", {"b": "x"})` produit la clé "a.b".
 fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
     match value {
         Value::Object(map) => {
             for (k, child) in map {
-                // L'utilisation de la clé de préfixe permet la modularisation !
                 let key = if prefix.is_empty() {
                     k.clone()
                 } else {
-                    format!("{prefix}.{k}") // Exemple : si prefix = "lore.", la clé devient "lore.cultures"
+                    format!("{prefix}.{k}")
                 };
                 flatten(&key, child, out);
             }
@@ -52,9 +53,10 @@ fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
     }
 }
 
+/// Fusionne plusieurs fichiers JSON dans une seule table à plat.
+/// Deux fichiers peuvent partager un préfixe sans conflit.
 fn load_locale(files: &[&str]) -> Locale {
     let mut map = HashMap::new();
-
     for json_data in files {
         let value: Value = serde_json::from_str(json_data).expect("fichier de langue invalide");
         flatten("", &value, &mut map);
@@ -62,35 +64,36 @@ fn load_locale(files: &[&str]) -> Locale {
     Locale(map)
 }
 
+/// Liste unique des fichiers de langue, partagée par le français et l'anglais.
+/// Si un fichier manque dans l'une des deux langues, la compilation échoue.
+macro_rules! locale_files {
+    ($lang:literal) => {
+        &[
+            include_str!(concat!("../locales/", $lang, "/ui.json")),
+            include_str!(concat!("../locales/", $lang, "/event.json")),
+            include_str!(concat!("../locales/", $lang, "/lore.json")),
+            include_str!(concat!("../locales/", $lang, "/birth.json")),
+            include_str!(concat!("../locales/", $lang, "/character_sheet.json")),
+            include_str!(concat!("../locales/", $lang, "/culture.json")),
+            include_str!(concat!("../locales/", $lang, "/stats.json")),
+            include_str!(concat!("../locales/", $lang, "/universe.json")),
+            // Événements de vie
+            include_str!(concat!("../locales/", $lang, "/events/health.json")),
+            include_str!(concat!("../locales/", $lang, "/events/family.json")),
+            include_str!(concat!("../locales/", $lang, "/events/work.json")),
+            include_str!(concat!("../locales/", $lang, "/events/magic.json")),
+            include_str!(concat!("../locales/", $lang, "/events/world.json")),
+        ]
+    };
+}
+
 fn locale(lang: Lang) -> &'static Locale {
     static FR: OnceLock<Locale> = OnceLock::new();
     static EN: OnceLock<Locale> = OnceLock::new();
 
     match lang {
-        Lang::Fr => FR.get_or_init(|| {
-            load_locale(&[
-                include_str!("../locales/fr/ui.json"),
-                include_str!("../locales/fr/event.json"),
-                include_str!("../locales/fr/lore.json"),
-                include_str!("../locales/fr/birth.json"),
-                include_str!("../locales/fr/character_sheet.json"),
-                include_str!("../locales/fr/culture.json"),
-                include_str!("../locales/fr/stats.json"),
-                include_str!("../locales/fr/universe.json"),
-            ])
-        }),
-        Lang::En => EN.get_or_init(|| {
-            load_locale(&[
-                include_str!("../locales/en/ui.json"),
-                include_str!("../locales/en/event.json"),
-                include_str!("../locales/en/lore.json"),
-                include_str!("../locales/en/birth.json"),
-                include_str!("../locales/en/character_sheet.json"),
-                include_str!("../locales/en/culture.json"),
-                include_str!("../locales/en/stats.json"),
-                include_str!("../locales/en/universe.json"),
-            ])
-        }),
+        Lang::Fr => FR.get_or_init(|| load_locale(locale_files!("fr"))),
+        Lang::En => EN.get_or_init(|| load_locale(locale_files!("en"))),
     }
 }
 
@@ -117,6 +120,35 @@ fn gender_key(g: Gender) -> &'static str {
         Gender::Male => "male",
         Gender::Female => "female",
     }
+}
+
+/// Nom de la variable de texte associée à un effet (None : pas de texte,
+/// par exemple pour un drapeau ou un déclenchement d'événement).
+fn effect_var(effect: &Effect) -> Option<&'static str> {
+    match effect {
+        Effect::Health(_) => Some("health"),
+        Effect::Money(_) => Some("money"),
+        Effect::Reputation(_) => Some("reputation"),
+        Effect::Stat(stat, _) => Some(stat.id()),
+        _ => None,
+    }
+}
+
+/// Transforme les effets réellement appliqués en variables de texte.
+/// On passe la valeur absolue : c'est le texte qui dit « baisse » ou « gagne ».
+fn effect_args(effects: &[Effect]) -> Vec<(&'static str, String)> {
+    effects
+        .iter()
+        .filter_map(|effect| {
+            let name = effect_var(effect)?;
+            let value = match effect {
+                Effect::Health(n) | Effect::Money(n) | Effect::Reputation(n) => *n,
+                Effect::Stat(_, n) => *n,
+                _ => return None,
+            };
+            Some((name, value.abs().to_string()))
+        })
+        .collect()
 }
 
 pub fn render(event: &LogEvent, lang: Lang) -> String {
@@ -163,11 +195,19 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
                 ],
             )
         }
-        LogEvent::LifeEventResolved { event, choice } => t(
-            lang,
-            &format!("event.{}.result_{}", event.id(), choice + 1),
-            &[],
-        ),
+        LogEvent::EventOutcome {
+            event_id,
+            choice_id,
+            outcome,
+            effects,
+        } => {
+            // `outcome` est un index à partir de 0 ; les clés commencent à 1.
+            let key = match choice_id {
+                Some(choice) => format!("life.{event_id}.{choice}.outcome_{}", outcome + 1),
+                None => format!("life.{event_id}.outcome_{}", outcome + 1),
+            };
+            t(lang, &key, &effect_args(effects))
+        }
         LogEvent::ApprenticeshipIncome { amount } => t(
             lang,
             "event.apprenticeship_income",
@@ -191,16 +231,14 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
     }
 }
 
-pub fn life_event_prompt(event: LifeEvent, lang: Lang) -> String {
-    t(lang, &format!("event.{}.prompt", event.id()), &[])
+/// Question posée au joueur pour un événement à choix.
+pub fn life_event_prompt(event_id: &str, lang: Lang) -> String {
+    t(lang, &format!("life.{event_id}.prompt"), &[])
 }
 
-pub fn life_event_choice(event: LifeEvent, choice: u8, lang: Lang) -> String {
-    t(
-        lang,
-        &format!("event.{}.choice_{}", event.id(), choice + 1),
-        &[],
-    )
+/// Libellé d'un choix. Il ne reçoit aucune variable : pas de chiffre dedans.
+pub fn life_event_choice(event_id: &str, choice_id: &str, lang: Lang) -> String {
+    t(lang, &format!("life.{event_id}.{choice_id}.label"), &[])
 }
 
 // --- Interface --------------------------------------------------------------
@@ -230,6 +268,7 @@ pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::event::all_event_defs;
     use crate::world::world;
 
     fn placeholders(s: &str) -> Vec<String> {
@@ -301,6 +340,55 @@ mod tests {
                 for cl in &c.classes {
                     let key = format!("cultures.{}.classes.{}", c.id, cl.id);
                     assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                }
+            }
+        }
+    }
+
+    /// Vérifie qu'un texte existe et que ses `{variables}` correspondent
+    /// bien à des effets présents dans le résultat correspondant.
+    fn check_outcome(lang: Lang, key: &str, effects: &[Effect]) {
+        let text = locale(lang)
+            .0
+            .get(key)
+            .unwrap_or_else(|| panic!("clé manquante : {key} ({lang:?})"));
+        let available: Vec<&str> = effects.iter().filter_map(effect_var).collect();
+        for var in placeholders(text) {
+            assert!(
+                available.contains(&var.as_str()),
+                "{{{var}}} sans effet correspondant dans {key} ({lang:?})"
+            );
+        }
+    }
+
+    #[test]
+    fn chaque_evenement_a_ses_textes() {
+        for lang in [Lang::Fr, Lang::En] {
+            let l = locale(lang);
+            for ev in all_event_defs() {
+                // Événement passif : des résultats directement sous l'événement.
+                for (i, outcome) in ev.outcomes.iter().enumerate() {
+                    let key = format!("life.{}.outcome_{}", ev.id, i + 1);
+                    check_outcome(lang, &key, &outcome.effects);
+                }
+                // Événement à choix : une question, puis un libellé et des résultats par choix.
+                if !ev.choices.is_empty() {
+                    let key = format!("life.{}.prompt", ev.id);
+                    assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                }
+                for ch in &ev.choices {
+                    let key = format!("life.{}.{}.label", ev.id, ch.id);
+                    let label =
+                        l.0.get(&key)
+                            .unwrap_or_else(|| panic!("clé manquante : {key} ({lang:?})"));
+                    assert!(
+                        placeholders(label).is_empty(),
+                        "un libellé ne doit pas contenir de variable : {key} ({lang:?})"
+                    );
+                    for (i, outcome) in ch.outcomes.iter().enumerate() {
+                        let key = format!("life.{}.{}.outcome_{}", ev.id, ch.id, i + 1);
+                        check_outcome(lang, &key, &outcome.effects);
+                    }
                 }
             }
         }
