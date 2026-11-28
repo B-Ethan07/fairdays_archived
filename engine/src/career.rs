@@ -401,11 +401,10 @@ impl CareerState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::education::education;
     use crate::names::Culture;
     use std::collections::HashSet;
 
-    /// Filières connues. À remplacer par la liste de `education` (étape 2).
-    const KNOWN_FILIERES: [&str; 4] = ["codex", "anvil", "flow", "root"];
     const MAX_LEVEL: Level = 2;
 
     #[test]
@@ -417,7 +416,7 @@ mod tests {
             assert!(c.ranks.len() >= 2, "{} : échelle trop courte", c.id);
             for f in &c.filieres {
                 assert!(
-                    KNOWN_FILIERES.contains(&f.as_str()),
+                    education().filiere(f).is_some(),
                     "{} : filière inconnue {f}",
                     c.id
                 );

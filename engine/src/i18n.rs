@@ -4,6 +4,7 @@ use std::sync::OnceLock;
 use serde_json::Value;
 
 use crate::career::CareerEvent;
+use crate::education::EducationEvent;
 use crate::event::Effect;
 use crate::game::LogEvent;
 use crate::names::Gender;
@@ -73,6 +74,7 @@ macro_rules! locale_files {
             include_str!(concat!("../locales/", $lang, "/ui.json")),
             include_str!(concat!("../locales/", $lang, "/event.json")),
             include_str!(concat!("../locales/", $lang, "/career.json")),
+            include_str!(concat!("../locales/", $lang, "/education.json")),
             include_str!(concat!("../locales/", $lang, "/lore.json")),
             include_str!(concat!("../locales/", $lang, "/birth.json")),
             include_str!(concat!("../locales/", $lang, "/character_sheet.json")),
@@ -180,6 +182,35 @@ fn render_career(event: &CareerEvent, lang: Lang) -> String {
     }
 }
 
+fn render_education(event: &EducationEvent, lang: Lang) -> String {
+    match event {
+        EducationEvent::Enrolled { stage, culture } => t(
+            lang,
+            &format!("education.enrolled.{}.{}", stage.id(), culture.id()),
+            &[],
+        ),
+        EducationEvent::SchoolGain { stat, gain, value } => t(
+            lang,
+            "education.school_gain",
+            &[
+                ("stat", stat.label(lang)),
+                ("gain", gain.to_string()),
+                ("value", value.to_string()),
+            ],
+        ),
+        EducationEvent::Expelled { stage } => {
+            t(lang, &format!("education.expelled.{}", stage.id()), &[])
+        }
+        EducationEvent::DiplomaEarned { filiere, level } => t(
+            lang,
+            &format!("education.diploma.level_{level}"),
+            &[(
+                "filiere",
+                t(lang, &format!("education.filieres.{filiere}"), &[]),
+            )],
+        ),
+    }
+}
 /// Nom de la variable de texte associée à un effet (None : pas de texte,
 /// par exemple pour un drapeau ou un changement de métier).
 fn effect_var(effect: &Effect) -> Option<&'static str> {
@@ -267,6 +298,7 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
             t(lang, &key, &effect_args(effects))
         }
         LogEvent::Career(event) => render_career(event, lang),
+        LogEvent::Education(event) => render_education(event, lang),
     }
 }
 
@@ -366,6 +398,33 @@ mod tests {
                     assert!(l.0.contains_key(&key), "{key} ({lang:?})");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn l_education_a_ses_textes() {
+        use crate::education::{Stage, education};
+        use crate::names::Culture;
+
+        let l = locale(Lang::En);
+        for f in &education().filieres {
+            let key = format!("education.filieres.{}", f.id);
+            assert!(l.0.contains_key(&key), "{key}");
+        }
+        for culture in Culture::ALL {
+            for stage in [Stage::Primary, Stage::Secondary] {
+                let key = format!("education.enrolled.{}.{}", stage.id(), culture.id());
+                assert!(l.0.contains_key(&key), "{key}");
+            }
+        }
+        for key in [
+            "education.school_gain",
+            "education.expelled.secondary",
+            "education.expelled.university",
+            "education.diploma.level_1",
+            "education.diploma.level_2",
+        ] {
+            assert!(l.0.contains_key(key), "{key}");
         }
     }
 

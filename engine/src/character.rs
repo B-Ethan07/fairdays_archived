@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::appearance::Appearance;
 use crate::career::CareerState;
+use crate::education::EducationState;
 use crate::i18n::{Lang, t};
 use crate::names::{Culture, Gender};
 use crate::person::Person;
@@ -36,6 +37,9 @@ pub struct Character {
     /// Métier, rang, performance et apprentissage.
     #[serde(default)]
     pub career: CareerState,
+    /// Diplôme, niveau d'études et apprentissage.
+    #[serde(default)]
+    pub education: EducationState,
     #[serde(default)]
     pub married: bool,
 }
@@ -136,6 +140,7 @@ impl Character {
             reputation: 0,
             // Il reprendra le métier de sa famille à 16 ans, sauf s'il fait autre chose.
             career: CareerState::default(),
+            education: EducationState::default(),
             married: false,
         }
     }

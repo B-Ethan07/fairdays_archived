@@ -2,6 +2,7 @@ pub mod activities;
 pub mod appearance;
 pub mod career;
 pub mod character;
+pub mod education;
 pub mod event;
 pub mod game;
 pub mod i18n;

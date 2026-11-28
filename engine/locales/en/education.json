@@ -1,0 +1,35 @@
+{
+  "education": {
+    "filieres": {
+      "codex": "The Codex",
+      "anvil": "The Anvil",
+      "flow": "The Flow",
+      "root": "The Root"
+    },
+    "enrolled": {
+      "primary": {
+        "atheria": "You begin your first lessons at the temple school, reciting the laws of Sun and Moon.",
+        "iron_khanate": "You begin to learn the ways of the camp: riding, herding and the tales of your ancestors.",
+        "verridian_imperium": "The Imperium's school takes you in, and you learn your letters and the Law.",
+        "azure_archipelago": "A trading house school teaches you to read, count and bargain.",
+        "eldhor": "An elder of your clan begins to teach you the names of the trees and the terms of the Pact."
+      },
+      "secondary": {
+        "atheria": "You enter the higher temple school and take up a course of study.",
+        "iron_khanate": "You join the youth of the war camps, where you are drilled from dawn to dusk.",
+        "verridian_imperium": "You enter an Imperial academy and take up a course of study.",
+        "azure_archipelago": "You enter a trading house academy and take up a course of study.",
+        "eldhor": "A sage of the Trees takes you on as a pupil."
+      }
+    },
+    "school_gain": "Your studies pay off: {stat} +{gain} (now {value}).",
+    "expelled": {
+      "secondary": "Your results are so poor that you are sent away from school.",
+      "university": "Your results are so poor that you are sent down from university."
+    },
+    "diploma": {
+      "level_1": "You complete your secondary studies: diploma in {filiere}.",
+      "level_2": "You graduate from university: {filiere}."
+    }
+  }
+}

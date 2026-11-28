@@ -4,6 +4,7 @@ use crate::activities;
 use crate::appearance::Appearance;
 use crate::career::{CareerEvent, careers};
 use crate::character::Character;
+use crate::education::EducationEvent;
 use crate::event::{
     Choice, Effect, EventDef, Outcome, all_event_defs, event_def, pick_outcome, pick_weighted,
 };
@@ -89,6 +90,7 @@ pub enum LogEvent {
     Career(CareerEvent),
     /// Résultat d'un événement de vie. `choice_id` vaut None pour un événement
     /// passif ; `effects` contient les valeurs réellement appliquées.
+    Education(EducationEvent),
     EventOutcome {
         event_id: String,
         choice_id: Option<String>,
@@ -103,15 +105,22 @@ pub enum EventChoiceError {
     InvalidChoice,
 }
 
-/// Une année de carrière : le salaire est encaissé, le reste va au journal.
 fn work_year(player: &mut Character, rng: &mut impl Rng, work_hard: bool) -> Vec<LogEvent> {
+    // On ne travaille pas pendant les études.
+    if player.education.in_school() {
+        return Vec::new();
+    }
+    let level = player
+        .career
+        .data()
+        .map_or(0, |career| player.education.level_for(career));
     let events = player.career.yearly(
         rng,
         &player.stats,
         player.person.age,
         &player.class,
         work_hard,
-        0, // niveau de diplôme : provisoire, viendra de `player.education` à l'étape 2
+        level,
     );
     player.money += events.iter().map(CareerEvent::income).sum::<i32>();
     events.into_iter().map(LogEvent::Career).collect()
@@ -227,10 +236,16 @@ impl Game {
             }
             Effect::Apprentice => {
                 let career = careers().family_trade(&p.class).career.clone();
+                p.education.leave(); // l'apprentissage remplace le secondaire
                 p.career.begin_apprenticeship(&career);
                 Effect::Apprentice
             }
             Effect::Graduate => {
+                if p.career.is_apprentice() {
+                    if let Some(career) = p.career.career.clone() {
+                        p.education.add_certificate(&career);
+                    }
+                }
                 p.career.graduate();
                 Effect::Graduate
             }
@@ -318,6 +333,7 @@ impl Game {
         !self.is_over()
             && self.player.person.age + 1 >= crate::career::WORK_MIN_AGE
             && !self.player.career.is_apprentice()
+            && !self.player.education.in_school()
     }
 
     /// Avance d'un an et renvoie ce qui s'est passé (le moteur n'affiche rien).
@@ -379,6 +395,12 @@ impl Game {
                 log.push(entry);
             }
         }
+        // École : primaire, secondaire, université
+        let p = &mut self.player;
+        let school = p
+            .education
+            .yearly(rng, &mut p.stats, p.person.age, p.culture);
+        log.extend(school.into_iter().map(LogEvent::Education));
 
         // Carrière : salaire, promotion, licenciement
         log.extend(work_year(&mut self.player, rng, work_hard));
@@ -647,7 +669,7 @@ mod tests {
 
         assert_eq!(game.player.career.apprenticeship, Apprenticeship::Graduated);
         assert!(!game.player.career.is_apprentice());
-        assert_eq!(game.player.career.rank_id(), Some("skilled"));
+        assert_eq!(game.player.career.rank_id(), Some("hand"));
     }
 
     #[test]
@@ -655,7 +677,7 @@ mod tests {
         let mut rng = rand::rng();
         let mut player = serviteur();
         player.person.age = 14;
-        player.career.begin_apprenticeship("temple_servant");
+        player.career.begin_apprenticeship("laborer");
 
         let log = work_year(&mut player, &mut rng, true);
 

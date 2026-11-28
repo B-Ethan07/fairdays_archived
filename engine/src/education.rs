@@ -1,0 +1,844 @@
+//! Éducation : primaire, secondaire (par filière) et université.
+//!
+//! Les données (filières, filières proposées par culture, coûts, conditions
+//! d'entrée) sont dans `data/education.json` ; les constantes d'équilibrage
+//! sont ici. Les textes sont dans `locales/*/education.json`.
+//!
+//! Déroulement, selon l'âge atteint pendant l'année :
+//! - 5 à 9 ans : primaire, petit gain passif sur deux stats choisies par la culture ;
+//! - 10 à 17 ans : secondaire dans une filière (stat de la filière) ;
+//!   à 18 ans, diplôme de niveau 1 dans la filière si le cursus est terminé ;
+//! - 18 ans et plus : université au choix, diplôme de niveau 2 en fin de cursus.
+//!
+//! Un diplôme n'est pas un métier : il fournit le niveau exigé par certains
+//! rangs (`RankData::min_level`, voir `career`). `EducationState::level_for`
+//! calcule le niveau détenu pour un métier donné.
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use rand::{Rng, RngExt};
+use serde::{Deserialize, Serialize};
+
+use crate::career::{CareerData, Level};
+use crate::names::Culture;
+use crate::stats::{Stat, Stats};
+
+/// Âge d'entrée au primaire.
+pub const PRIMARY_MIN_AGE: u32 = 5;
+/// Âge d'entrée au secondaire.
+pub const SECONDARY_MIN_AGE: u32 = 10;
+/// Âge de fin du secondaire et d'accès à l'université.
+pub const UNIVERSITY_MIN_AGE: u32 = 18;
+
+/// Diplôme du secondaire.
+pub const LEVEL_SECONDARY: Level = 1;
+/// Diplôme universitaire.
+pub const LEVEL_UNIVERSITY: Level = 2;
+pub const MAX_LEVEL: Level = LEVEL_UNIVERSITY;
+
+/// Gain passif par an au primaire, pour chaque stat de la culture.
+const PRIMARY_GAIN: i32 = 1;
+/// Écart aléatoire de la performance scolaire (± cette valeur).
+const SCHOOL_SPREAD: i32 = 10;
+/// Sous ce seuil, l'année d'études est mauvaise.
+const SCHOOL_BAD: i32 = 15;
+/// À partir de ce seuil, l'année d'études fait progresser la stat de la filière.
+const SCHOOL_GOOD: i32 = 35;
+/// Gain d'une bonne année d'études.
+const SCHOOL_GAIN: i32 = 1;
+/// Nombre de mauvaises années de suite avant le renvoi (pas de redoublement).
+const BAD_YEARS_BEFORE_EXPULSION: u32 = 3;
+/// Performance de la dernière année d'études donnant droit à une bourse.
+const SCHOLARSHIP_MIN_PERFORMANCE: i32 = 70;
+
+// --- Données ----------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct FiliereData {
+    pub id: String,
+    /// Id du stat qui détermine la performance (voir `Stat::id`).
+    pub stat: String,
+}
+
+impl FiliereData {
+    pub fn stat(&self) -> Stat {
+        stat_from_id(&self.stat)
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PrimaryData {
+    /// Stats qui progressent au primaire dans cette culture.
+    pub stats: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SecondaryData {
+    /// Filières proposées dans cette culture (ids de `filieres`).
+    pub filieres: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct UniversityTrack {
+    pub id: String,
+    /// Durée du cursus, en années.
+    pub years: u32,
+}
+
+/// Seuil sur un stat pour entrer à l'université (concours, épreuve, don).
+#[derive(Debug, Deserialize)]
+pub struct EntryRequirement {
+    pub stat: String,
+    pub min: i32,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct UniversityData {
+    pub filieres: Vec<UniversityTrack>,
+    /// Coût par année d'études, en deniers.
+    #[serde(default)]
+    pub cost: i32,
+    /// Classes sociales dispensées de frais.
+    #[serde(default)]
+    pub free_classes: Vec<String>,
+    #[serde(default)]
+    pub entry: Option<EntryRequirement>,
+}
+
+impl UniversityData {
+    pub fn track(&self, filiere: &str) -> Option<&UniversityTrack> {
+        self.filieres.iter().find(|t| t.id == filiere)
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CultureEducation {
+    pub primary: PrimaryData,
+    pub secondary: SecondaryData,
+    pub university: UniversityData,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Education {
+    pub filieres: Vec<FiliereData>,
+    /// Clé : identifiant de la culture (voir `Culture::id`).
+    pub cultures: HashMap<String, CultureEducation>,
+}
+
+impl Education {
+    pub fn filiere(&self, id: &str) -> Option<&FiliereData> {
+        self.filieres.iter().find(|f| f.id == id)
+    }
+
+    pub fn culture(&self, culture: Culture) -> &CultureEducation {
+        self.cultures
+            .get(culture.id())
+            .unwrap_or_else(|| panic!("culture '{}' absente de education.json", culture.id()))
+    }
+}
+
+pub fn education() -> &'static Education {
+    static EDUCATION: OnceLock<Education> = OnceLock::new();
+    EDUCATION.get_or_init(|| {
+        serde_json::from_str(include_str!("../data/education.json"))
+            .expect("data/education.json invalide")
+    })
+}
+
+fn stat_from_id(id: &str) -> Stat {
+    Stat::ALL
+        .into_iter()
+        .find(|s| s.id() == id)
+        .unwrap_or_else(|| panic!("stat '{id}' inconnu dans education.json"))
+}
+
+fn filiere_stat(filiere_id: &str) -> Stat {
+    education()
+        .filiere(filiere_id)
+        .unwrap_or_else(|| panic!("filière '{filiere_id}' inconnue"))
+        .stat()
+}
+
+/// Filière du secondaire où le stat est le plus haut (la première en cas d'égalité).
+/// Provisoire : l'événement `choose_track` (étape 3) laissera le choix au joueur.
+fn default_filiere(data: &CultureEducation, stats: &Stats) -> String {
+    data.secondary
+        .filieres
+        .iter()
+        .rev()
+        .max_by_key(|id| stats.get(filiere_stat(id)))
+        .expect("une culture doit proposer au moins une filière au secondaire")
+        .clone()
+}
+
+// --- État du personnage -----------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Stage {
+    /// Pas scolarisé : trop jeune, parti, renvoyé ou diplômé.
+    #[default]
+    NotEnrolled,
+    Primary,
+    Secondary,
+    University,
+}
+
+impl Stage {
+    /// Identifiant utilisé dans les fichiers de langue.
+    pub fn id(&self) -> &'static str {
+        match self {
+            Stage::NotEnrolled => "none",
+            Stage::Primary => "primary",
+            Stage::Secondary => "secondary",
+            Stage::University => "university",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Diploma {
+    pub filiere: String,
+    pub level: Level,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct EducationState {
+    pub stage: Stage,
+    /// Filière suivie (secondaire ou université).
+    pub filiere: Option<String>,
+    pub years_in_stage: u32,
+    /// Durée du cursus universitaire en cours (0 sinon).
+    pub years_total: u32,
+    /// Performance de la dernière année d'études (0 à 100) ; sert à la bourse.
+    pub performance: i32,
+    /// Années consécutives de mauvaise performance.
+    pub bad_years: u32,
+    pub diplomas: Vec<Diploma>,
+    /// Métiers dont l'apprentissage a été terminé (équivalent du niveau 1).
+    pub certificates: Vec<String>,
+}
+
+/// Ce qui s'est passé à l'école pendant l'année.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EducationEvent {
+    /// Entrée au primaire ou au secondaire (texte propre à la culture).
+    Enrolled {
+        stage: Stage,
+        culture: Culture,
+    },
+    /// Progression d'un stat grâce aux études (`value` = nouvelle valeur).
+    SchoolGain {
+        stat: Stat,
+        gain: i32,
+        value: i32,
+    },
+    /// Renvoyé après trop de mauvaises années.
+    Expelled {
+        stage: Stage,
+    },
+    DiplomaEarned {
+        filiere: String,
+        level: Level,
+    },
+}
+
+/// Qui paie l'université.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Payer {
+    /// Gratuit : culture sans frais ou classe dispensée.
+    Free,
+    Scholarship,
+    Family,
+    Player,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Funding {
+    pub payer: Payer,
+    /// Montant à prélever (0 pour une bourse ou la gratuité).
+    pub amount: i32,
+}
+
+impl EducationState {
+    pub fn in_school(&self) -> bool {
+        self.stage != Stage::NotEnrolled
+    }
+
+    /// Le diplôme (ou certificat) atteint-il ce niveau pour ce métier ?
+    /// Un diplôme de niveau supérieur vaut un niveau inférieur ; le certificat
+    /// d'apprentissage ne vaut que le niveau 1, et seulement pour son métier.
+    pub fn holds_level(&self, career: &CareerData, level: Level) -> bool {
+        if level == 0 {
+            return true;
+        }
+        let compatible = |filiere: &str| {
+            career.filieres.is_empty() || career.filieres.iter().any(|f| f == filiere)
+        };
+        self.diplomas
+            .iter()
+            .any(|d| d.level >= level && compatible(&d.filiere))
+            || (level <= LEVEL_SECONDARY && self.certificates.iter().any(|c| *c == career.id))
+    }
+
+    /// Niveau de diplôme détenu pour ce métier (0 à `MAX_LEVEL`).
+    pub fn level_for(&self, career: &CareerData) -> Level {
+        (1..=MAX_LEVEL)
+            .rev()
+            .find(|&level| self.holds_level(career, level))
+            .unwrap_or(0)
+    }
+
+    /// Enregistre la fin d'un apprentissage dans ce métier.
+    pub fn add_certificate(&mut self, career_id: &str) {
+        if !self.certificates.iter().any(|c| c == career_id) {
+            self.certificates.push(career_id.to_string());
+        }
+    }
+
+    fn add_diploma(&mut self, filiere: &str, level: Level) {
+        match self.diplomas.iter_mut().find(|d| d.filiere == filiere) {
+            Some(d) => d.level = d.level.max(level),
+            None => self.diplomas.push(Diploma {
+                filiere: filiere.to_string(),
+                level,
+            }),
+        }
+    }
+
+    fn enroll(&mut self, stage: Stage, filiere: Option<String>, years_total: u32) {
+        self.stage = stage;
+        self.filiere = filiere;
+        self.years_in_stage = 0;
+        self.years_total = years_total;
+        self.bad_years = 0;
+    }
+
+    /// Quitte l'école (départ, renvoi, fin d'études, apprentissage). Les diplômes
+    /// et la dernière performance sont conservés.
+    pub fn leave(&mut self) {
+        self.enroll(Stage::NotEnrolled, None, 0);
+    }
+
+    /// L'université propose-t-elle cette filière, et le personnage remplit-il
+    /// la condition d'entrée ? L'âge et le financement sont vérifiés ailleurs.
+    pub fn can_start_university(&self, culture: Culture, filiere: &str, stats: &Stats) -> bool {
+        if self.in_school() {
+            return false;
+        }
+        let data = &education().culture(culture).university;
+        if data.track(filiere).is_none() {
+            return false;
+        }
+        data.entry
+            .as_ref()
+            .map_or(true, |e| stats.get(stat_from_id(&e.stat)) >= e.min)
+    }
+
+    /// Entre à l'université dans cette filière. Renvoie false si la culture ne
+    /// la propose pas ou si le personnage est déjà scolarisé.
+    pub fn start_university(&mut self, culture: Culture, filiere: &str) -> bool {
+        if self.in_school() {
+            return false;
+        }
+        let Some(track) = education().culture(culture).university.track(filiere) else {
+            return false;
+        };
+        self.enroll(Stage::University, Some(filiere.to_string()), track.years);
+        true
+    }
+
+    /// Qui paie l'université, dans l'ordre : gratuité, bourse, famille, joueur.
+    /// La famille accepte si un parent au moins est vivant et que le patrimoine
+    /// couvre tout le cursus. Renvoie None si personne ne peut payer.
+    pub fn university_funding(
+        &self,
+        culture: Culture,
+        class_id: &str,
+        filiere: &str,
+        estate: i32,
+        parent_alive: bool,
+        money: i32,
+    ) -> Option<Funding> {
+        let data = &education().culture(culture).university;
+        let track = data.track(filiere)?;
+        let total = data.cost.saturating_mul(track.years as i32);
+        let funding = |payer, amount| Some(Funding { payer, amount });
+
+        if total == 0 || data.free_classes.iter().any(|c| c == class_id) {
+            return funding(Payer::Free, 0);
+        }
+        if self.performance >= SCHOLARSHIP_MIN_PERFORMANCE {
+            return funding(Payer::Scholarship, 0);
+        }
+        if parent_alive && estate >= total {
+            return funding(Payer::Family, total);
+        }
+        if money >= total {
+            return funding(Payer::Player, total);
+        }
+        None
+    }
+
+    /// Une année scolaire. `age` est l'âge atteint pendant l'année ; les stats
+    /// progressent directement.
+    pub fn yearly(
+        &mut self,
+        rng: &mut impl Rng,
+        stats: &mut Stats,
+        age: u32,
+        culture: Culture,
+    ) -> Vec<EducationEvent> {
+        let data = education().culture(culture);
+        let mut events = Vec::new();
+
+        // Passages d'une étape à l'autre, selon l'âge.
+        if self.stage == Stage::NotEnrolled && age == PRIMARY_MIN_AGE {
+            self.enroll(Stage::Primary, None, 0);
+            events.push(EducationEvent::Enrolled {
+                stage: Stage::Primary,
+                culture,
+            });
+        }
+        if self.stage == Stage::Primary && age >= SECONDARY_MIN_AGE {
+            let filiere = default_filiere(data, stats);
+            self.enroll(Stage::Secondary, Some(filiere), 0);
+            events.push(EducationEvent::Enrolled {
+                stage: Stage::Secondary,
+                culture,
+            });
+        }
+        if self.stage == Stage::Secondary && age >= UNIVERSITY_MIN_AGE {
+            if let Some(filiere) = self.filiere.clone() {
+                self.add_diploma(&filiere, LEVEL_SECONDARY);
+                events.push(EducationEvent::DiplomaEarned {
+                    filiere,
+                    level: LEVEL_SECONDARY,
+                });
+            }
+            self.leave();
+            return events;
+        }
+
+        match self.stage {
+            Stage::NotEnrolled => {}
+            Stage::Primary => events.extend(self.primary_year(stats, data)),
+            Stage::Secondary | Stage::University => events.extend(self.study_year(rng, stats)),
+        }
+        events
+    }
+
+    fn primary_year(&mut self, stats: &mut Stats, data: &CultureEducation) -> Vec<EducationEvent> {
+        self.years_in_stage += 1;
+        let mut events = Vec::new();
+        for id in &data.primary.stats {
+            let stat = stat_from_id(id);
+            let before = stats.get(stat);
+            let after = stats.add(stat, PRIMARY_GAIN);
+            if after > before {
+                events.push(EducationEvent::SchoolGain {
+                    stat,
+                    gain: after - before,
+                    value: after,
+                });
+            }
+        }
+        events
+    }
+
+    /// Une année de secondaire ou d'université : performance, renvoi, progression,
+    /// et diplôme universitaire en fin de cursus.
+    fn study_year(&mut self, rng: &mut impl Rng, stats: &mut Stats) -> Vec<EducationEvent> {
+        let Some(filiere) = self.filiere.clone() else {
+            return Vec::new();
+        };
+        let stat = filiere_stat(&filiere);
+        let spread = rng.random_range(-SCHOOL_SPREAD..=SCHOOL_SPREAD);
+        let performance = (stats.get(stat) + spread).clamp(0, 100);
+        self.performance = performance;
+        self.years_in_stage += 1;
+
+        if performance < SCHOOL_BAD {
+            self.bad_years += 1;
+        } else {
+            self.bad_years = 0;
+        }
+        if self.bad_years >= BAD_YEARS_BEFORE_EXPULSION {
+            let stage = self.stage;
+            self.leave();
+            return vec![EducationEvent::Expelled { stage }];
+        }
+
+        let mut events = Vec::new();
+        if performance >= SCHOOL_GOOD {
+            let before = stats.get(stat);
+            let after = stats.add(stat, SCHOOL_GAIN);
+            if after > before {
+                events.push(EducationEvent::SchoolGain {
+                    stat,
+                    gain: after - before,
+                    value: after,
+                });
+            }
+        }
+        if self.stage == Stage::University && self.years_in_stage >= self.years_total {
+            self.add_diploma(&filiere, LEVEL_UNIVERSITY);
+            events.push(EducationEvent::DiplomaEarned {
+                filiere,
+                level: LEVEL_UNIVERSITY,
+            });
+            self.leave();
+        }
+        events
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::career::careers;
+    use std::collections::HashSet;
+
+    fn career(id: &str) -> &'static CareerData {
+        careers().get(id).unwrap()
+    }
+
+    #[test]
+    fn education_json_est_coherent() {
+        let e = education();
+        let mut ids = HashSet::new();
+        for f in &e.filieres {
+            assert!(ids.insert(f.id.as_str()), "filière en double : {}", f.id);
+            let _ = f.stat(); // panique si le stat est inconnu
+        }
+        assert_eq!(e.cultures.len(), Culture::ALL.len());
+        for culture in Culture::ALL {
+            let c = e.culture(culture);
+            for id in &c.primary.stats {
+                let _ = stat_from_id(id);
+            }
+            assert!(
+                !c.secondary.filieres.is_empty(),
+                "{} : secondaire vide",
+                culture.id()
+            );
+            for f in &c.secondary.filieres {
+                assert!(
+                    e.filiere(f).is_some(),
+                    "{} : filière {f} inconnue",
+                    culture.id()
+                );
+            }
+            assert!(
+                !c.university.filieres.is_empty(),
+                "{} : université vide",
+                culture.id()
+            );
+            for t in &c.university.filieres {
+                assert!(
+                    e.filiere(&t.id).is_some(),
+                    "{} : filière {} inconnue",
+                    culture.id(),
+                    t.id
+                );
+                assert!(
+                    (3..=4).contains(&t.years),
+                    "{} : durée {}",
+                    culture.id(),
+                    t.years
+                );
+            }
+            assert!(c.university.cost >= 0);
+            if let Some(entry) = &c.university.entry {
+                let _ = stat_from_id(&entry.stat);
+            }
+            for class in &c.university.free_classes {
+                assert!(
+                    culture.data().classes.iter().any(|cl| &cl.id == class),
+                    "{} : classe dispensée inconnue {class}",
+                    culture.id()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn root_est_reserve_a_eldhor() {
+        for culture in Culture::ALL {
+            let c = education().culture(culture);
+            let offers_root = c.secondary.filieres.iter().any(|f| f == "root")
+                || c.university.filieres.iter().any(|t| t.id == "root");
+            assert_eq!(offers_root, culture == Culture::Eldhor, "{}", culture.id());
+        }
+    }
+
+    #[test]
+    fn chaque_filiere_de_metier_est_proposee_quelque_part() {
+        for career in &careers().careers {
+            for f in &career.filieres {
+                assert!(
+                    Culture::ALL.iter().any(|&culture| {
+                        let c = education().culture(culture);
+                        c.secondary.filieres.contains(f)
+                            && c.university.filieres.iter().any(|t| &t.id == f)
+                    }),
+                    "{} : filière {f} jamais proposée jusqu'à l'université",
+                    career.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn le_metier_de_la_famille_est_atteignable_dans_chaque_culture() {
+        for culture in Culture::ALL {
+            let c = education().culture(culture);
+            for class in &culture.data().classes {
+                let family = career(&careers().family_trade(&class.id).career);
+                if family.filieres.is_empty() {
+                    continue;
+                }
+                assert!(
+                    family
+                        .filieres
+                        .iter()
+                        .any(|f| c.secondary.filieres.contains(f)),
+                    "{} : secondaire sans filière pour {}",
+                    class.id,
+                    family.id
+                );
+                assert!(
+                    family.filieres.iter().any(|f| c
+                        .university
+                        .filieres
+                        .iter()
+                        .any(|t| &t.id == f)),
+                    "{} : université sans filière pour {}",
+                    class.id,
+                    family.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn le_cursus_suit_l_age() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(60);
+        let mut state = EducationState::default();
+        for age in 1..5 {
+            assert!(
+                state
+                    .yearly(&mut rng, &mut stats, age, Culture::Atheria)
+                    .is_empty()
+            );
+            assert_eq!(state.stage, Stage::NotEnrolled);
+        }
+        let events = state.yearly(&mut rng, &mut stats, 5, Culture::Atheria);
+        assert!(events.contains(&EducationEvent::Enrolled {
+            stage: Stage::Primary,
+            culture: Culture::Atheria,
+        }));
+        for age in 6..=9 {
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+            assert_eq!(state.stage, Stage::Primary);
+        }
+        state.yearly(&mut rng, &mut stats, 10, Culture::Atheria);
+        assert_eq!(state.stage, Stage::Secondary);
+        assert!(state.filiere.is_some());
+    }
+
+    #[test]
+    fn le_primaire_fait_progresser_les_stats_de_la_culture() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(10);
+        let mut state = EducationState::default();
+        for age in 5..=9 {
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+        }
+        assert_eq!(stats.get(Stat::Intellect), 15);
+        assert_eq!(stats.get(Stat::Charisma), 15);
+        assert_eq!(stats.get(Stat::Physical), 10);
+    }
+
+    #[test]
+    fn un_bon_eleve_obtient_le_diplome_du_secondaire() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(60);
+        let mut state = EducationState::default();
+        let mut events = Vec::new();
+        for age in 5..=18 {
+            events.extend(state.yearly(&mut rng, &mut stats, age, Culture::Atheria));
+        }
+        assert_eq!(state.stage, Stage::NotEnrolled);
+        assert_eq!(
+            state.diplomas,
+            vec![Diploma {
+                filiere: "codex".to_string(),
+                level: LEVEL_SECONDARY,
+            }]
+        );
+        assert!(events.contains(&EducationEvent::DiplomaEarned {
+            filiere: "codex".to_string(),
+            level: LEVEL_SECONDARY,
+        }));
+    }
+
+    #[test]
+    fn trois_mauvaises_annees_de_suite_font_renvoyer() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(0);
+        let mut state = EducationState::default();
+        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
+
+        // Stat à 0 : performance de 0 à 10, toujours sous le seuil.
+        assert!(
+            state
+                .yearly(&mut rng, &mut stats, 10, Culture::Atheria)
+                .is_empty()
+        );
+        assert!(
+            state
+                .yearly(&mut rng, &mut stats, 11, Culture::Atheria)
+                .is_empty()
+        );
+        let events = state.yearly(&mut rng, &mut stats, 12, Culture::Atheria);
+        assert_eq!(
+            events,
+            vec![EducationEvent::Expelled {
+                stage: Stage::Secondary
+            }]
+        );
+        assert!(!state.in_school());
+
+        for age in 13..=18 {
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+        }
+        assert!(state.diplomas.is_empty());
+    }
+
+    #[test]
+    fn l_universite_donne_un_diplome_de_niveau_2_en_fin_de_cursus() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(80);
+        let mut state = EducationState::default();
+        assert!(state.start_university(Culture::Atheria, "flow"));
+        assert_eq!(state.stage, Stage::University);
+        assert_eq!(state.years_total, 3);
+
+        state.yearly(&mut rng, &mut stats, 20, Culture::Atheria);
+        state.yearly(&mut rng, &mut stats, 21, Culture::Atheria);
+        assert!(state.in_school());
+        let events = state.yearly(&mut rng, &mut stats, 22, Culture::Atheria);
+        assert!(events.contains(&EducationEvent::DiplomaEarned {
+            filiere: "flow".to_string(),
+            level: LEVEL_UNIVERSITY,
+        }));
+        assert!(!state.in_school());
+        assert!(state.holds_level(career("merchant"), 2));
+    }
+
+    #[test]
+    fn l_universite_refuse_une_filiere_absente_ou_une_double_inscription() {
+        let mut state = EducationState::default();
+        assert!(!state.start_university(Culture::IronKhanate, "codex"));
+        assert!(!state.start_university(Culture::Atheria, "root"));
+        assert!(state.start_university(Culture::Atheria, "codex"));
+        assert!(!state.start_university(Culture::Atheria, "flow"));
+    }
+
+    #[test]
+    fn la_condition_d_entree_depend_d_un_stat() {
+        let state = EducationState::default();
+        let mut stats = Stats::uniform(49);
+        assert!(!state.can_start_university(Culture::IronKhanate, "anvil", &stats));
+        stats.set(Stat::Physical, 50);
+        assert!(state.can_start_university(Culture::IronKhanate, "anvil", &stats));
+        // Atheria n'a pas de condition d'entrée.
+        assert!(state.can_start_university(Culture::Atheria, "codex", &Stats::uniform(0)));
+    }
+
+    #[test]
+    fn un_diplome_ouvre_les_metiers_de_sa_filiere() {
+        let mut state = EducationState::default();
+        assert_eq!(state.level_for(career("official")), 0);
+        state.add_diploma("codex", LEVEL_SECONDARY);
+
+        assert!(state.holds_level(career("official"), 1));
+        assert!(!state.holds_level(career("official"), 2));
+        assert!(!state.holds_level(career("soldier"), 1)); // filière anvil
+        assert!(state.holds_level(career("laborer"), 1)); // toutes filières
+        assert_eq!(state.level_for(career("clergy")), 1);
+
+        state.add_diploma("codex", LEVEL_UNIVERSITY);
+        assert_eq!(state.diplomas.len(), 1);
+        assert_eq!(state.level_for(career("official")), 2);
+        assert_eq!(state.level_for(career("craft")), 2);
+    }
+
+    #[test]
+    fn un_certificat_d_apprentissage_vaut_le_niveau_1_de_son_metier() {
+        let mut state = EducationState::default();
+        state.add_certificate("soldier");
+        state.add_certificate("soldier");
+        assert_eq!(state.certificates.len(), 1);
+        assert_eq!(state.level_for(career("soldier")), 1);
+        assert_eq!(state.level_for(career("official")), 0);
+    }
+
+    #[test]
+    fn le_financement_suit_l_ordre_gratuit_bourse_famille_joueur() {
+        let mut state = EducationState::default();
+        let fund = |s: &EducationState, class: &str, estate, parent, money| {
+            s.university_funding(Culture::Atheria, class, "codex", estate, parent, money)
+        };
+        // Cursus de codex à Atheria : 4 ans à 6 deniers = 24.
+        assert_eq!(
+            fund(&state, "priest", 0, false, 0),
+            Some(Funding {
+                payer: Payer::Free,
+                amount: 0
+            })
+        );
+        assert_eq!(fund(&state, "temple_servant", 10, true, 10), None);
+        assert_eq!(
+            fund(&state, "temple_servant", 30, true, 0),
+            Some(Funding {
+                payer: Payer::Family,
+                amount: 24
+            })
+        );
+        assert_eq!(fund(&state, "temple_servant", 30, false, 10), None);
+        assert_eq!(
+            fund(&state, "temple_servant", 30, false, 24),
+            Some(Funding {
+                payer: Payer::Player,
+                amount: 24
+            })
+        );
+        state.performance = SCHOLARSHIP_MIN_PERFORMANCE;
+        assert_eq!(
+            fund(&state, "temple_servant", 0, false, 0),
+            Some(Funding {
+                payer: Payer::Scholarship,
+                amount: 0
+            })
+        );
+    }
+
+    #[test]
+    fn une_culture_sans_frais_est_gratuite() {
+        let state = EducationState::default();
+        assert_eq!(
+            state.university_funding(Culture::IronKhanate, "warrior", "anvil", 0, false, 0),
+            Some(Funding {
+                payer: Payer::Free,
+                amount: 0
+            })
+        );
+        assert_eq!(
+            state.university_funding(Culture::IronKhanate, "warrior", "codex", 0, false, 0),
+            None
+        );
+    }
+}
