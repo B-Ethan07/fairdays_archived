@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::activities;
 use crate::appearance::Appearance;
-use crate::career::CareerEvent;
+use crate::career::{CareerEvent, careers};
 use crate::character::Character;
 use crate::event::{
     Choice, Effect, EventDef, Outcome, all_event_defs, event_def, pick_outcome, pick_weighted,
@@ -111,6 +111,7 @@ fn work_year(player: &mut Character, rng: &mut impl Rng, work_hard: bool) -> Vec
         player.person.age,
         &player.class,
         work_hard,
+        0, // niveau de diplôme : provisoire, viendra de `player.education` à l'étape 2
     );
     player.money += events.iter().map(CareerEvent::income).sum::<i32>();
     events.into_iter().map(LogEvent::Career).collect()
@@ -225,11 +226,12 @@ impl Game {
                 Effect::Marry
             }
             Effect::Apprentice => {
-                p.career.begin_apprenticeship(&p.class);
+                let career = careers().family_trade(&p.class).career.clone();
+                p.career.begin_apprenticeship(&career);
                 Effect::Apprentice
             }
             Effect::Graduate => {
-                p.career.graduate(&p.class);
+                p.career.graduate();
                 Effect::Graduate
             }
             Effect::StartCareer(career) => {
@@ -493,7 +495,7 @@ mod tests {
         let mut player = Game::new(&mut rng).player;
         player.person.age = 16;
         player.class = "temple_servant".to_string();
-        player.career = CareerState::for_class("temple_servant");
+        player.career = CareerState::family_entry("temple_servant");
         player.stats = Stats::uniform(50);
         player.money = 0;
         player
@@ -640,9 +642,7 @@ mod tests {
         let mut rng = rand::rng();
         let mut game = partie_avec_evenement("graduation");
         game.player.class = "temple_servant".to_string();
-        game.player.career = CareerState::for_class("temple_servant");
-        game.player.career.begin_apprenticeship("temple_servant");
-
+        game.player.career.begin_apprenticeship("laborer");
         game.resolve_event_choice(&mut rng, 0).unwrap();
 
         assert_eq!(game.player.career.apprenticeship, Apprenticeship::Graduated);
@@ -704,8 +704,7 @@ mod tests {
     fn accepter_une_offre_de_marchand_change_de_metier() {
         let mut rng = rand::rng();
         let mut game = partie_avec_evenement("merchant_offer");
-        game.player.career = CareerState::for_class(&game.player.class);
-
+        game.player.career = CareerState::family_entry(&game.player.class);
         game.resolve_event_choice(&mut rng, 0).unwrap();
 
         assert_eq!(game.player.career.career.as_deref(), Some("merchant"));

@@ -169,6 +169,14 @@ fn render_career(event: &CareerEvent, lang: Lang) -> String {
                 ("rank", rank_name(lang, career, rank)),
             ],
         ),
+        CareerEvent::PromotionBlocked { career, rank } => t(
+            lang,
+            "event.career_blocked",
+            &[
+                ("career", career_name(lang, career)),
+                ("rank", rank_name(lang, career, rank)),
+            ],
+        ),
     }
 }
 
@@ -380,6 +388,7 @@ mod tests {
                 "event.career_hired",
                 "event.career_income",
                 "event.apprenticeship_income",
+                "event.career_blocked",
             ] {
                 assert!(l.0.contains_key(key), "{key} ({lang:?})");
             }

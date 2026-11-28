@@ -1,8 +1,9 @@
 {
   "event": {
     "career_promotion": "Your efforts are rewarded: promoted to “{rank}” ({career}).",
+    "career_blocked": "You have earned a promotion to “{rank}” ({career}), but you lack the diploma to take it.",
     "career_fired": "Your results are too poor: you lose your position ({career}).",
-    "career_hired": "You find work again: “{rank}” ({career})."
+    "career_hired": "You find work: “{rank}” ({career})."
   },
   "character_sheet": {
     "class": "Family social class: {value}",
@@ -78,6 +79,16 @@
         "merchant": "Merchant",
         "master_merchant": "Master merchant",
         "house_head": "Head of a trading house"
+      }
+    },
+    "mystic": {
+      "name": "Mysticism",
+      "ranks": {
+        "initiate": "Initiate",
+        "adept": "Adept",
+        "seer": "Seer",
+        "sage": "Sage",
+        "grand_sage": "Grand sage"
       }
     },
     "noble": {

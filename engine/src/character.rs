@@ -135,7 +135,7 @@ impl Character {
             money: 0,
             reputation: 0,
             // Il reprendra le métier de sa famille à 16 ans, sauf s'il fait autre chose.
-            career: CareerState::for_class(&class.id),
+            career: CareerState::default(),
             married: false,
         }
     }
