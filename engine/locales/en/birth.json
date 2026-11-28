@@ -9,6 +9,34 @@
     "siblings": "Siblings:",
     "sibling_line": "  - {text}",
     "stats": "Attributes:",
-    "stat_line": "  {name}: {value}"
+    "stat_line": "  {name}: {value}",
+    "parentage_male": "{name}, son of {father} and {mother}",
+    "parentage_female": "{name}, daughter of {father} and {mother}",
+    "person_summary": "{name}, age {age}{state}: {appearance}",
+    "person_deceased_male": " (deceased)",
+    "person_deceased_female": " (deceased)"
+  },
+  "appearance": {
+    "description": "{hair} hair, {eyes} eyes, {skin} skin",
+    "hair": {
+      "black": "black",
+      "brown": "brown",
+      "chestnut": "chestnut",
+      "blond": "blond",
+      "red": "red"
+    },
+    "eyes": {
+      "brown": "brown",
+      "blue": "blue",
+      "green": "green",
+      "hazel": "hazel",
+      "grey": "grey"
+    },
+    "skin": {
+      "pale": "pale",
+      "fair": "fair",
+      "olive": "olive",
+      "tanned": "tanned"
+    }
   }
 }

@@ -2,6 +2,7 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::appearance::Appearance;
+use crate::i18n::{Lang, t};
 use crate::names::{Culture, Gender, random_name};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -57,14 +58,25 @@ impl Person {
         }
     }
 
-    pub fn summary(&self) -> String {
-        let state = if self.alive { "" } else { " (décédé)" };
-        format!(
-            "{}, {} ans{} : {}",
-            self.name,
-            self.age,
-            state,
-            self.appearance.describe()
+    pub fn summary(&self, lang: Lang) -> String {
+        let state = if self.alive {
+            String::new()
+        } else {
+            let key = match self.gender {
+                Gender::Male => "birth.person_deceased_male",
+                Gender::Female => "birth.person_deceased_female",
+            };
+            t(lang, key, &[])
+        };
+        t(
+            lang,
+            "birth.person_summary",
+            &[
+                ("name", self.name.clone()),
+                ("age", self.age.to_string()),
+                ("state", state),
+                ("appearance", self.appearance.describe(lang)),
+            ],
         )
     }
 }

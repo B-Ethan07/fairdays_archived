@@ -1,4 +1,5 @@
 pub mod appearance;
+pub mod career;
 pub mod character;
 pub mod event;
 pub mod game;

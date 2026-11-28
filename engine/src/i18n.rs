@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
+use crate::career::CareerEvent;
 use crate::event::Effect;
 use crate::game::LogEvent;
 use crate::names::Gender;
@@ -54,7 +55,8 @@ fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
 }
 
 /// Fusionne plusieurs fichiers JSON dans une seule table à plat.
-/// Deux fichiers peuvent partager un préfixe sans conflit.
+/// Deux fichiers peuvent partager un préfixe sans conflit. Si une même clé
+/// apparaît deux fois, le fichier le plus tard dans la liste l'emporte.
 fn load_locale(files: &[&str]) -> Locale {
     let mut map = HashMap::new();
     for json_data in files {
@@ -71,6 +73,7 @@ macro_rules! locale_files {
         &[
             include_str!(concat!("../locales/", $lang, "/ui.json")),
             include_str!(concat!("../locales/", $lang, "/event.json")),
+            include_str!(concat!("../locales/", $lang, "/career.json")),
             include_str!(concat!("../locales/", $lang, "/lore.json")),
             include_str!(concat!("../locales/", $lang, "/birth.json")),
             include_str!(concat!("../locales/", $lang, "/character_sheet.json")),
@@ -83,6 +86,7 @@ macro_rules! locale_files {
             include_str!(concat!("../locales/", $lang, "/events/work.json")),
             include_str!(concat!("../locales/", $lang, "/events/magic.json")),
             include_str!(concat!("../locales/", $lang, "/events/world.json")),
+            include_str!(concat!("../locales/", $lang, "/events/career.json")),
         ]
     };
 }
@@ -122,8 +126,54 @@ fn gender_key(g: Gender) -> &'static str {
     }
 }
 
+/// Nom d'un métier ("Travail manuel").
+pub fn career_name(lang: Lang, career_id: &str) -> String {
+    t(lang, &format!("careers.{career_id}.name"), &[])
+}
+
+/// Nom d'un rang dans un métier ("Contremaître").
+pub fn rank_name(lang: Lang, career_id: &str, rank_id: &str) -> String {
+    t(lang, &format!("careers.{career_id}.ranks.{rank_id}"), &[])
+}
+
+fn render_career(event: &CareerEvent, lang: Lang) -> String {
+    match event {
+        CareerEvent::ApprenticeIncome { amount } => t(
+            lang,
+            "event.apprenticeship_income",
+            &[("amount", amount.to_string())],
+        ),
+        CareerEvent::Income { amount } => t(
+            lang,
+            "event.career_income",
+            &[("amount", amount.to_string())],
+        ),
+        CareerEvent::Promoted { career, rank } => t(
+            lang,
+            "event.career_promotion",
+            &[
+                ("career", career_name(lang, career)),
+                ("rank", rank_name(lang, career, rank)),
+            ],
+        ),
+        CareerEvent::Fired { career } => t(
+            lang,
+            "event.career_fired",
+            &[("career", career_name(lang, career))],
+        ),
+        CareerEvent::Hired { career, rank } => t(
+            lang,
+            "event.career_hired",
+            &[
+                ("career", career_name(lang, career)),
+                ("rank", rank_name(lang, career, rank)),
+            ],
+        ),
+    }
+}
+
 /// Nom de la variable de texte associée à un effet (None : pas de texte,
-/// par exemple pour un drapeau ou un déclenchement d'événement).
+/// par exemple pour un drapeau ou un changement de métier).
 fn effect_var(effect: &Effect) -> Option<&'static str> {
     match effect {
         Effect::Health(_) => Some("health"),
@@ -208,26 +258,7 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
             };
             t(lang, &key, &effect_args(effects))
         }
-        LogEvent::ApprenticeshipIncome { amount } => t(
-            lang,
-            "event.apprenticeship_income",
-            &[("amount", amount.to_string())],
-        ),
-        LogEvent::GraduateIncome { amount } => t(
-            lang,
-            "event.graduate_income",
-            &[("amount", amount.to_string())],
-        ),
-        LogEvent::CareerIncome { amount } => t(
-            lang,
-            "event.career_income",
-            &[("amount", amount.to_string())],
-        ),
-        LogEvent::CareerPromotion { rank } => t(
-            lang,
-            "event.career_promotion",
-            &[("rank", rank.to_string())],
-        ),
+        LogEvent::Career(event) => render_career(event, lang),
     }
 }
 
@@ -268,6 +299,7 @@ pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::career::careers;
     use crate::event::all_event_defs;
     use crate::world::world;
 
@@ -341,6 +373,31 @@ mod tests {
                     let key = format!("cultures.{}.classes.{}", c.id, cl.id);
                     assert!(l.0.contains_key(&key), "{key} ({lang:?})");
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn chaque_metier_et_chaque_rang_ont_leurs_textes() {
+        for lang in [Lang::Fr, Lang::En] {
+            let l = locale(lang);
+            assert!(l.0.contains_key("careers.none"), "careers.none ({lang:?})");
+            for career in &careers().careers {
+                let key = format!("careers.{}.name", career.id);
+                assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                for rank in &career.ranks {
+                    let key = format!("careers.{}.ranks.{}", career.id, rank.id);
+                    assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+                }
+            }
+            for key in [
+                "event.career_promotion",
+                "event.career_fired",
+                "event.career_hired",
+                "event.career_income",
+                "event.apprenticeship_income",
+            ] {
+                assert!(l.0.contains_key(key), "{key} ({lang:?})");
             }
         }
     }

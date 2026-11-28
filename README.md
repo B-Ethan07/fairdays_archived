@@ -28,10 +28,10 @@ English interface:
 cargo run -p cli -- --lang en
 ```
 
-Skip the opening introduction:
+Show the opening introduction:
 
 ```bash
-cargo run -p cli -- --skip-intro
+cargo run -p cli -- --intro
 ```
 
 ## Tests
@@ -44,6 +44,7 @@ cargo test --workspace
 
 - Press `Enter` to advance one year
 - Choose a stat from `1` to `5` to train it
+- Add `h` to work hard (for example, `2h` to train stat 2 and work hard)
 - Enter `s` or `stats` to view the character sheet
 - Enter `q` to quit
 

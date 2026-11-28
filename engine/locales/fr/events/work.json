@@ -11,6 +11,17 @@
         "outcome_1": "Tu déclines l'offre d'apprentissage."
       }
     },
+    "graduation": {
+      "prompt": "Tu as 18 ans et remplis les conditions requises : ton maître te propose de terminer ton apprentissage.",
+      "accept": {
+        "label": "Accepter la graduation.",
+        "outcome_1": "Tu termines ton apprentissage et deviens diplômé."
+      },
+      "continue": {
+        "label": "Poursuivre l'apprentissage.",
+        "outcome_1": "Tu choisis de poursuivre ton apprentissage."
+      }
+    },
     "generous_tip": {
       "outcome_1": "Un client satisfait te laisse un généreux pourboire : tu gagnes {money} deniers."
     },

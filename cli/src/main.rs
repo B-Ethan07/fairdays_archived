@@ -1,3 +1,4 @@
+use engine::career::Apprenticeship;
 use engine::game::Game;
 use engine::i18n::{self, t, Lang};
 use engine::lore;
@@ -6,8 +7,6 @@ use engine::stats::Stat;
 use std::io::{self, Write};
 
 fn print_birth(game: &Game, lang: Lang) {
-    // TODO : appearance.describe(), summary() et parentage()
-    // renvoient encore du français : à passer dans les fichiers de langue.
     let c = &game.player;
     println!("{}", t(lang, "birth.title", &[]));
     println!("{}", lore::birth_line(c.culture, lang));
@@ -15,7 +14,7 @@ fn print_birth(game: &Game, lang: Lang) {
         println!("{line}");
     }
     println!("{}", lore::trait_line(c.culture, &c.subculture, lang));
-    println!("{}", c.parentage());
+    println!("{}", c.parentage(lang));
     println!(
         "{}",
         t(
@@ -23,7 +22,7 @@ fn print_birth(game: &Game, lang: Lang) {
             "birth.status",
             &[
                 ("class", social::label(lang, c.culture, &c.class)),
-                ("rank", c.career_rank().to_string()),
+                ("rank", c.class_data().rank.to_string()),
             ]
         )
     );
@@ -32,7 +31,7 @@ fn print_birth(game: &Game, lang: Lang) {
         t(
             lang,
             "birth.appearance",
-            &[("text", c.person.appearance.describe())]
+            &[("text", c.person.appearance.describe(lang))]
         )
     );
 
@@ -50,11 +49,11 @@ fn print_birth(game: &Game, lang: Lang) {
 
     println!(
         "\n{}",
-        t(lang, "birth.father", &[("text", c.family.father.summary())])
+        t(lang, "birth.father", &[("text", c.family.father.summary(lang))])
     );
     println!(
         "{}",
-        t(lang, "birth.mother", &[("text", c.family.mother.summary())])
+        t(lang, "birth.mother", &[("text", c.family.mother.summary(lang))])
     );
     if c.family.siblings.is_empty() {
         println!("{}", t(lang, "birth.only_child", &[]));
@@ -63,14 +62,37 @@ fn print_birth(game: &Game, lang: Lang) {
         for s in &c.family.siblings {
             println!(
                 "{}",
-                t(lang, "birth.sibling_line", &[("text", s.summary())])
+                t(lang, "birth.sibling_line", &[("text", s.summary(lang))])
             );
         }
     }
 }
 
+fn yes_no(lang: Lang, value: bool) -> String {
+    t(
+        lang,
+        if value {
+            "character_sheet.yes"
+        } else {
+            "character_sheet.no"
+        },
+        &[],
+    )
+}
+
 fn print_character_stats(game: &Game, lang: Lang) {
     let c = &game.player;
+
+    // Métier et rang : « sans emploi » et un tiret quand le personnage ne travaille pas.
+    let career_name = match c.career.career.as_deref() {
+        Some(id) if c.career.is_employed() => i18n::career_name(lang, id),
+        _ => t(lang, "careers.none", &[]),
+    };
+    let rank_name = match (c.career.career.as_deref(), c.career.rank_id()) {
+        (Some(career), Some(rank)) => i18n::rank_name(lang, career, rank),
+        _ => "-".to_string(),
+    };
+
     println!("\n{}", t(lang, "character_sheet.title", &[]));
     for (key, value) in [
         ("age", c.person.age.to_string()),
@@ -94,53 +116,24 @@ fn print_character_stats(game: &Game, lang: Lang) {
                 &[],
             ),
         ),
-        ("profession", social::label(lang, c.culture, &c.class)),
-        ("rank", c.career_rank().to_string()),
-        ("experience", c.career_experience.to_string()),
-        (
-            "married",
-            t(
-                lang,
-                if c.married {
-                    "character_sheet.yes"
-                } else {
-                    "character_sheet.no"
-                },
-                &[],
-            ),
-        ),
+        ("class", social::label(lang, c.culture, &c.class)),
+        ("profession", career_name),
+        ("rank", rank_name),
+        ("experience", c.career.experience.to_string()),
+        ("performance", c.career.performance.to_string()),
+        ("married", yes_no(lang, c.married)),
         (
             "apprenticed",
-            t(
-                lang,
-                if c.apprenticed {
-                    "character_sheet.yes"
-                } else {
-                    "character_sheet.no"
-                },
-                &[],
-            ),
+            yes_no(lang, c.career.apprenticeship != Apprenticeship::Never),
         ),
         (
             "graduated",
-            t(
-                lang,
-                if c.graduated {
-                    "character_sheet.yes"
-                } else {
-                    "character_sheet.no"
-                },
-                &[],
-            ),
+            yes_no(lang, c.career.apprenticeship == Apprenticeship::Graduated),
         ),
     ] {
         println!(
             "{}",
-            t(
-                lang,
-                &format!("character_sheet.{key}"),
-                &[("value", value)]
-            )
+            t(lang, &format!("character_sheet.{key}"), &[("value", value)])
         );
     }
 
@@ -200,17 +193,21 @@ enum Action {
     },
 }
 
-fn ask_work_hard(lang: Lang) -> Option<bool> {
-    loop {
-        print!("{}", t(lang, "ui.work_hard_prompt", &[]));
-        io::stdout().flush().unwrap();
-        match read_line().to_lowercase().as_str() {
-            "o" | "oui" | "y" | "yes" => return Some(true),
-            "" | "n" | "non" | "no" => return Some(false),
-            "q" => return None,
-            _ => println!("{}", t(lang, "ui.invalid_choice", &[])),
+fn parse_action_input(input: &str, can_work_hard: bool) -> Option<(Option<Stat>, bool)> {
+    let mut training = None;
+    let mut work_hard = false;
+
+    for key in input.to_lowercase().chars() {
+        match key {
+            '1'..='5' if training.is_none() => {
+                training = Some(*Stat::ALL.get(key as usize - '1' as usize)?);
+            }
+            'h' if !work_hard && can_work_hard => work_hard = true,
+            _ => return None,
         }
     }
+
+    Some((training, work_hard))
 }
 
 /// Demande au joueur ce qu'il fait cette année.
@@ -250,7 +247,12 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
     }
 
     loop {
-        print!("{}", t(lang, "ui.train_prompt", &[]));
+        let prompt = if game.can_work_hard() {
+            "ui.action_prompt"
+        } else {
+            "ui.train_prompt"
+        };
+        print!("{}", t(lang, prompt, &[]));
         io::stdout().flush().unwrap();
         let input = read_line();
         match input.to_lowercase().as_str() {
@@ -261,30 +263,10 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
             }
             _ => {}
         }
-        let training = if input.is_empty() {
-            None
-        } else {
-            let choice = input
-                .parse::<usize>()
-                .ok()
-                .and_then(|n| n.checked_sub(1))
-                .and_then(|i| all.get(i))
-                .copied();
-            match choice {
-                Some(stat) => Some(stat),
-                None => {
-                    println!("{}", t(lang, "ui.invalid_choice", &[]));
-                    continue;
-                }
-            }
-        };
-        let work_hard = if game.can_work_hard() {
-            match ask_work_hard(lang) {
-                Some(work_hard) => work_hard,
-                None => return Action::Quit,
-            }
-        } else {
-            false
+
+        let Some((training, work_hard)) = parse_action_input(&input, game.can_work_hard()) else {
+            println!("{}", t(lang, "ui.invalid_choice", &[]));
+            continue;
         };
         return Action::Age {
             training,
@@ -293,22 +275,53 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
     }
 }
 
-fn ask_event_choice(event: engine::event::LifeEvent, lang: Lang) -> u8 {
-    println!("{}", i18n::life_event_prompt(event, lang));
-    for choice in 0..2 {
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn action_shortcuts_can_be_combined() {
+        let (training, work_hard) = parse_action_input("2H", true).unwrap();
+        assert_eq!(training, Some(Stat::ALL[1]));
+        assert!(work_hard);
+    }
+
+    #[test]
+    fn work_hard_shortcut_can_be_used_alone() {
+        assert_eq!(parse_action_input("h", true), Some((None, true)));
+    }
+
+    #[test]
+    fn invalid_or_unavailable_shortcuts_are_rejected() {
+        assert_eq!(parse_action_input("hh", true), None);
+        assert_eq!(parse_action_input("h", false), None);
+    }
+}
+
+/// Pose la question de l'événement en attente et renvoie l'index du choix
+/// (parmi `pending_choices()`), ou None si le joueur quitte.
+fn ask_event_choice(game: &Game, lang: Lang) -> Option<usize> {
+    let def = game.pending_event()?;
+    let choices = game.pending_choices();
+
+    println!("{}", i18n::life_event_prompt(&def.id, lang));
+    for (i, choice) in choices.iter().enumerate() {
         println!(
             "  {}. {}",
-            choice + 1,
-            i18n::life_event_choice(event, choice, lang)
+            i + 1,
+            i18n::life_event_choice(&def.id, &choice.id, lang)
         );
     }
 
     loop {
         print!("{}", t(lang, "ui.event_choice_prompt", &[]));
         io::stdout().flush().unwrap();
-        match read_line().parse::<u8>() {
-            Ok(1) => return 0,
-            Ok(2) => return 1,
+        let input = read_line();
+        if input.eq_ignore_ascii_case("q") {
+            return None;
+        }
+        match input.parse::<usize>() {
+            Ok(n) if (1..=choices.len()).contains(&n) => return Some(n - 1),
             _ => println!("{}", t(lang, "ui.invalid_choice", &[])),
         }
     }
@@ -316,7 +329,7 @@ fn ask_event_choice(event: engine::event::LifeEvent, lang: Lang) -> u8 {
 
 fn main() {
     let lang = lang_from_args();
-    if !has_flag("--skip-intro") {
+    if has_flag("--intro") {
         print_intro(lang);
     }
 
@@ -341,12 +354,16 @@ fn main() {
         if log.is_empty() && game.pending_event().is_none() {
             println!("{}", i18n::no_event(lang));
         }
+        // Les événements passifs sont déjà dans le journal.
         for event in &log {
             println!("{}", i18n::render(event, lang));
         }
-        if let Some(event) = game.pending_event() {
-            let choice = ask_event_choice(event, lang);
-            match game.resolve_event_choice(choice) {
+        // Un événement à choix attend la décision du joueur.
+        if game.pending_event().is_some() {
+            let Some(index) = ask_event_choice(&game, lang) else {
+                break;
+            };
+            match game.resolve_event_choice(&mut rng, index) {
                 Ok(result) => println!("{}", i18n::render(&result, lang)),
                 Err(_) => unreachable!("the CLI only submits valid event choices"),
             }

@@ -2,6 +2,8 @@ use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
 use crate::appearance::Appearance;
+use crate::career::CareerState;
+use crate::i18n::{Lang, t};
 use crate::names::{Culture, Gender};
 use crate::person::Person;
 use crate::stats::Stats;
@@ -22,6 +24,7 @@ pub struct Character {
     /// Identifiant de la sous-culture (dans `world.json`), ex. "solgard" ou "common".
     pub subculture: String,
     /// Identifiant de la classe sociale de la famille, propre à la culture (ex. "priest").
+    /// Elle ne change pas : le métier du personnage est dans `career`.
     pub class: String,
     pub family: Family,
     /// Caractéristiques du personnage (0 à 100). Les parents et la fratrie n'en ont pas.
@@ -29,15 +32,11 @@ pub struct Character {
     pub health: i32,
     pub money: i32,
     pub reputation: i32,
-    /// Expérience professionnelle accumulée (deux points par année travaillée dur).
+    /// Métier, rang, performance et apprentissage.
     #[serde(default)]
-    pub career_experience: u32,
+    pub career: CareerState,
     #[serde(default)]
     pub married: bool,
-    #[serde(default)]
-    pub apprenticed: bool,
-    #[serde(default)]
-    pub graduated: bool,
 }
 
 // "de Jean" mais "d'Agnès"
@@ -104,10 +103,9 @@ impl Character {
             health: 100,
             money: 0,
             reputation: 0,
-            career_experience: 0,
+            // Il reprendra le métier de sa famille à 16 ans, sauf s'il fait autre chose.
+            career: CareerState::for_class(&class.id),
             married: false,
-            apprenticed: false,
-            graduated: false,
         }
     }
 
@@ -126,27 +124,32 @@ impl Character {
         crate::social::class_data(self.culture, &self.class)
     }
 
-    /// Rang courant, plafonné au rang le plus élevé de cette culture.
-    pub fn career_rank(&self) -> u32 {
-        let max_rank = self
-            .culture
-            .data()
-            .classes
-            .iter()
-            .map(|class| class.rank)
-            .max()
-            .unwrap_or(self.class_data().rank);
-        (self.class_data().rank + self.career_experience / 5).min(max_rank)
-    }
-
-    /// "Mirel, fille de Jean et de Marie"
-    pub fn parentage(&self) -> String {
-        format!(
-            "{}, {} {} et {}",
-            self.person.name,
-            self.person.child_label(),
-            de(&self.family.father.name),
-            de(&self.family.mother.name)
+    pub fn parentage(&self, lang: Lang) -> String {
+        let key = match (lang, self.person.gender) {
+            (Lang::Fr, Gender::Male) => "birth.parentage_male",
+            (Lang::Fr, Gender::Female) => "birth.parentage_female",
+            (Lang::En, Gender::Male) => "birth.parentage_male",
+            (Lang::En, Gender::Female) => "birth.parentage_female",
+        };
+        let (father, mother) = if lang == Lang::Fr {
+            (
+                de(&self.family.father.name),
+                de(&self.family.mother.name),
+            )
+        } else {
+            (
+                self.family.father.name.clone(),
+                self.family.mother.name.clone(),
+            )
+        };
+        t(
+            lang,
+            key,
+            &[
+                ("name", self.person.name.clone()),
+                ("father", father),
+                ("mother", mother),
+            ],
         )
     }
 }

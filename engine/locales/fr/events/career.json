@@ -1,0 +1,37 @@
+{
+  "life": {
+    "merchant_offer": {
+      "prompt": "Un marchand remarque ton aisance et te propose une place dans son négoce.",
+      "accept": {
+        "label": "Accepter et devenir colporteur.",
+        "outcome_1": "Tu quittes ton ancien travail pour le commerce. Ta réputation augmente de {reputation}."
+      },
+      "decline": {
+        "label": "Décliner poliment.",
+        "outcome_1": "Tu remercies le marchand mais tu gardes ta place."
+      }
+    },
+    "recruiter": {
+      "prompt": "Un recruteur parcourt la région et te trouve de l'étoffe pour porter les armes.",
+      "enlist": {
+        "label": "T'enrôler.",
+        "outcome_1": "Tu t'enrôles. L'entraînement est rude et ton Physique augmente de {physical}."
+      },
+      "decline": {
+        "label": "Refuser de partir.",
+        "outcome_1": "Tu refuses l'enrôlement. Le recruteur repart sans toi."
+      }
+    },
+    "scribe_offer": {
+      "prompt": "Un notable cherche un esprit vif pour tenir ses registres et te propose un poste de scribe.",
+      "accept": {
+        "label": "Accepter le poste de scribe.",
+        "outcome_1": "Tu deviens scribe. Les registres aiguisent ton esprit : Intellect +{intellect}."
+      },
+      "decline": {
+        "label": "Rester où tu es.",
+        "outcome_1": "Tu déclines l'offre et tu restes à ton poste."
+      }
+    }
+  }
+}

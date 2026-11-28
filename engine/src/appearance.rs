@@ -2,6 +2,8 @@ use rand::seq::IndexedRandom;
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::{Lang, t};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HairColor {
     Black,
@@ -42,13 +44,13 @@ impl HairColor {
     fn random(rng: &mut impl Rng) -> Self {
         *Self::POOL.choose(rng).unwrap()
     }
-    pub fn label(&self) -> &'static str {
+    fn id(&self) -> &'static str {
         match self {
-            HairColor::Black => "noirs",
-            HairColor::Brown => "bruns",
-            HairColor::Chestnut => "châtains",
-            HairColor::Blond => "blonds",
-            HairColor::Red => "roux",
+            HairColor::Black => "black",
+            HairColor::Brown => "brown",
+            HairColor::Chestnut => "chestnut",
+            HairColor::Blond => "blond",
+            HairColor::Red => "red",
         }
     }
 }
@@ -65,13 +67,13 @@ impl EyeColor {
     fn random(rng: &mut impl Rng) -> Self {
         *Self::POOL.choose(rng).unwrap()
     }
-    pub fn label(&self) -> &'static str {
+    fn id(&self) -> &'static str {
         match self {
-            EyeColor::Brown => "marron",
-            EyeColor::Blue => "bleus",
-            EyeColor::Green => "verts",
-            EyeColor::Hazel => "noisette",
-            EyeColor::Grey => "gris",
+            EyeColor::Brown => "brown",
+            EyeColor::Blue => "blue",
+            EyeColor::Green => "green",
+            EyeColor::Hazel => "hazel",
+            EyeColor::Grey => "grey",
         }
     }
 }
@@ -87,12 +89,12 @@ impl SkinTone {
     fn random(rng: &mut impl Rng) -> Self {
         *Self::POOL.choose(rng).unwrap()
     }
-    pub fn label(&self) -> &'static str {
+    fn id(&self) -> &'static str {
         match self {
-            SkinTone::Pale => "pâle",
-            SkinTone::Fair => "claire",
+            SkinTone::Pale => "pale",
+            SkinTone::Fair => "fair",
             SkinTone::Olive => "olive",
-            SkinTone::Tanned => "hâlée",
+            SkinTone::Tanned => "tanned",
         }
     }
 }
@@ -135,12 +137,24 @@ impl Appearance {
         }
     }
 
-    pub fn describe(&self) -> String {
-        format!(
-            "cheveux {}, yeux {}, peau {}",
-            self.hair.label(),
-            self.eyes.label(),
-            self.skin.label()
+    pub fn describe(&self, lang: Lang) -> String {
+        t(
+            lang,
+            "appearance.description",
+            &[
+                (
+                    "hair",
+                    t(lang, &format!("appearance.hair.{}", self.hair.id()), &[]),
+                ),
+                (
+                    "eyes",
+                    t(lang, &format!("appearance.eyes.{}", self.eyes.id()), &[]),
+                ),
+                (
+                    "skin",
+                    t(lang, &format!("appearance.skin.{}", self.skin.id()), &[]),
+                ),
+            ],
         )
     }
 }

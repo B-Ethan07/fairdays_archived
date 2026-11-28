@@ -11,6 +11,17 @@
         "outcome_1": "You turn down the apprenticeship."
       }
     },
+    "graduation": {
+      "prompt": "You are 18 and meet the requirements: your mentor offers to graduate you from your apprenticeship.",
+      "accept": {
+        "label": "Accept graduation.",
+        "outcome_1": "You complete your apprenticeship and graduate."
+      },
+      "continue": {
+        "label": "Continue your apprenticeship.",
+        "outcome_1": "You choose to continue your apprenticeship."
+      }
+    },
     "generous_tip": {
       "outcome_1": "A satisfied customer leaves you a generous tip: you gain {money} deniers."
     },

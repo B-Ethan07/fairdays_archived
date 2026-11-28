@@ -1,0 +1,81 @@
+[
+  {
+    "id": "merchant_offer",
+    "weight": 2,
+    "min_age": 16,
+    "max_age": 45,
+    "once": true,
+    "conditions": [
+      { "stat_at_least": ["Charisma", 55] },
+      { "career_not_in": ["merchant", "noble"] }
+    ],
+    "choices": [
+      {
+        "id": "accept",
+        "outcomes": [
+          { "effects": [{ "start_career": "merchant" }, { "reputation": 1 }] }
+        ]
+      },
+      {
+        "id": "decline",
+        "outcomes": [{ "effects": [] }]
+      }
+    ]
+  },
+  {
+    "id": "recruiter",
+    "weight": 2,
+    "min_age": 16,
+    "max_age": 35,
+    "once": true,
+    "conditions": [
+      { "stat_at_least": ["Physical", 55] },
+      { "career_not_in": ["soldier", "noble"] }
+    ],
+    "choices": [
+      {
+        "id": "enlist",
+        "outcomes": [
+          {
+            "effects": [
+              { "start_career": "soldier" },
+              { "stat": ["Physical", 2] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "outcomes": [{ "effects": [] }]
+      }
+    ]
+  },
+  {
+    "id": "scribe_offer",
+    "weight": 2,
+    "min_age": 16,
+    "max_age": 50,
+    "once": true,
+    "conditions": [
+      { "stat_at_least": ["Intellect", 55] },
+      { "career_not_in": ["official", "noble"] }
+    ],
+    "choices": [
+      {
+        "id": "accept",
+        "outcomes": [
+          {
+            "effects": [
+              { "start_career": "official" },
+              { "stat": ["Intellect", 1] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "outcomes": [{ "effects": [] }]
+      }
+    ]
+  }
+]

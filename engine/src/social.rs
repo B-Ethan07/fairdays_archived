@@ -2,13 +2,11 @@ use crate::i18n::{Lang, t};
 use crate::names::Culture;
 use crate::world::ClassData;
 
-/// Expérience requise pour obtenir une promotion.
-pub const EXPERIENCE_PER_RANK: u32 = 5;
-
 // Les classes sociales dépendent de la culture : elles sont décrites dans
 // `data/world.json` (`classes` : poids, rang, patrimoine) et nommées dans
 // `locales/*.json` (`cultures.<culture>.classes.<id>`).
 // Un personnage ne stocke que l'identifiant de sa classe (ex. "priest").
+// La classe décrit la famille ; le métier du personnage est dans `career.rs`.
 
 /// Les données d'une classe (poids, rang, patrimoine) pour une culture.
 pub fn class_data(culture: Culture, class_id: &str) -> &'static ClassData {

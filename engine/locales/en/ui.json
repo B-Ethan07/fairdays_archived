@@ -5,10 +5,11 @@
     "no_event": "A year passes without anything notable happening.",
     "game_over": "Game over.",
     "year_header": "--- Age {age} (money: {money} deniers) ---",
-    "train_header": "What do you want to train this year?",
+    "train_header": "Training shortcuts",
     "train_option": "  {n}. {name}: {value}",
-    "train_prompt": "Choice [1-5], stats show character sheet, [Enter] skip, q quit > ",
-    "work_hard_prompt": "Work hard this year to earn more and advance faster? [y/N] > ",
+    "train_prompt": "[1-5] train, stats show character sheet, [Enter] skip, q quit > ",
+    "action_prompt": "[1-5] train, h work hard, e.g. 2h, stats show character sheet, [Enter] skip, q quit > ",
+    "event_choice_prompt": "Your choice (number), q to quit > ",
     "invalid_choice": "Invalid choice."
   }
 }

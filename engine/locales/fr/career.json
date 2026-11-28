@@ -1,0 +1,93 @@
+{
+  "event": {
+    "career_promotion": "Tes efforts sont récompensés : promotion au rang « {rank} » ({career}).",
+    "career_fired": "Tes résultats sont trop faibles : tu perds ta place ({career}).",
+    "career_hired": "Tu retrouves du travail : « {rank} » ({career})."
+  },
+  "character_sheet": {
+    "class": "Classe sociale de la famille : {value}",
+    "performance": "Performance de l'an dernier : {value}"
+  },
+  "careers": {
+    "none": "Sans emploi",
+    "laborer": {
+      "name": "Travail manuel",
+      "ranks": {
+        "apprentice": "Apprenti manœuvre",
+        "hand": "Manœuvre",
+        "skilled": "Ouvrier qualifié",
+        "foreman": "Contremaître",
+        "master": "Maître de chantier"
+      }
+    },
+    "provider": {
+      "name": "Pourvoyeur",
+      "ranks": {
+        "apprentice": "Apprenti pourvoyeur",
+        "provider": "Pourvoyeur",
+        "seasoned": "Pourvoyeur chevronné",
+        "guide": "Guide",
+        "master": "Maître pourvoyeur"
+      }
+    },
+    "craft": {
+      "name": "Artisanat",
+      "ranks": {
+        "apprentice": "Apprenti artisan",
+        "journeyman": "Compagnon",
+        "craftsman": "Artisan",
+        "master": "Maître artisan",
+        "guildmaster": "Maître de guilde"
+      }
+    },
+    "official": {
+      "name": "Administration",
+      "ranks": {
+        "apprentice": "Apprenti scribe",
+        "scribe": "Scribe",
+        "clerk": "Greffier",
+        "magistrate": "Magistrat",
+        "chief_magistrate": "Grand magistrat"
+      }
+    },
+    "soldier": {
+      "name": "Armes",
+      "ranks": {
+        "squire": "Écuyer",
+        "soldier": "Soldat",
+        "sergeant": "Sergent",
+        "captain": "Capitaine",
+        "commander": "Commandant"
+      }
+    },
+    "clergy": {
+      "name": "Clergé",
+      "ranks": {
+        "novice": "Novice",
+        "cleric": "Clerc",
+        "priest": "Prêtre",
+        "elder": "Ancien",
+        "high_dignitary": "Haut dignitaire"
+      }
+    },
+    "merchant": {
+      "name": "Commerce",
+      "ranks": {
+        "runner": "Coursier",
+        "peddler": "Colporteur",
+        "merchant": "Marchand",
+        "master_merchant": "Maître marchand",
+        "house_head": "Chef de maison de commerce"
+      }
+    },
+    "noble": {
+      "name": "Noblesse",
+      "ranks": {
+        "page": "Page",
+        "courtier": "Courtisan",
+        "lord": "Seigneur",
+        "high_lord": "Grand seigneur"
+      }
+    }
+  }
+}

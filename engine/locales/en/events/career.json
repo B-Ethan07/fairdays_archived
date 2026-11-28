@@ -1,0 +1,37 @@
+{
+  "life": {
+    "merchant_offer": {
+      "prompt": "A merchant notices your easy manner and offers you a place in his trading business.",
+      "accept": {
+        "label": "Accept and become a peddler.",
+        "outcome_1": "You leave your old work for trade. Your reputation increases by {reputation}."
+      },
+      "decline": {
+        "label": "Politely decline.",
+        "outcome_1": "You thank the merchant but keep your position."
+      }
+    },
+    "recruiter": {
+      "prompt": "A recruiter is travelling the region and sees in you the makings of a soldier.",
+      "enlist": {
+        "label": "Enlist.",
+        "outcome_1": "You enlist. The training is harsh and your Physical stat increases by {physical}."
+      },
+      "decline": {
+        "label": "Refuse to leave.",
+        "outcome_1": "You refuse to enlist. The recruiter moves on without you."
+      }
+    },
+    "scribe_offer": {
+      "prompt": "A local notable needs a sharp mind to keep his records and offers you a scribe's post.",
+      "accept": {
+        "label": "Accept the scribe's post.",
+        "outcome_1": "You become a scribe. The records sharpen your mind: Intellect +{intellect}."
+      },
+      "decline": {
+        "label": "Stay where you are.",
+        "outcome_1": "You decline the offer and stay at your post."
+      }
+    }
+  }
+}
