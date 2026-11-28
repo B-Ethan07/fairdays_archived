@@ -44,7 +44,9 @@ cargo test --workspace
 
 - Press `Enter` to advance one year
 - Choose a stat from `1` to `5` to train it
-- Add `h` to work hard (for example, `2h` to train stat 2 and work hard)
+- Enter `h` to show all commands
+- Add `w` to work hard (for example, `2w` to train stat 2 and work hard)
+- Enter `a` for activities (coming soon)
 - Enter `s` or `stats` to view the character sheet
 - Enter `q` to quit
 
