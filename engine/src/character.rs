@@ -27,7 +27,8 @@ pub struct Character {
     /// Elle ne change pas : le métier du personnage est dans `career`.
     pub class: String,
     pub family: Family,
-    /// Caractéristiques du personnage (0 à 100). Les parents et la fratrie n'en ont pas.
+    /// Caractéristiques du personnage (0 à 100). Les parents ont des stats d'adulte
+    /// (`Person::stats`) pour l'hérédité ; la fratrie n'en a pas.
     pub stats: Stats,
     pub health: i32,
     pub money: i32,
@@ -56,13 +57,25 @@ impl Character {
         let gender = Gender::random(rng);
         let class = culture.data().random_class(rng);
 
-        // Parents
+        // Parents : adultes, avec leurs propres stats (transmises en partie à l'enfant)
         let mother_age: u32 = rng.random_range(17..=35);
         let father_age: u32 = mother_age + rng.random_range(0..=10);
         let father_look = Appearance::random(rng);
         let mother_look = Appearance::random(rng);
-        let father = Person::new(rng, culture, Gender::Male, father_age, father_look);
-        let mother = Person::new(rng, culture, Gender::Female, mother_age, mother_look);
+        let father_stats = Stats::adult(
+            rng,
+            &subculture.initial_bonus,
+            subculture.innate_magic_chance,
+        );
+        let mother_stats = Stats::adult(
+            rng,
+            &subculture.initial_bonus,
+            subculture.innate_magic_chance,
+        );
+        let father = Person::new(rng, culture, Gender::Male, father_age, father_look)
+            .with_stats(father_stats);
+        let mother = Person::new(rng, culture, Gender::Female, mother_age, mother_look)
+            .with_stats(mother_stats);
 
         // Frères et sœurs aînés (la mère avait au moins 16 ans à leur naissance)
         let mut siblings = Vec::new();
@@ -88,6 +101,14 @@ impl Character {
         let look = Appearance::inherit(rng, &father.appearance, &mother.appearance);
         let person = Person::new(rng, culture, gender, 0, look);
 
+        // Stats de naissance : faibles, modulées par la culture et les parents
+        let stats = Stats::newborn(
+            rng,
+            &subculture.initial_bonus,
+            subculture.innate_magic_chance,
+            Some((&father_stats, &mother_stats)),
+        );
+
         Character {
             person,
             culture,
@@ -99,7 +120,7 @@ impl Character {
                 siblings,
                 estate: class.starting_estate(rng),
             },
-            stats: Stats::generate(rng, &subculture.initial_bonus),
+            stats,
             health: 100,
             money: 0,
             reputation: 0,
@@ -132,10 +153,7 @@ impl Character {
             (Lang::En, Gender::Female) => "birth.parentage_female",
         };
         let (father, mother) = if lang == Lang::Fr {
-            (
-                de(&self.family.father.name),
-                de(&self.family.mother.name),
-            )
+            (de(&self.family.father.name), de(&self.family.mother.name))
         } else {
             (
                 self.family.father.name.clone(),

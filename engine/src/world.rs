@@ -38,6 +38,13 @@ pub struct SubcultureData {
     pub id: String,
     pub weight: u32,
     pub initial_bonus: Bonus,
+    /// Chance (0.0 à 1.0) de naître avec de la magie innée. Seul Eldhor est à 1.0.
+    #[serde(default = "default_innate_magic_chance")]
+    pub innate_magic_chance: f32,
+}
+
+fn default_innate_magic_chance() -> f32 {
+    0.05
 }
 
 /// Une classe sociale d'une culture (l'échelle sociale diffère d'un peuple à l'autre).
@@ -172,6 +179,25 @@ mod tests {
                         c.id,
                         s.id
                     );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn seul_eldhor_a_la_magie_innee_garantie() {
+        for c in &world().cultures {
+            for s in &c.subcultures {
+                assert!(
+                    (0.0..=1.0).contains(&s.innate_magic_chance),
+                    "{}.{} : chance de magie hors limites",
+                    c.id,
+                    s.id
+                );
+                if c.id == "eldhor" {
+                    assert_eq!(s.innate_magic_chance, 1.0);
+                } else {
+                    assert!(s.innate_magic_chance <= 0.2, "{}.{}", c.id, s.id);
                 }
             }
         }

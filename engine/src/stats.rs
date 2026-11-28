@@ -1,17 +1,29 @@
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{Lang, t};
-use crate::world::{Bonus, world};
+use crate::i18n::{t, Lang};
+use crate::world::{world, Bonus};
 
 pub const STAT_MIN: i32 = 0;
 pub const STAT_MAX: i32 = 100;
 /// Valeur par défaut d'un stat (tant que la génération par culture n'est pas branchée).
 pub const STAT_DEFAULT: i32 = 50;
 
-/// Tirage de base (avant bonus de culture) d'un stat à la naissance.
+/// Tirage de base d'un stat d'adulte (parents), avant bonus de culture.
 pub const BASE_MIN: i32 = 30;
 pub const BASE_MAX: i32 = 70;
+
+/// Tirage de base d'un stat à la naissance, avant bonus de culture : un nouveau-né est faible.
+pub const BIRTH_MIN: i32 = 5;
+pub const BIRTH_MAX: i32 = 20;
+/// Tirage de la magie innée à la naissance (seulement pour ceux qui en ont).
+pub const BIRTH_MAGIC_MIN: i32 = 5;
+pub const BIRTH_MAGIC_MAX: i32 = 15;
+/// Hérédité : des parents à 100 ajoutent au plus ce nombre de points, à 0 en retirent autant.
+/// Neutre à 50 (la moyenne des parents).
+const GENETIC_MAX_SHIFT: f32 = 10.0;
+/// Chance de magie innée ajoutée par point de magie moyen des parents (hors Eldhor).
+const MAGIC_HEREDITY: f32 = 0.004;
 
 /// Les cinq caractéristiques du personnage. L'ordre est celui de `world.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -101,12 +113,46 @@ impl Stats {
         stats
     }
 
-    /// Stats d'un personnage à la naissance : pour chaque stat, un tirage de base
-    /// (`BASE_MIN..=BASE_MAX`) multiplié par le bonus de la sous-culture, puis borné.
-    pub fn generate(rng: &mut impl Rng, bonus: &Bonus) -> Self {
+    /// Stats d'un adulte (parents) : tirage de base (`BASE_MIN..=BASE_MAX`) multiplié par le
+    /// bonus de la sous-culture, puis borné. La magie n'existe que si `magic_chance` le permet.
+    pub fn adult(rng: &mut impl Rng, bonus: &Bonus, magic_chance: f32) -> Self {
         Stats::from_fn(|stat| {
+            if stat == Stat::Magic && !rng.random_bool(magic_chance.clamp(0.0, 1.0) as f64) {
+                return 0;
+            }
             let base: i32 = rng.random_range(BASE_MIN..=BASE_MAX);
             (base as f32 * bonus.for_stat(stat)).round() as i32
+        })
+    }
+
+    /// Stats à la naissance : faibles, modulées par la culture (`bonus`) et la génétique.
+    /// - Stats ordinaires : `BIRTH_MIN..=BIRTH_MAX` × bonus de culture + décalage des parents.
+    /// - Magie : 0 sauf si `magic_chance` (culture) + magie des parents le permet.
+    ///   Eldhor est à 1.0 : tous naissent avec de la magie.
+    /// `parents` : stats du père et de la mère (None = pas d'hérédité).
+    pub fn newborn(
+        rng: &mut impl Rng,
+        bonus: &Bonus,
+        magic_chance: f32,
+        parents: Option<(&Stats, &Stats)>,
+    ) -> Self {
+        let parent_avg = |stat: Stat| -> Option<f32> {
+            parents.map(|(f, m)| (f.get(stat) + m.get(stat)) as f32 / 2.0)
+        };
+        Stats::from_fn(|stat| {
+            let shift = parent_avg(stat).map_or(0.0, genetic_shift);
+            if stat == Stat::Magic {
+                let heredity = parent_avg(stat).unwrap_or(0.0) * MAGIC_HEREDITY;
+                let chance = (magic_chance + heredity).clamp(0.0, 1.0);
+                if !rng.random_bool(chance as f64) {
+                    return 0;
+                }
+                let base = rng.random_range(BIRTH_MAGIC_MIN..=BIRTH_MAGIC_MAX) as f32;
+                // L'hérédité ne peut que renforcer la magie d'un enfant qui en a.
+                return (base * bonus.for_stat(stat) + shift.max(0.0)).round() as i32;
+            }
+            let base = rng.random_range(BIRTH_MIN..=BIRTH_MAX) as f32;
+            (base * bonus.for_stat(stat) + shift).round() as i32
         })
     }
 
@@ -149,6 +195,11 @@ impl Stats {
     }
 }
 
+/// Décalage (en points) apporté par la moyenne des parents : -10 à +10, neutre à 50.
+fn genetic_shift(parent_avg: f32) -> f32 {
+    (parent_avg - 50.0) / 50.0 * GENETIC_MAX_SHIFT
+}
+
 impl Bonus {
     /// Multiplicateur de culture pour un stat donné.
     pub fn for_stat(&self, stat: Stat) -> f32 {
@@ -185,7 +236,7 @@ mod tests {
         assert_eq!(s.add(Stat::Physical, 10), STAT_MAX);
         assert_eq!(s.add(Stat::Looks, -200), STAT_MIN);
         assert_eq!(s.add(Stat::Looks, i32::MAX), STAT_MAX); // pas de dépassement
-        // les autres stats n'ont pas bougé
+                                                            // les autres stats n'ont pas bougé
         assert_eq!(s.get(Stat::Intellect), 95);
     }
 
@@ -219,11 +270,28 @@ mod tests {
     }
 
     fn moyenne(culture_id: &str, stat: Stat) -> f32 {
-        let bonus = world().culture(culture_id).unwrap().subcultures[0].initial_bonus;
+        let sc = &world().culture(culture_id).unwrap().subcultures[0];
         let mut rng = rand::rng();
         let n = 500;
         let total: i32 = (0..n)
-            .map(|_| Stats::generate(&mut rng, &bonus).get(stat))
+            .map(|_| Stats::adult(&mut rng, &sc.initial_bonus, sc.innate_magic_chance).get(stat))
+            .sum();
+        total as f32 / n as f32
+    }
+
+    const NEUTRE: Bonus = Bonus {
+        physical: 1.0,
+        looks: 1.0,
+        intellect: 1.0,
+        charisma: 1.0,
+        magic: 1.0,
+    };
+
+    fn moyenne_naissance(parents: Option<(&Stats, &Stats)>, stat: Stat) -> f32 {
+        let mut rng = rand::rng();
+        let n = 500;
+        let total: i32 = (0..n)
+            .map(|_| Stats::newborn(&mut rng, &NEUTRE, 1.0, parents).get(stat))
             .sum();
         total as f32 / n as f32
     }
@@ -234,15 +302,20 @@ mod tests {
         for c in &world().cultures {
             for sc in &c.subcultures {
                 for _ in 0..200 {
-                    let stats = Stats::generate(&mut rng, &sc.initial_bonus);
-                    for (stat, v) in stats.iter() {
-                        assert!(
-                            (STAT_MIN..=STAT_MAX).contains(&v),
-                            "{}.{} : {} = {v}",
-                            c.id,
-                            sc.id,
-                            stat.id()
-                        );
+                    let (b, p) = (&sc.initial_bonus, sc.innate_magic_chance);
+                    let parent = Stats::adult(&mut rng, b, p);
+                    let adult = Stats::adult(&mut rng, b, p);
+                    let baby = Stats::newborn(&mut rng, b, p, Some((&parent, &parent)));
+                    for stats in [adult, baby] {
+                        for (stat, v) in stats.iter() {
+                            assert!(
+                                (STAT_MIN..=STAT_MAX).contains(&v),
+                                "{}.{} : {} = {v}",
+                                c.id,
+                                sc.id,
+                                stat.id()
+                            );
+                        }
                     }
                 }
             }
@@ -250,20 +323,71 @@ mod tests {
     }
 
     #[test]
-    fn sans_bonus_le_tirage_reste_dans_la_plage_de_base() {
-        let neutre = Bonus {
-            physical: 1.0,
-            looks: 1.0,
-            intellect: 1.0,
-            charisma: 1.0,
-            magic: 1.0,
-        };
+    fn sans_bonus_le_tirage_adulte_reste_dans_la_plage_de_base() {
         let mut rng = rand::rng();
         for _ in 0..200 {
-            for (_, v) in Stats::generate(&mut rng, &neutre).iter() {
+            for (_, v) in Stats::adult(&mut rng, &NEUTRE, 1.0).iter() {
                 assert!((BASE_MIN..=BASE_MAX).contains(&v));
             }
         }
+    }
+
+    #[test]
+    fn un_nouveau_ne_est_faible_sans_parents() {
+        let mut rng = rand::rng();
+        for _ in 0..200 {
+            for (stat, v) in Stats::newborn(&mut rng, &NEUTRE, 1.0, None).iter() {
+                let (min, max) = if stat == Stat::Magic {
+                    (BIRTH_MAGIC_MIN, BIRTH_MAGIC_MAX)
+                } else {
+                    (BIRTH_MIN, BIRTH_MAX)
+                };
+                assert!((min..=max).contains(&v), "{} = {v}", stat.id());
+            }
+        }
+    }
+
+    #[test]
+    fn sans_chance_de_magie_et_sans_parents_magiques_la_magie_est_nulle() {
+        let mut rng = rand::rng();
+        let parents = Stats::from_fn(|s| if s == Stat::Magic { 0 } else { 50 });
+        for _ in 0..500 {
+            let baby = Stats::newborn(&mut rng, &NEUTRE, 0.0, Some((&parents, &parents)));
+            assert_eq!(baby.get(Stat::Magic), 0);
+        }
+    }
+
+    #[test]
+    fn la_chance_de_magie_garantie_donne_toujours_de_la_magie() {
+        let mut rng = rand::rng();
+        for _ in 0..500 {
+            let baby = Stats::newborn(&mut rng, &NEUTRE, 1.0, None);
+            assert!(baby.get(Stat::Magic) >= BIRTH_MAGIC_MIN);
+        }
+    }
+
+    #[test]
+    fn des_parents_magiques_augmentent_la_chance_de_magie() {
+        let mut rng = rand::rng();
+        let magiques = Stats::uniform(100);
+        let n = 2000;
+        let nes = (0..n)
+            .filter(|_| {
+                Stats::newborn(&mut rng, &NEUTRE, 0.0, Some((&magiques, &magiques)))
+                    .get(Stat::Magic)
+                    > 0
+            })
+            .count();
+        assert!(nes > n / 5, "{nes}/{n} nés avec de la magie");
+    }
+
+    #[test]
+    fn des_parents_forts_donnent_un_enfant_plus_fort() {
+        let forts = Stats::uniform(100);
+        let faibles = Stats::uniform(0);
+        let fort = moyenne_naissance(Some((&forts, &forts)), Stat::Physical);
+        let faible = moyenne_naissance(Some((&faibles, &faibles)), Stat::Physical);
+        assert!(fort > faible + 10.0, "fort={fort} faible={faible}");
     }
 
     #[test]
@@ -298,3 +422,4 @@ mod tests {
         }
     }
 }
+
