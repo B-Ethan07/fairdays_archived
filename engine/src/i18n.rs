@@ -13,8 +13,8 @@ use crate::names::Gender;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lang {
     #[default]
-    Fr,
     En,
+    Fr,
 }
 
 impl Lang {
@@ -67,7 +67,6 @@ fn load_locale(files: &[&str]) -> Locale {
 }
 
 /// Liste unique des fichiers de langue, partagée par le français et l'anglais.
-/// Si un fichier manque dans l'une des deux langues, la compilation échoue.
 macro_rules! locale_files {
     ($lang:literal) => {
         &[
@@ -300,7 +299,7 @@ pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
     )
 }
 
-// --- Tests : détectent les oublis de traduction avec `cargo test` -----------
+// --- Tests : vérifient la complétude des textes anglais ---------------------
 
 #[cfg(test)]
 mod tests {
@@ -326,30 +325,9 @@ mod tests {
     }
 
     #[test]
-    fn fr_et_en_ont_les_memes_cles() {
-        let mut fr: Vec<_> = locale(Lang::Fr).0.keys().cloned().collect();
-        let mut en: Vec<_> = locale(Lang::En).0.keys().cloned().collect();
-        fr.sort();
-        en.sort();
-        assert_eq!(fr, en);
-    }
-
-    #[test]
-    fn fr_et_en_ont_les_memes_variables() {
-        for (key, fr) in &locale(Lang::Fr).0 {
-            let en = &locale(Lang::En).0[key];
-            assert_eq!(
-                placeholders(fr),
-                placeholders(en),
-                "variables différentes : {key}"
-            );
-        }
-    }
-
-    #[test]
     fn chaque_element_du_monde_a_ses_textes() {
         let w = world();
-        for lang in [Lang::Fr, Lang::En] {
+        for lang in [Lang::En] {
             let l = locale(lang);
             for s in &w.stats {
                 for f in ["name", "description"] {
@@ -385,7 +363,7 @@ mod tests {
 
     #[test]
     fn chaque_metier_et_chaque_rang_ont_leurs_textes() {
-        for lang in [Lang::Fr, Lang::En] {
+        for lang in [Lang::En] {
             let l = locale(lang);
             assert!(l.0.contains_key("careers.none"), "careers.none ({lang:?})");
             for career in &careers().careers {
@@ -426,7 +404,7 @@ mod tests {
 
     #[test]
     fn chaque_evenement_a_ses_textes() {
-        for lang in [Lang::Fr, Lang::En] {
+        for lang in [Lang::En] {
             let l = locale(lang);
             for act in crate::activities::all() {
                 let key = format!("life.{}.label", act.id);

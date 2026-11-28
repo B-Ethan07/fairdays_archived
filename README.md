@@ -11,21 +11,15 @@ random life events.
 - Annual aging and mortality
 - Training, careers, promotions, and income
 - Apprenticeships, marriage, illness, and magical encounters
-- French and English interfaces
+- English interface (French translations are currently inactive)
 - Serde-based serializable game state
 
 ## Run
 
-French interface:
+The game currently runs in English:
 
 ```bash
 cargo run -p cli
-```
-
-English interface:
-
-```bash
-cargo run -p cli -- --lang en
 ```
 
 Show the opening introduction:

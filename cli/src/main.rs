@@ -173,16 +173,6 @@ fn print_intro(lang: Lang) {
     println!();
 }
 
-/// Lit `--lang fr|en` dans les arguments. Défaut : français.
-fn lang_from_args() -> Lang {
-    let args: Vec<String> = std::env::args().collect();
-    args.iter()
-        .position(|a| a == "--lang")
-        .and_then(|i| args.get(i + 1))
-        .and_then(|code| Lang::parse(code))
-        .unwrap_or_default()
-}
-
 fn has_flag(flag: &str) -> bool {
     std::env::args().any(|a| a == flag)
 }
@@ -429,7 +419,7 @@ fn ask_activity(game: &Game, lang: Lang) -> Option<String> {
 }
 
 fn main() {
-    let lang = lang_from_args();
+    let lang = Lang::En;
     if has_flag("--intro") {
         print_intro(lang);
     }
