@@ -1,0 +1,61 @@
+{
+  "life": {
+    "act_run": {
+      "label": "Run through the fields",
+      "outcome_1": "You run until you drop. Physical +{physical}.",
+      "outcome_2": "You tire quickly, but you improve. Physical +{physical}.",
+      "outcome_3": "You fall and scrape your knees. Health -{health}."
+    },
+    "act_drill": {
+      "label": "Train for combat",
+      "outcome_1": "A year of hard drills. Physical +{physical}.",
+      "outcome_2": "You improve, but you get hurt. Physical +{physical}, health -{health}.",
+      "outcome_3": "A badly parried blow lays you up. Health -{health}."
+    },
+    "act_care": {
+      "label": "Take care of your appearance",
+      "outcome_1": "You look after yourself steadily. Looks +{looks}.",
+      "outcome_2": "A slight change, but a visible one. Looks +{looks}."
+    },
+    "act_tailor": {
+      "label": "Have fine clothes sewn (5 d.)",
+      "outcome_1": "The tailor works wonders. Looks +{looks}, -{money} d.",
+      "outcome_2": "The clothes suit you well. Looks +{looks}, -{money} d.",
+      "outcome_3": "The tailor fleeces you for mediocre work. -{money} d."
+    },
+    "act_listen": {
+      "label": "Listen to the elders",
+      "outcome_1": "Their tales open your mind. Intellect +{intellect}.",
+      "outcome_2": "You retain a few useful lessons. Intellect +{intellect}."
+    },
+    "act_study": {
+      "label": "Study with a tutor (3 d.)",
+      "outcome_1": "A fruitful year of study. Intellect +{intellect}, -{money} d.",
+      "outcome_2": "You advance slowly. Intellect +{intellect}, -{money} d.",
+      "outcome_3": "You retained nothing. -{money} d."
+    },
+    "act_chat": {
+      "label": "Chat with the neighbors",
+      "outcome_1": "You learn to captivate an audience. Charisma +{charisma}.",
+      "outcome_2": "You grow more at ease. Charisma +{charisma}."
+    },
+    "act_feast": {
+      "label": "Host a feast (5 d.)",
+      "outcome_1": "Your feast is the talk of the village. Charisma +{charisma}, reputation +{reputation}, -{money} d.",
+      "outcome_2": "A pleasant evening. Charisma +{charisma}, -{money} d.",
+      "outcome_3": "The guests complain about the food. Reputation -{reputation}, -{money} d."
+    },
+    "act_meditate": {
+      "label": "Meditate on the breath of the world",
+      "outcome_1": "You sense something ancient. Magic +{magic}.",
+      "outcome_2": "A shiver, nothing more. Magic +{magic}.",
+      "outcome_3": "You exhaust yourself concentrating. Health -{health}."
+    },
+    "act_grimoire": {
+      "label": "Study a grimoire (8 d.)",
+      "outcome_1": "The symbols start to make sense. Magic +{magic}, -{money} d.",
+      "outcome_2": "You decipher a few lines. Magic +{magic}, -{money} d.",
+      "outcome_3": "A misunderstood spell burns your hands. Health -{health}, -{money} d."
+    }
+  }
+}

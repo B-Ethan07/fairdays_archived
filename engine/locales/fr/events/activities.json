@@ -1,0 +1,61 @@
+{
+  "life": {
+    "act_run": {
+      "label": "Courir dans les champs",
+      "outcome_1": "Tu cours jusqu'à l'épuisement. Physique +{physical}.",
+      "outcome_2": "Tu t'essouffles vite, mais tu progresses. Physique +{physical}.",
+      "outcome_3": "Tu tombes et t'écorches les genoux. Santé -{health}."
+    },
+    "act_drill": {
+      "label": "S'entraîner au combat",
+      "outcome_1": "Une année d'exercices intenses. Physique +{physical}.",
+      "outcome_2": "Tu progresses, mais tu te blesses. Physique +{physical}, santé -{health}.",
+      "outcome_3": "Un coup mal paré t'envoie au lit. Santé -{health}."
+    },
+    "act_care": {
+      "label": "Soigner son apparence",
+      "outcome_1": "Tu prends soin de toi avec constance. Apparence +{looks}.",
+      "outcome_2": "Un léger changement, mais visible. Apparence +{looks}."
+    },
+    "act_tailor": {
+      "label": "Se faire coudre de beaux habits (5 d.)",
+      "outcome_1": "Le tailleur fait des merveilles. Apparence +{looks}, -{money} d.",
+      "outcome_2": "Les habits te vont bien. Apparence +{looks}, -{money} d.",
+      "outcome_3": "Le tailleur te vole ton argent pour un travail médiocre. -{money} d."
+    },
+    "act_listen": {
+      "label": "Écouter les anciens",
+      "outcome_1": "Leurs récits t'ouvrent l'esprit. Intellect +{intellect}.",
+      "outcome_2": "Tu retiens quelques leçons utiles. Intellect +{intellect}."
+    },
+    "act_study": {
+      "label": "Étudier avec un précepteur (3 d.)",
+      "outcome_1": "Une année d'étude fructueuse. Intellect +{intellect}, -{money} d.",
+      "outcome_2": "Tu avances lentement. Intellect +{intellect}, -{money} d.",
+      "outcome_3": "Tu n'as rien retenu. -{money} d."
+    },
+    "act_chat": {
+      "label": "Discuter avec les voisins",
+      "outcome_1": "Tu apprends à captiver ton auditoire. Charisme +{charisma}.",
+      "outcome_2": "Tu gagnes en aisance. Charisme +{charisma}."
+    },
+    "act_feast": {
+      "label": "Offrir un banquet (5 d.)",
+      "outcome_1": "Ton banquet est le sujet du village. Charisme +{charisma}, réputation +{reputation}, -{money} d.",
+      "outcome_2": "Une soirée agréable. Charisme +{charisma}, -{money} d.",
+      "outcome_3": "Les invités se plaignent de la chère. Réputation -{reputation}, -{money} d."
+    },
+    "act_meditate": {
+      "label": "Méditer sur le souffle du monde",
+      "outcome_1": "Tu perçois quelque chose d'ancien. Magie +{magic}.",
+      "outcome_2": "Un frisson, rien de plus. Magie +{magic}.",
+      "outcome_3": "Tu t'épuises à force de concentration. Santé -{health}."
+    },
+    "act_grimoire": {
+      "label": "Étudier un grimoire (8 d.)",
+      "outcome_1": "Les symboles prennent sens. Magie +{magic}, -{money} d.",
+      "outcome_2": "Tu déchiffres quelques lignes. Magie +{magic}, -{money} d.",
+      "outcome_3": "Un sort mal compris te brûle les mains. Santé -{health}, -{money} d."
+    }
+  }
+}

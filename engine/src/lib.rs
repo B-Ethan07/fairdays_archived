@@ -1,3 +1,4 @@
+pub mod activities;
 pub mod appearance;
 pub mod career;
 pub mod character;

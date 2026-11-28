@@ -1,9 +1,9 @@
 use engine::career::Apprenticeship;
 use engine::game::{Game, TRAINING_MIN_AGE};
 use engine::i18n::{self, t, Lang};
-use engine::lore;
 use engine::social;
 use engine::stats::Stat;
+use engine::{activities, lore};
 use std::io::{self, Write};
 
 fn print_birth(game: &Game, lang: Lang) {
@@ -49,11 +49,19 @@ fn print_birth(game: &Game, lang: Lang) {
 
     println!(
         "\n{}",
-        t(lang, "birth.father", &[("text", c.family.father.summary(lang))])
+        t(
+            lang,
+            "birth.father",
+            &[("text", c.family.father.summary(lang))]
+        )
     );
     println!(
         "{}",
-        t(lang, "birth.mother", &[("text", c.family.mother.summary(lang))])
+        t(
+            lang,
+            "birth.mother",
+            &[("text", c.family.mother.summary(lang))]
+        )
     );
     if c.family.siblings.is_empty() {
         println!("{}", t(lang, "birth.only_child", &[]));
@@ -194,6 +202,7 @@ enum Action {
     Age {
         training: Option<Stat>,
         work_hard: bool,
+        activity: Option<String>,
     },
 }
 
@@ -292,7 +301,13 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
                 continue;
             }
             "a" => {
-                println!("{}", t(lang, "ui.activity_unavailable", &[]));
+                if let Some(id) = ask_activity(game, lang) {
+                    return Action::Age {
+                        training: None,
+                        work_hard: false,
+                        activity: Some(id),
+                    };
+                }
                 continue;
             }
             "s" | "stats" => {
@@ -314,6 +329,7 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
         return Action::Age {
             training,
             work_hard,
+            activity: None,
         };
     }
 }
@@ -394,6 +410,24 @@ fn ask_event_choice(game: &Game, lang: Lang) -> Option<usize> {
     }
 }
 
+fn ask_activity(game: &Game, lang: Lang) -> Option<String> {
+    let list = activities::available(game);
+    if list.is_empty() {
+        println!("{}", t(lang, "ui.activity_unavailable", &[]));
+        return None;
+    }
+    println!("\n{}", t(lang, "ui.activity_header", &[]));
+    for (i, d) in list.iter().enumerate() {
+        println!("  {}. {}", i + 1, i18n::activity_label(&d.id, lang));
+    }
+    print!("{}", t(lang, "ui.activity_prompt", &[]));
+    io::stdout().flush().unwrap();
+    match read_line().parse::<usize>() {
+        Ok(n) if (1..=list.len()).contains(&n) => Some(list[n - 1].id.clone()),
+        _ => None, // vide ou invalide : retour au prompt
+    }
+}
+
 fn main() {
     let lang = lang_from_args();
     if has_flag("--intro") {
@@ -405,15 +439,16 @@ fn main() {
     print_birth(&game, lang);
 
     loop {
-        let (training, work_hard) = match ask_action(&game, lang) {
+        let (training, work_hard, activity) = match ask_action(&game, lang) {
             Action::Quit => break,
             Action::Age {
                 training,
                 work_hard,
-            } => (training, work_hard),
+                activity,
+            } => (training, work_hard, activity),
         };
 
-        let log = game.next_year_with_effort(&mut rng, training, work_hard);
+        let log = game.next_year_with_effort(&mut rng, training, activity.as_deref(), work_hard);
         println!(
             "\n{}",
             i18n::year_header(game.player.person.age, game.player.money, lang)

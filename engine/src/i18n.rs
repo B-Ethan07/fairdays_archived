@@ -87,6 +87,7 @@ macro_rules! locale_files {
             include_str!(concat!("../locales/", $lang, "/events/magic.json")),
             include_str!(concat!("../locales/", $lang, "/events/world.json")),
             include_str!(concat!("../locales/", $lang, "/events/career.json")),
+            include_str!(concat!("../locales/", $lang, "/events/activities.json")),
         ]
     };
 }
@@ -272,6 +273,11 @@ pub fn life_event_choice(event_id: &str, choice_id: &str, lang: Lang) -> String 
     t(lang, &format!("life.{event_id}.{choice_id}.label"), &[])
 }
 
+/// Libellé d'une activité (le coût est écrit dans le texte).
+pub fn activity_label(id: &str, lang: Lang) -> String {
+    t(lang, &format!("life.{id}.label"), &[])
+}
+
 // --- Interface --------------------------------------------------------------
 
 pub fn prompt(lang: Lang) -> String {
@@ -422,7 +428,11 @@ mod tests {
     fn chaque_evenement_a_ses_textes() {
         for lang in [Lang::Fr, Lang::En] {
             let l = locale(lang);
-            for ev in all_event_defs() {
+            for act in crate::activities::all() {
+                let key = format!("life.{}.label", act.id);
+                assert!(l.0.contains_key(&key), "{key} ({lang:?})");
+            }
+            for ev in all_event_defs().iter().chain(crate::activities::all()) {
                 // Événement passif : des résultats directement sous l'événement.
                 for (i, outcome) in ev.outcomes.iter().enumerate() {
                     let key = format!("life.{}.outcome_{}", ev.id, i + 1);

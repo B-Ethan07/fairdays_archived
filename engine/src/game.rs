@@ -1,8 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use rand::{Rng, RngExt};
-use serde::{Deserialize, Serialize};
-
+use crate::activities;
 use crate::appearance::Appearance;
 use crate::career::CareerEvent;
 use crate::character::Character;
@@ -12,6 +10,8 @@ use crate::event::{
 use crate::names::Gender;
 use crate::person::Person;
 use crate::stats::Stat;
+use rand::{Rng, RngExt};
+use serde::{Deserialize, Serialize};
 
 /// Âge minimal (atteint pendant l'année) pour pouvoir s'entraîner.
 pub const TRAINING_MIN_AGE: u32 = 6;
@@ -243,7 +243,7 @@ impl Game {
         }
     }
 
-    fn apply_outcome(
+    pub(crate) fn apply_outcome(
         &mut self,
         event_id: &str,
         choice_id: Option<&str>,
@@ -320,8 +320,9 @@ impl Game {
 
     /// Avance d'un an et renvoie ce qui s'est passé (le moteur n'affiche rien).
     /// `training` : le stat que le joueur choisit d'entraîner cette année (ou rien).
+    /// `activity` : l'activité que le joueur choisit de faire cette année (ou rien).
     pub fn next_year(&mut self, rng: &mut impl Rng, training: Option<Stat>) -> Vec<LogEvent> {
-        self.next_year_with_effort(rng, training, false)
+        self.next_year_with_effort(rng, training, None, false)
     }
 
     /// Avance d'un an, avec une option de travail intensif qui améliore la
@@ -330,6 +331,7 @@ impl Game {
         &mut self,
         rng: &mut impl Rng,
         training: Option<Stat>,
+        activity: Option<&str>,
         work_hard: bool,
     ) -> Vec<LogEvent> {
         let mut log = Vec::new();
@@ -368,6 +370,11 @@ impl Game {
                 } else {
                     log.push(LogEvent::StatAtMax { stat });
                 }
+            }
+        }
+        if let Some(id) = activity {
+            if let Some(entry) = activities::perform(self, rng, id) {
+                log.push(entry);
             }
         }
 
