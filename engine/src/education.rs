@@ -6,9 +6,13 @@
 //!
 //! Déroulement, selon l'âge atteint pendant l'année :
 //! - 5 à 9 ans : primaire, petit gain passif sur deux stats choisies par la culture ;
-//! - 10 à 17 ans : secondaire dans une filière (stat de la filière) ;
+//! - 10 à 17 ans : secondaire dans une filière ;
 //!   à 18 ans, diplôme de niveau 1 dans la filière si le cursus est terminé ;
 //! - 18 ans et plus : université au choix, diplôme de niveau 2 en fin de cursus.
+//!
+//! Chaque année de secondaire ou d'université renforce la stat de la filière
+//! sans effort (passif) ; « étudier dur » ajoute un gain et améliore la
+//! performance (moins de risque de renvoi, bourse plus probable).
 //!
 //! Un diplôme n'est pas un métier : il fournit le niveau exigé par certains
 //! rangs (`RankData::min_level`, voir `career`). `EducationState::level_for`
@@ -43,10 +47,12 @@ const PRIMARY_GAIN: i32 = 1;
 const SCHOOL_SPREAD: i32 = 10;
 /// Sous ce seuil, l'année d'études est mauvaise.
 const SCHOOL_BAD: i32 = 15;
-/// À partir de ce seuil, l'année d'études fait progresser la stat de la filière.
-const SCHOOL_GOOD: i32 = 35;
-/// Gain d'une bonne année d'études.
-const SCHOOL_GAIN: i32 = 1;
+/// Gain passif de la stat de la filière chaque année d'études.
+const SCHOOL_PASSIVE_GAIN: i32 = 1;
+/// Gain supplémentaire quand le joueur étudie dur.
+const STUDY_HARD_GAIN: i32 = 2;
+/// Bonus de performance quand le joueur étudie dur.
+const STUDY_HARD_BONUS: i32 = 15;
 /// Nombre de mauvaises années de suite avant le renvoi (pas de redoublement).
 const BAD_YEARS_BEFORE_EXPULSION: u32 = 3;
 /// Performance de la dernière année d'études donnant droit à une bourse.
@@ -173,6 +179,7 @@ fn default_filiere(data: &CultureEducation, stats: &Stats) -> String {
 }
 
 // --- État du personnage -----------------------------------------------------
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Stage {
@@ -308,6 +315,14 @@ impl EducationState {
             self.certificates.push(career_id.to_string());
         }
     }
+
+    /// Niveau de diplôme détenu pour un métier (0 si le métier est inconnu).
+    pub fn level_of(&self, career_id: &str) -> Level {
+        careers()
+            .get(career_id)
+            .map_or(0, |career| self.level_for(career))
+    }
+
     /// Est au secondaire, et la culture propose cette filière.
     pub fn track_open(&self, culture: Culture, filiere: &str) -> bool {
         self.stage == Stage::Secondary
@@ -329,11 +344,15 @@ impl EducationState {
         true
     }
 
-    /// Niveau de diplôme détenu pour un métier (0 si le métier est inconnu).
-    pub fn level_of(&self, career_id: &str) -> Level {
-        careers()
-            .get(career_id)
-            .map_or(0, |career| self.level_for(career))
+    /// Y aura-t-il une année d'études quand le personnage atteindra `next_age` ?
+    /// (le secondaire s'arrête à 18 ans ; le primaire mène au secondaire à 10 ans).
+    pub fn studies_in_year(&self, next_age: u32) -> bool {
+        match self.stage {
+            Stage::NotEnrolled => false,
+            Stage::Primary => next_age >= SECONDARY_MIN_AGE,
+            Stage::Secondary => next_age < UNIVERSITY_MIN_AGE,
+            Stage::University => true,
+        }
     }
 
     fn add_diploma(&mut self, filiere: &str, level: Level) {
@@ -421,13 +440,15 @@ impl EducationState {
     }
 
     /// Une année scolaire. `age` est l'âge atteint pendant l'année ; les stats
-    /// progressent directement.
+    /// progressent directement. `study_hard` : le joueur étudie dur cette année
+    /// (sans effet au primaire).
     pub fn yearly(
         &mut self,
         rng: &mut impl Rng,
         stats: &mut Stats,
         age: u32,
         culture: Culture,
+        study_hard: bool,
     ) -> Vec<EducationEvent> {
         let data = education().culture(culture);
         let mut events = Vec::new();
@@ -463,7 +484,9 @@ impl EducationState {
         match self.stage {
             Stage::NotEnrolled => {}
             Stage::Primary => events.extend(self.primary_year(stats, data)),
-            Stage::Secondary | Stage::University => events.extend(self.study_year(rng, stats)),
+            Stage::Secondary | Stage::University => {
+                events.extend(self.study_year(rng, stats, study_hard))
+            }
         }
         events
     }
@@ -486,15 +509,22 @@ impl EducationState {
         events
     }
 
-    /// Une année de secondaire ou d'université : performance, renvoi, progression,
+    /// Une année de secondaire ou d'université : performance, renvoi, progression
+    /// passive de la stat de la filière (plus un gain si le joueur étudie dur),
     /// et diplôme universitaire en fin de cursus.
-    fn study_year(&mut self, rng: &mut impl Rng, stats: &mut Stats) -> Vec<EducationEvent> {
+    fn study_year(
+        &mut self,
+        rng: &mut impl Rng,
+        stats: &mut Stats,
+        study_hard: bool,
+    ) -> Vec<EducationEvent> {
         let Some(filiere) = self.filiere.clone() else {
             return Vec::new();
         };
         let stat = filiere_stat(&filiere);
         let spread = rng.random_range(-SCHOOL_SPREAD..=SCHOOL_SPREAD);
-        let performance = (stats.get(stat) + spread).clamp(0, 100);
+        let effort = if study_hard { STUDY_HARD_BONUS } else { 0 };
+        let performance = (stats.get(stat) + spread + effort).clamp(0, 100);
         self.performance = performance;
         self.years_in_stage += 1;
 
@@ -510,16 +540,15 @@ impl EducationState {
         }
 
         let mut events = Vec::new();
-        if performance >= SCHOOL_GOOD {
-            let before = stats.get(stat);
-            let after = stats.add(stat, SCHOOL_GAIN);
-            if after > before {
-                events.push(EducationEvent::SchoolGain {
-                    stat,
-                    gain: after - before,
-                    value: after,
-                });
-            }
+        let gain = SCHOOL_PASSIVE_GAIN + if study_hard { STUDY_HARD_GAIN } else { 0 };
+        let before = stats.get(stat);
+        let after = stats.add(stat, gain);
+        if after > before {
+            events.push(EducationEvent::SchoolGain {
+                stat,
+                gain: after - before,
+                value: after,
+            });
         }
         if self.stage == Stage::University && self.years_in_stage >= self.years_total {
             self.add_diploma(&filiere, LEVEL_UNIVERSITY);
@@ -536,7 +565,6 @@ impl EducationState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::career::careers;
     use std::collections::HashSet;
 
     fn career(id: &str) -> &'static CareerData {
@@ -613,16 +641,6 @@ mod tests {
     }
 
     #[test]
-    fn choisir_sa_filiere_exige_le_secondaire_et_une_filiere_proposee() {
-        let mut state = EducationState::default();
-        assert!(!state.choose_track(Culture::Atheria, "codex")); // pas au secondaire
-        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
-        assert!(!state.choose_track(Culture::Atheria, "root")); // absente d'Atheria
-        assert!(state.choose_track(Culture::Atheria, "anvil"));
-        assert_eq!(state.filiere.as_deref(), Some("anvil"));
-    }
-
-    #[test]
     fn chaque_filiere_de_metier_est_proposee_quelque_part() {
         for career in &careers().careers {
             for f in &career.filieres {
@@ -679,21 +697,21 @@ mod tests {
         for age in 1..5 {
             assert!(
                 state
-                    .yearly(&mut rng, &mut stats, age, Culture::Atheria)
+                    .yearly(&mut rng, &mut stats, age, Culture::Atheria, false)
                     .is_empty()
             );
             assert_eq!(state.stage, Stage::NotEnrolled);
         }
-        let events = state.yearly(&mut rng, &mut stats, 5, Culture::Atheria);
+        let events = state.yearly(&mut rng, &mut stats, 5, Culture::Atheria, false);
         assert!(events.contains(&EducationEvent::Enrolled {
             stage: Stage::Primary,
             culture: Culture::Atheria,
         }));
         for age in 6..=9 {
-            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria, false);
             assert_eq!(state.stage, Stage::Primary);
         }
-        state.yearly(&mut rng, &mut stats, 10, Culture::Atheria);
+        state.yearly(&mut rng, &mut stats, 10, Culture::Atheria, false);
         assert_eq!(state.stage, Stage::Secondary);
         assert!(state.filiere.is_some());
     }
@@ -704,7 +722,7 @@ mod tests {
         let mut stats = Stats::uniform(10);
         let mut state = EducationState::default();
         for age in 5..=9 {
-            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria, false);
         }
         assert_eq!(stats.get(Stat::Intellect), 15);
         assert_eq!(stats.get(Stat::Charisma), 15);
@@ -718,7 +736,7 @@ mod tests {
         let mut state = EducationState::default();
         let mut events = Vec::new();
         for age in 5..=18 {
-            events.extend(state.yearly(&mut rng, &mut stats, age, Culture::Atheria));
+            events.extend(state.yearly(&mut rng, &mut stats, age, Culture::Atheria, false));
         }
         assert_eq!(state.stage, Stage::NotEnrolled);
         assert_eq!(
@@ -741,18 +759,10 @@ mod tests {
         let mut state = EducationState::default();
         state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
 
-        // Stat à 0 : performance de 0 à 10, toujours sous le seuil.
-        assert!(
-            state
-                .yearly(&mut rng, &mut stats, 10, Culture::Atheria)
-                .is_empty()
-        );
-        assert!(
-            state
-                .yearly(&mut rng, &mut stats, 11, Culture::Atheria)
-                .is_empty()
-        );
-        let events = state.yearly(&mut rng, &mut stats, 12, Culture::Atheria);
+        // Stat à 0 : performance de 0 à 12 (le gain passif ajoute 1 par an), toujours sous le seuil.
+        state.yearly(&mut rng, &mut stats, 10, Culture::Atheria, false);
+        state.yearly(&mut rng, &mut stats, 11, Culture::Atheria, false);
+        let events = state.yearly(&mut rng, &mut stats, 12, Culture::Atheria, false);
         assert_eq!(
             events,
             vec![EducationEvent::Expelled {
@@ -762,7 +772,7 @@ mod tests {
         assert!(!state.in_school());
 
         for age in 13..=18 {
-            state.yearly(&mut rng, &mut stats, age, Culture::Atheria);
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria, false);
         }
         assert!(state.diplomas.is_empty());
     }
@@ -776,10 +786,10 @@ mod tests {
         assert_eq!(state.stage, Stage::University);
         assert_eq!(state.years_total, 3);
 
-        state.yearly(&mut rng, &mut stats, 20, Culture::Atheria);
-        state.yearly(&mut rng, &mut stats, 21, Culture::Atheria);
+        state.yearly(&mut rng, &mut stats, 20, Culture::Atheria, false);
+        state.yearly(&mut rng, &mut stats, 21, Culture::Atheria, false);
         assert!(state.in_school());
-        let events = state.yearly(&mut rng, &mut stats, 22, Culture::Atheria);
+        let events = state.yearly(&mut rng, &mut stats, 22, Culture::Atheria, false);
         assert!(events.contains(&EducationEvent::DiplomaEarned {
             filiere: "flow".to_string(),
             level: LEVEL_UNIVERSITY,
@@ -890,5 +900,74 @@ mod tests {
             state.university_funding(Culture::IronKhanate, "warrior", "codex", 0, false, 0),
             None
         );
+    }
+
+    #[test]
+    fn chaque_annee_d_etudes_renforce_la_stat_de_la_filiere_sans_effort() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(50);
+        let mut state = EducationState::default();
+        state.enroll(Stage::Secondary, Some("anvil".to_string()), 0);
+        for age in 10..13 {
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria, false);
+        }
+        assert_eq!(stats.get(Stat::Physical), 53);
+        assert_eq!(stats.get(Stat::Intellect), 50);
+    }
+
+    #[test]
+    fn etudier_dur_ajoute_un_gain_et_ameliore_la_performance() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(50);
+        let mut state = EducationState::default();
+        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
+
+        let events = state.yearly(&mut rng, &mut stats, 10, Culture::Atheria, true);
+
+        assert_eq!(
+            events,
+            vec![EducationEvent::SchoolGain {
+                stat: Stat::Intellect,
+                gain: SCHOOL_PASSIVE_GAIN + STUDY_HARD_GAIN,
+                value: 50 + SCHOOL_PASSIVE_GAIN + STUDY_HARD_GAIN,
+            }]
+        );
+        // 50 ± 10, plus le bonus d'effort.
+        assert!(state.performance >= 50 - SCHOOL_SPREAD + STUDY_HARD_BONUS);
+    }
+
+    #[test]
+    fn etudier_dur_ne_change_rien_au_primaire() {
+        let mut rng = rand::rng();
+        let mut stats = Stats::uniform(10);
+        let mut state = EducationState::default();
+        for age in 5..=9 {
+            state.yearly(&mut rng, &mut stats, age, Culture::Atheria, true);
+        }
+        assert_eq!(stats.get(Stat::Intellect), 15);
+    }
+
+    #[test]
+    fn les_etudes_ont_lieu_selon_l_etape_et_l_age_suivant() {
+        let mut state = EducationState::default();
+        assert!(!state.studies_in_year(10));
+        state.enroll(Stage::Primary, None, 0);
+        assert!(!state.studies_in_year(9));
+        assert!(state.studies_in_year(10)); // le primaire mène au secondaire
+        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
+        assert!(state.studies_in_year(17));
+        assert!(!state.studies_in_year(18)); // fin du secondaire
+        state.enroll(Stage::University, Some("codex".to_string()), 4);
+        assert!(state.studies_in_year(40));
+    }
+
+    #[test]
+    fn choisir_sa_filiere_exige_le_secondaire_et_une_filiere_proposee() {
+        let mut state = EducationState::default();
+        assert!(!state.choose_track(Culture::Atheria, "codex")); // pas au secondaire
+        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
+        assert!(!state.choose_track(Culture::Atheria, "root")); // absente d'Atheria
+        assert!(state.choose_track(Culture::Atheria, "anvil"));
+        assert_eq!(state.filiere.as_deref(), Some("anvil"));
     }
 }

@@ -100,6 +100,11 @@ fn print_character_stats(game: &Game, lang: Lang) {
         (Some(career), Some(rank)) => i18n::rank_name(lang, career, rank),
         _ => "-".to_string(),
     };
+    // École : étape, filière suivie (un tiret hors de l'école) et diplômes.
+    let track_name = match c.education.filiere.as_deref() {
+        Some(filiere) if c.education.in_school() => i18n::filiere_name(lang, filiere),
+        _ => "-".to_string(),
+    };
 
     println!("\n{}", t(lang, "character_sheet.title", &[]));
     for (key, value) in [
@@ -125,6 +130,13 @@ fn print_character_stats(game: &Game, lang: Lang) {
             ),
         ),
         ("class", social::label(lang, c.culture, &c.class)),
+        ("education", i18n::stage_name(lang, c.education.stage)),
+        ("track", track_name),
+        ("school_performance", c.education.performance.to_string()),
+        (
+            "diplomas",
+            i18n::diplomas_summary(lang, &c.education.diplomas),
+        ),
         ("profession", career_name),
         ("rank", rank_name),
         ("experience", c.career.experience.to_string()),
@@ -192,17 +204,23 @@ enum Action {
     Age {
         training: Option<Stat>,
         work_hard: bool,
+        study_hard: bool,
         activity: Option<String>,
     },
 }
+
+/// Choix combinés d'une année : stat à entraîner, travail dur, étude dure.
+type YearChoices = (Option<Stat>, bool, bool);
 
 fn parse_action_input(
     input: &str,
     can_train: bool,
     can_work_hard: bool,
-) -> Option<(Option<Stat>, bool)> {
+    can_study_hard: bool,
+) -> Option<YearChoices> {
     let mut training = None;
     let mut work_hard = false;
+    let mut study_hard = false;
 
     for key in input.to_lowercase().chars() {
         match key {
@@ -210,11 +228,12 @@ fn parse_action_input(
                 training = Some(*Stat::ALL.get(key as usize - '1' as usize)?);
             }
             'w' if !work_hard && can_work_hard => work_hard = true,
+            'e' if !study_hard && can_study_hard => study_hard = true,
             _ => return None,
         }
     }
 
-    Some((training, work_hard))
+    Some((training, work_hard, study_hard))
 }
 
 fn print_help(lang: Lang) {
@@ -226,6 +245,7 @@ fn print_help(lang: Lang) {
     println!("{}", t(lang, "ui.help_activity", &[]));
     println!("{}", t(lang, "ui.help_stats", &[]));
     println!("{}", t(lang, "ui.help_work", &[]));
+    println!("{}", t(lang, "ui.help_study", &[]));
     println!("{}", t(lang, "ui.help_quit", &[]));
 }
 
@@ -260,19 +280,28 @@ fn print_training_options(game: &Game, lang: Lang) {
     }
 }
 
+/// Texte de la question posée au joueur, selon ce qu'il peut faire cette année.
+/// Travailler dur et étudier dur s'excluent : on ne travaille pas à l'école.
+fn action_prompt_key(can_train: bool, can_work_hard: bool, can_study_hard: bool) -> &'static str {
+    if can_train && can_study_hard {
+        "ui.study_prompt"
+    } else if can_train && can_work_hard {
+        "ui.action_prompt"
+    } else if can_train {
+        "ui.train_prompt"
+    } else {
+        "ui.prompt"
+    }
+}
+
 /// Demande au joueur ce qu'il fait cette année.
 fn ask_action(game: &Game, lang: Lang) -> Action {
     let can_train = can_train_now(game);
     let can_work_hard = game.can_work_hard();
+    let can_study_hard = game.can_study_hard();
 
     loop {
-        let prompt = if can_train && can_work_hard {
-            "ui.action_prompt"
-        } else if can_train {
-            "ui.train_prompt"
-        } else {
-            "ui.prompt"
-        };
+        let prompt = action_prompt_key(can_train, can_work_hard, can_study_hard);
         print!("\n{}", t(lang, prompt, &[]));
         io::stdout().flush().unwrap();
         let input = read_line().to_lowercase();
@@ -295,6 +324,7 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
                     return Action::Age {
                         training: None,
                         work_hard: false,
+                        study_hard: false,
                         activity: Some(id),
                     };
                 }
@@ -308,10 +338,15 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
                 println!("{}", t(lang, "ui.work_unavailable", &[]));
                 continue;
             }
+            "e" if !can_study_hard => {
+                println!("{}", t(lang, "ui.study_unavailable", &[]));
+                continue;
+            }
             _ => {}
         }
 
-        let Some((training, work_hard)) = parse_action_input(&input, can_train, can_work_hard)
+        let Some((training, work_hard, study_hard)) =
+            parse_action_input(&input, can_train, can_work_hard, can_study_hard)
         else {
             println!("{}", t(lang, "ui.invalid_choice", &[]));
             continue;
@@ -319,6 +354,7 @@ fn ask_action(game: &Game, lang: Lang) -> Action {
         return Action::Age {
             training,
             work_hard,
+            study_hard,
             activity: None,
         };
     }
@@ -330,26 +366,61 @@ mod tests {
 
     #[test]
     fn action_shortcuts_can_be_combined() {
-        let (training, work_hard) = parse_action_input("2W", true, true).unwrap();
+        let (training, work_hard, study_hard) =
+            parse_action_input("2W", true, true, false).unwrap();
         assert_eq!(training, Some(Stat::ALL[1]));
         assert!(work_hard);
+        assert!(!study_hard);
+    }
+
+    #[test]
+    fn study_shortcut_can_be_combined_with_training() {
+        let (training, work_hard, study_hard) =
+            parse_action_input("2e", true, false, true).unwrap();
+        assert_eq!(training, Some(Stat::ALL[1]));
+        assert!(!work_hard);
+        assert!(study_hard);
     }
 
     #[test]
     fn work_hard_shortcut_can_be_used_alone() {
-        assert_eq!(parse_action_input("w", true, true), Some((None, true)));
+        assert_eq!(
+            parse_action_input("w", true, true, false),
+            Some((None, true, false))
+        );
+    }
+
+    #[test]
+    fn study_hard_shortcut_can_be_used_alone() {
+        assert_eq!(
+            parse_action_input("e", true, false, true),
+            Some((None, false, true))
+        );
     }
 
     #[test]
     fn invalid_or_unavailable_shortcuts_are_rejected() {
-        assert_eq!(parse_action_input("ww", true, true), None);
-        assert_eq!(parse_action_input("w", true, false), None);
-        assert_eq!(parse_action_input("2", false, false), None);
+        assert_eq!(parse_action_input("ww", true, true, false), None);
+        assert_eq!(parse_action_input("w", true, false, false), None);
+        assert_eq!(parse_action_input("2", false, false, false), None);
+        assert_eq!(parse_action_input("e", true, true, false), None);
+        assert_eq!(parse_action_input("ee", true, false, true), None);
     }
 
     #[test]
     fn empty_input_advances_without_optional_actions() {
-        assert_eq!(parse_action_input("", false, false), Some((None, false)));
+        assert_eq!(
+            parse_action_input("", false, false, false),
+            Some((None, false, false))
+        );
+    }
+
+    #[test]
+    fn the_prompt_matches_the_available_actions() {
+        assert_eq!(action_prompt_key(true, false, true), "ui.study_prompt");
+        assert_eq!(action_prompt_key(true, true, false), "ui.action_prompt");
+        assert_eq!(action_prompt_key(true, false, false), "ui.train_prompt");
+        assert_eq!(action_prompt_key(false, false, false), "ui.prompt");
     }
 
     #[test]
@@ -429,16 +500,23 @@ fn main() {
     print_birth(&game, lang);
 
     loop {
-        let (training, work_hard, activity) = match ask_action(&game, lang) {
+        let (training, work_hard, study_hard, activity) = match ask_action(&game, lang) {
             Action::Quit => break,
             Action::Age {
                 training,
                 work_hard,
+                study_hard,
                 activity,
-            } => (training, work_hard, activity),
+            } => (training, work_hard, study_hard, activity),
         };
 
-        let log = game.next_year_with_effort(&mut rng, training, activity.as_deref(), work_hard);
+        let log = game.next_year_with_effort(
+            &mut rng,
+            training,
+            activity.as_deref(),
+            work_hard,
+            study_hard,
+        );
         println!(
             "\n{}",
             i18n::year_header(game.player.person.age, game.player.money, lang)

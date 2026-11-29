@@ -36,6 +36,18 @@
       "scholarship": "A scholarship covers your fees.",
       "family": "Your family pays {amount} deniers from its estate.",
       "player": "You pay {amount} deniers in fees."
-    }
+    },
+    "stage": {
+      "none": "Not in school",
+      "primary": "Primary school",
+      "secondary": "Secondary school",
+      "university": "University"
+    },
+    "level": {
+      "1": "secondary",
+      "2": "university"
+    },
+    "diploma_label": "{filiere} ({level})",
+    "no_diplomas": "none"
   }
 }

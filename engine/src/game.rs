@@ -381,11 +381,20 @@ impl Game {
             && !self.player.education.in_school()
     }
 
+    /// Le joueur étudiera-t-il l'année prochaine ? (étudier dur n'a de sens qu'à l'école)
+    pub fn can_study_hard(&self) -> bool {
+        !self.is_over()
+            && self
+                .player
+                .education
+                .studies_in_year(self.player.person.age + 1)
+    }
+
     /// Avance d'un an et renvoie ce qui s'est passé (le moteur n'affiche rien).
     /// `training` : le stat que le joueur choisit d'entraîner cette année (ou rien).
     /// `activity` : l'activité que le joueur choisit de faire cette année (ou rien).
     pub fn next_year(&mut self, rng: &mut impl Rng, training: Option<Stat>) -> Vec<LogEvent> {
-        self.next_year_with_effort(rng, training, None, false)
+        self.next_year_with_effort(rng, training, None, false, false)
     }
 
     /// Avance d'un an, avec une option de travail intensif qui améliore la
@@ -396,6 +405,7 @@ impl Game {
         training: Option<Stat>,
         activity: Option<&str>,
         work_hard: bool,
+        study_hard: bool,
     ) -> Vec<LogEvent> {
         let mut log = Vec::new();
         if self.is_over() {
@@ -444,7 +454,7 @@ impl Game {
         let p = &mut self.player;
         let school = p
             .education
-            .yearly(rng, &mut p.stats, p.person.age, p.culture);
+            .yearly(rng, &mut p.stats, p.person.age, p.culture, study_hard);
         log.extend(school.into_iter().map(LogEvent::Education));
 
         // Carrière : salaire, promotion, licenciement
@@ -580,6 +590,22 @@ mod tests {
         for stat in [Stat::Looks, Stat::Intellect, Stat::Charisma, Stat::Magic] {
             assert_eq!(game.player.stats.get(stat), 50, "{}", stat.id());
         }
+    }
+    #[test]
+    fn on_ne_peut_etudier_dur_qu_a_l_ecole() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.person.age = 12;
+        assert!(!game.can_study_hard());
+
+        game.player.education.stage = Stage::Secondary;
+        assert!(game.can_study_hard());
+        game.player.person.age = 17; // à 18 ans, le secondaire est fini
+        assert!(!game.can_study_hard());
+
+        game.player.education.stage = Stage::University;
+        assert!(game.can_study_hard());
+        assert!(!game.can_work_hard());
     }
 
     #[test]

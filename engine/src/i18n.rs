@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 use serde_json::Value;
 
 use crate::career::CareerEvent;
-use crate::education::EducationEvent;
+use crate::education::{Diploma, EducationEvent, Stage};
 use crate::event::Effect;
 use crate::game::LogEvent;
 use crate::names::Gender;
@@ -197,10 +197,7 @@ fn render_education(event: &EducationEvent, lang: Lang) -> String {
         EducationEvent::DiplomaEarned { filiere, level } => t(
             lang,
             &format!("education.diploma.level_{level}"),
-            &[(
-                "filiere",
-                t(lang, &format!("education.filieres.{filiere}"), &[]),
-            )],
+            &[("filiere", filiere_name(lang, filiere))],
         ),
     }
 }
@@ -343,7 +340,41 @@ pub fn year_header(age: u32, money: i32, lang: Lang) -> String {
         &[("age", age.to_string()), ("money", money.to_string())],
     )
 }
+// --- Éducation --------------------------------------------------------------
 
+/// Nom d'une filière ("The Codex").
+pub fn filiere_name(lang: Lang, filiere_id: &str) -> String {
+    t(lang, &format!("education.filieres.{filiere_id}"), &[])
+}
+
+/// Nom d'une étape scolaire ("Secondary school").
+pub fn stage_name(lang: Lang, stage: Stage) -> String {
+    t(lang, &format!("education.stage.{}", stage.id()), &[])
+}
+
+/// Liste des diplômes ("The Codex (secondary), The Flow (university)") ou "none".
+pub fn diplomas_summary(lang: Lang, diplomas: &[Diploma]) -> String {
+    if diplomas.is_empty() {
+        return t(lang, "education.no_diplomas", &[]);
+    }
+    diplomas
+        .iter()
+        .map(|d| {
+            t(
+                lang,
+                "education.diploma_label",
+                &[
+                    ("filiere", filiere_name(lang, &d.filiere)),
+                    (
+                        "level",
+                        t(lang, &format!("education.level.{}", d.level), &[]),
+                    ),
+                ],
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
 // --- Tests : vérifient la complétude des textes anglais ---------------------
 
 #[cfg(test)]
@@ -432,6 +463,14 @@ mod tests {
             "education.tuition.scholarship",
             "education.tuition.family",
             "education.tuition.player",
+            "education.stage.none",
+            "education.stage.primary",
+            "education.stage.secondary",
+            "education.stage.university",
+            "education.level.1",
+            "education.level.2",
+            "education.diploma_label",
+            "education.no_diplomas",
         ] {
             assert!(l.0.contains_key(key), "{key}");
         }
