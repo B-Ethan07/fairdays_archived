@@ -30,6 +30,12 @@
     "diploma": {
       "level_1": "You complete your secondary studies: diploma in {filiere}.",
       "level_2": "You graduate from university: {filiere}."
+    },
+    "tuition": {
+      "free": "Your studies cost you nothing.",
+      "scholarship": "A scholarship covers your fees.",
+      "family": "Your family pays {amount} deniers from its estate.",
+      "player": "You pay {amount} deniers in fees."
     }
   }
 }

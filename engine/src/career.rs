@@ -1,3 +1,18 @@
+//! Métiers : échelles de carrière (données dans `data/careers.json`) et état
+//! de carrière du personnage.
+//!
+//! La classe sociale décrit la famille (patrimoine, métier de la famille) ; la
+//! carrière décrit ce que fait le personnage : son métier, son rang, sa performance.
+//! Personne ne naît avec un rang : on entre dans la vie active au rang
+//! `ENTRY_RANK` (événement `career_entry`, apprentissage ou offre), puis on monte.
+//! Le métier de la famille est toujours accessible (piston) ; les autres exigent
+//! le diplôme du premier rang (voir `can_enter`). Les rangs supérieurs exigent
+//! un niveau de diplôme (`RankData::min_level`) : sans lui, la promotion est
+//! bloquée. Le niveau détenu est calculé par `education` et passé à
+//! `CareerState::yearly`.
+//! Les textes (noms de métiers et de rangs) sont dans `locales/*/career.json`
+//! sous `careers.<métier>.name` et `careers.<métier>.ranks.<rang>`.
+
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -28,8 +43,6 @@ const PERFORMANCE_OK: i32 = 40;
 const PERFORMANCE_BAD: i32 = 25;
 /// Nombre de mauvaises années de suite avant un licenciement.
 const BAD_YEARS_BEFORE_DISMISSAL: u32 = 2;
-/// Chance de retrouver du travail chaque année quand on est sans emploi.
-const REHIRE_CHANCE: f64 = 0.5;
 
 fn default_promotion_xp() -> u32 {
     5
@@ -119,6 +132,24 @@ pub fn careers() -> &'static Careers {
     })
 }
 
+/// Un personnage de cette classe peut-il entrer dans ce métier au rang d'entrée ?
+/// - le métier de la famille : toujours (piston) ;
+/// - un métier réservé à la famille (noblesse) : jamais autrement ;
+/// - sinon : il faut le diplôme exigé par le rang d'entrée (`level` détenu pour ce métier).
+pub fn can_enter(career_id: &str, class_id: &str, level: Level) -> bool {
+    let Some(data) = careers().get(career_id) else {
+        return false;
+    };
+    if careers().family_trade(class_id).career == career_id {
+        return true;
+    }
+    !data.family_only
+        && data
+            .ranks
+            .get(ENTRY_RANK)
+            .is_some_and(|r| level >= r.min_level)
+}
+
 // --- État du personnage -----------------------------------------------------
 
 /// Où en est le personnage dans son apprentissage.
@@ -143,10 +174,6 @@ pub struct CareerState {
     /// Années consécutives de mauvaise performance.
     pub bad_years: u32,
     pub apprenticeship: Apprenticeship,
-    /// A déjà occupé un emploi : distingue « jamais entré dans la vie active »
-    /// de « sans emploi ». Conservé en cas de licenciement ou de démission.
-    #[serde(default)]
-    pub ever_employed: bool,
 }
 
 /// Ce qui s'est passé dans la carrière pendant l'année.
@@ -172,10 +199,6 @@ pub enum CareerEvent {
     Fired {
         career: String,
     },
-    Hired {
-        career: String,
-        rank: String,
-    },
 }
 
 impl CareerEvent {
@@ -189,10 +212,11 @@ impl CareerEvent {
 }
 
 impl CareerState {
-    /// Personnage dans le métier de sa famille, au rang d'entrée (piston).
+    /// Personnage dans le métier de sa famille, au rang d'entrée (pour les tests).
+    #[cfg(test)]
     pub fn family_entry(class_id: &str) -> Self {
         let mut state = CareerState::default();
-        state.enter_family_trade(class_id);
+        state.set_job(&careers().family_trade(class_id).career, ENTRY_RANK);
         state
     }
 
@@ -228,26 +252,15 @@ impl CareerState {
         self.experience = 0;
         self.performance = 0;
         self.bad_years = 0;
-        self.ever_employed = true;
     }
 
-    /// Entre dans le métier de la famille au rang d'entrée, sans diplôme.
-    fn enter_family_trade(&mut self, class_id: &str) -> Option<CareerEvent> {
-        let trade = careers().family_trade(class_id);
-        self.set_job(&trade.career, ENTRY_RANK);
-        let rank = self.rank_id()?.to_string();
-        Some(CareerEvent::Hired {
-            career: trade.career.clone(),
-            rank,
-        })
-    }
-
-    /// Prend un nouvel emploi (offre d'un événement). Un apprentissage en cours
-    /// est abandonné. Renvoie false si le métier n'existe pas ou s'il est
-    /// réservé à la famille (noblesse).
-    pub fn start_career(&mut self, career_id: &str, rank: usize) -> bool {
+    /// Prend un nouvel emploi (choix du joueur ou offre). Un apprentissage en
+    /// cours est abandonné. Renvoie false si le métier n'existe pas ou s'il est
+    /// réservé à la famille sans être celui de `class_id` (noblesse).
+    pub fn start_career(&mut self, career_id: &str, rank: usize, class_id: &str) -> bool {
         match careers().get(career_id) {
             Some(data) if !data.family_only => {}
+            Some(_) if careers().family_trade(class_id).career == career_id => {}
             _ => return false,
         }
         self.set_job(career_id, rank);
@@ -286,20 +299,19 @@ impl CareerState {
             } else {
                 self.apprenticeship
             },
-            ever_employed: self.ever_employed,
             ..Default::default()
         };
     }
 
     /// Une année de carrière. Renvoie les événements ; l'appelant encaisse
-    /// l'argent (voir `CareerEvent::income`).
+    /// l'argent (voir `CareerEvent::income`). Sans emploi, rien ne se passe :
+    /// le joueur choisit son prochain métier avec l'événement `career_entry`.
     /// `level` : niveau de diplôme détenu pour le métier actuel (voir `RankData::min_level`).
     pub fn yearly(
         &mut self,
         rng: &mut impl Rng,
         stats: &Stats,
         age: u32,
-        class_id: &str,
         work_hard: bool,
         level: Level,
     ) -> Vec<CareerEvent> {
@@ -312,22 +324,12 @@ impl CareerState {
             return Vec::new();
         }
         let Some(data) = self.data() else {
-            return self.find_job(rng, class_id).into_iter().collect();
+            return Vec::new();
         };
         let spread = rng.random_range(-PERFORMANCE_SPREAD..=PERFORMANCE_SPREAD);
         let effort = if work_hard { WORK_HARD_BONUS } else { 0 };
         let performance = (stats.get(data.stat()) + spread + effort).clamp(0, 100);
         self.work_year(performance, work_hard, level)
-    }
-
-    /// Sans emploi. Qui n'a jamais travaillé entre par la famille tout de suite
-    /// (provisoire : sera remplacé par l'événement `career_entry`) ; qui a été
-    /// licencié ou a démissionné a une chance par an d'y retourner.
-    fn find_job(&mut self, rng: &mut impl Rng, class_id: &str) -> Option<CareerEvent> {
-        if self.ever_employed && !rng.random_bool(REHIRE_CHANCE) {
-            return None;
-        }
-        self.enter_family_trade(class_id)
     }
 
     /// Une année de travail avec une performance donnée : expérience, promotion,
@@ -351,7 +353,6 @@ impl CareerState {
         if data.dismissal && self.bad_years >= BAD_YEARS_BEFORE_DISMISSAL {
             *self = CareerState {
                 apprenticeship: self.apprenticeship,
-                ever_employed: true,
                 ..Default::default()
             };
             return vec![CareerEvent::Fired { career }];
@@ -504,7 +505,18 @@ mod tests {
         assert_eq!(state.rank_id(), Some("hand"));
         assert_eq!(state.income(), 6);
         assert!(state.is_employed());
-        assert!(state.ever_employed);
+    }
+
+    #[test]
+    fn l_entree_exige_le_diplome_sauf_pour_le_metier_de_la_famille() {
+        assert!(can_enter("laborer", "temple_servant", 0));
+        assert!(can_enter("provider", "temple_servant", 0));
+        assert!(!can_enter("soldier", "temple_servant", 0));
+        assert!(can_enter("soldier", "temple_servant", 1));
+        assert!(can_enter("soldier", "warrior", 0)); // piston
+        assert!(!can_enter("noble", "temple_servant", 2)); // réservé à la famille
+        assert!(can_enter("noble", "senatorial", 0));
+        assert!(!can_enter("inconnu", "warrior", 2));
     }
 
     #[test]
@@ -514,7 +526,7 @@ mod tests {
         assert!(state.begin_apprenticeship("laborer"));
         assert!(state.is_apprentice());
         assert_eq!(
-            state.yearly(&mut rng, &Stats::default(), 14, "temple_servant", false, 0),
+            state.yearly(&mut rng, &Stats::default(), 14, false, 0),
             vec![CareerEvent::ApprenticeIncome { amount: 5 }]
         );
 
@@ -606,7 +618,6 @@ mod tests {
             }]
         );
         assert!(!state.is_employed());
-        assert!(state.ever_employed);
     }
 
     #[test]
@@ -630,43 +641,17 @@ mod tests {
     }
 
     #[test]
-    fn qui_n_a_jamais_travaille_entre_par_la_famille_a_16_ans() {
+    fn un_sans_emploi_attend_le_choix_du_joueur() {
         let mut rng = rand::rng();
         let mut state = CareerState::default();
-        assert!(!state.ever_employed);
-        assert!(
-            state
-                .yearly(&mut rng, &Stats::default(), 15, "herder", false, 0)
-                .is_empty()
-        );
-        assert_eq!(
-            state.yearly(&mut rng, &Stats::default(), 16, "herder", false, 0),
-            vec![CareerEvent::Hired {
-                career: "provider".to_string(),
-                rank: "provider".to_string(),
-            }]
-        );
-        assert!(state.is_employed());
-    }
-
-    #[test]
-    fn un_sans_emploi_retrouve_du_travail() {
-        let mut rng = rand::rng();
-        let mut state = CareerState::default();
-        state.ever_employed = true; // licencié ou démissionnaire : simple chance par an
-        let mut events = Vec::new();
-        for _ in 0..200 {
-            events = state.yearly(&mut rng, &Stats::default(), 20, "herder", false, 0);
-            if !events.is_empty() {
-                break;
-            }
+        for _ in 0..50 {
+            assert!(
+                state
+                    .yearly(&mut rng, &Stats::default(), 20, false, 0)
+                    .is_empty()
+            );
         }
-        assert!(matches!(
-            &events[..],
-            [CareerEvent::Hired { career, .. }] if career == "provider"
-        ));
-        assert!(state.is_employed());
-        assert_eq!(state.rank, ENTRY_RANK);
+        assert!(!state.is_employed());
     }
 
     #[test]
@@ -675,7 +660,7 @@ mod tests {
         let mut state = CareerState::family_entry("herder");
         assert!(
             state
-                .yearly(&mut rng, &Stats::default(), 15, "herder", false, 0)
+                .yearly(&mut rng, &Stats::default(), 15, false, 0)
                 .is_empty()
         );
     }
@@ -684,23 +669,29 @@ mod tests {
     fn prendre_un_metier_abandonne_l_apprentissage() {
         let mut state = CareerState::family_entry("herder");
         assert!(state.begin_apprenticeship("provider"));
-        assert!(state.start_career("merchant", 1));
+        assert!(state.start_career("merchant", 1, "herder"));
         assert_eq!(state.apprenticeship, Apprenticeship::Never);
         assert_eq!(state.rank_id(), Some("peddler"));
-        assert!(!state.start_career("inconnu", 1));
-        // La noblesse ne s'obtient pas par une offre.
-        assert!(!state.start_career("noble", 1));
+        assert!(!state.start_career("inconnu", 1, "herder"));
         assert_eq!(state.career.as_deref(), Some("merchant"));
     }
 
     #[test]
-    fn demissionner_conserve_le_diplome_et_l_historique() {
+    fn la_noblesse_ne_s_obtient_que_par_la_famille() {
+        let mut state = CareerState::default();
+        assert!(!state.start_career("noble", 1, "herder"));
+        assert!(!state.is_employed());
+        assert!(state.start_career("noble", 1, "senatorial"));
+        assert_eq!(state.rank_id(), Some("courtier"));
+    }
+
+    #[test]
+    fn demissionner_conserve_le_diplome() {
         let mut state = CareerState::default();
         assert!(state.begin_apprenticeship("provider"));
         state.graduate();
         state.quit();
         assert!(!state.is_employed());
         assert_eq!(state.apprenticeship, Apprenticeship::Graduated);
-        assert!(state.ever_employed);
     }
 }

@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::career::{CareerData, Level};
+use crate::career::{CareerData, Level, careers};
 use crate::names::Culture;
 use crate::stats::{Stat, Stats};
 
@@ -173,8 +173,8 @@ fn default_filiere(data: &CultureEducation, stats: &Stats) -> String {
 }
 
 // --- État du personnage -----------------------------------------------------
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Stage {
     /// Pas scolarisé : trop jeune, parti, renvoyé ou diplômé.
     #[default]
@@ -244,13 +244,26 @@ pub enum EducationEvent {
 }
 
 /// Qui paie l'université.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Payer {
     /// Gratuit : culture sans frais ou classe dispensée.
     Free,
     Scholarship,
     Family,
     Player,
+}
+
+impl Payer {
+    /// Identifiant utilisé dans les fichiers de langue.
+    pub fn id(&self) -> &'static str {
+        match self {
+            Payer::Free => "free",
+            Payer::Scholarship => "scholarship",
+            Payer::Family => "family",
+            Payer::Player => "player",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -294,6 +307,33 @@ impl EducationState {
         if !self.certificates.iter().any(|c| c == career_id) {
             self.certificates.push(career_id.to_string());
         }
+    }
+    /// Est au secondaire, et la culture propose cette filière.
+    pub fn track_open(&self, culture: Culture, filiere: &str) -> bool {
+        self.stage == Stage::Secondary
+            && education()
+                .culture(culture)
+                .secondary
+                .filieres
+                .iter()
+                .any(|f| f == filiere)
+    }
+
+    /// Change de filière au secondaire. Renvoie false si elle n'est pas ouverte.
+    pub fn choose_track(&mut self, culture: Culture, filiere: &str) -> bool {
+        if !self.track_open(culture, filiere) {
+            return false;
+        }
+        self.filiere = Some(filiere.to_string());
+        self.bad_years = 0;
+        true
+    }
+
+    /// Niveau de diplôme détenu pour un métier (0 si le métier est inconnu).
+    pub fn level_of(&self, career_id: &str) -> Level {
+        careers()
+            .get(career_id)
+            .map_or(0, |career| self.level_for(career))
     }
 
     fn add_diploma(&mut self, filiere: &str, level: Level) {
@@ -570,6 +610,16 @@ mod tests {
                 || c.university.filieres.iter().any(|t| t.id == "root");
             assert_eq!(offers_root, culture == Culture::Eldhor, "{}", culture.id());
         }
+    }
+
+    #[test]
+    fn choisir_sa_filiere_exige_le_secondaire_et_une_filiere_proposee() {
+        let mut state = EducationState::default();
+        assert!(!state.choose_track(Culture::Atheria, "codex")); // pas au secondaire
+        state.enroll(Stage::Secondary, Some("codex".to_string()), 0);
+        assert!(!state.choose_track(Culture::Atheria, "root")); // absente d'Atheria
+        assert!(state.choose_track(Culture::Atheria, "anvil"));
+        assert_eq!(state.filiere.as_deref(), Some("anvil"));
     }
 
     #[test]

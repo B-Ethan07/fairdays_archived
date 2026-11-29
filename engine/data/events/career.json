@@ -6,19 +6,37 @@
     "max_age": 45,
     "once": true,
     "conditions": [
-      { "stat_at_least": ["Charisma", 55] },
-      { "career_not_in": ["merchant", "noble"] }
+      {
+        "stat_at_least": ["Charisma", 55]
+      },
+      {
+        "career_not_in": ["merchant", "noble"]
+      },
+      "not_in_school"
     ],
     "choices": [
       {
         "id": "accept",
         "outcomes": [
-          { "effects": [{ "start_career": "merchant" }, { "reputation": 1 }] }
+          {
+            "effects": [
+              {
+                "start_career": "merchant"
+              },
+              {
+                "reputation": 1
+              }
+            ]
+          }
         ]
       },
       {
         "id": "decline",
-        "outcomes": [{ "effects": [] }]
+        "outcomes": [
+          {
+            "effects": []
+          }
+        ]
       }
     ]
   },
@@ -29,8 +47,13 @@
     "max_age": 35,
     "once": true,
     "conditions": [
-      { "stat_at_least": ["Physical", 55] },
-      { "career_not_in": ["soldier", "noble"] }
+      {
+        "stat_at_least": ["Physical", 55]
+      },
+      {
+        "career_not_in": ["soldier", "noble"]
+      },
+      "not_in_school"
     ],
     "choices": [
       {
@@ -38,15 +61,23 @@
         "outcomes": [
           {
             "effects": [
-              { "start_career": "soldier" },
-              { "stat": ["Physical", 2] }
+              {
+                "start_career": "soldier"
+              },
+              {
+                "stat": ["Physical", 2]
+              }
             ]
           }
         ]
       },
       {
         "id": "decline",
-        "outcomes": [{ "effects": [] }]
+        "outcomes": [
+          {
+            "effects": []
+          }
+        ]
       }
     ]
   },
@@ -57,8 +88,13 @@
     "max_age": 50,
     "once": true,
     "conditions": [
-      { "stat_at_least": ["Intellect", 55] },
-      { "career_not_in": ["official", "noble"] }
+      {
+        "stat_at_least": ["Intellect", 55]
+      },
+      {
+        "career_not_in": ["official", "noble"]
+      },
+      "not_in_school"
     ],
     "choices": [
       {
@@ -66,15 +102,23 @@
         "outcomes": [
           {
             "effects": [
-              { "start_career": "official" },
-              { "stat": ["Intellect", 1] }
+              {
+                "start_career": "official"
+              },
+              {
+                "stat": ["Intellect", 1]
+              }
             ]
           }
         ]
       },
       {
         "id": "decline",
-        "outcomes": [{ "effects": [] }]
+        "outcomes": [
+          {
+            "effects": []
+          }
+        ]
       }
     ]
   }

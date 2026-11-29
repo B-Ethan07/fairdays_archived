@@ -3,7 +3,8 @@ use std::sync::OnceLock;
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::career::Apprenticeship;
+use crate::career::{Apprenticeship, can_enter};
+use crate::education::{Payer, Stage, education};
 use crate::game::Game;
 use crate::stats::Stat;
 
@@ -22,12 +23,26 @@ pub enum Effect {
     Marry,
     /// Entre en apprentissage dans le métier de la famille.
     Apprentice,
-    /// Termine l'apprentissage (rang supérieur au rang de départ de la famille).
+    /// Termine l'apprentissage (rang d'entrée dans le métier appris).
     Graduate,
-    /// Prend un nouvel emploi (id de `careers.json`) au rang 1.
+    /// Prend un nouvel emploi (id de `careers.json`) au rang d'entrée.
+    /// Le métier de la famille est toujours permis ; la noblesse ne l'est que par elle.
     StartCareer(String),
     /// Démissionne : le personnage n'a plus de métier.
     QuitCareer,
+    /// Change de filière au secondaire (id de `education.json`).
+    ChooseTrack(String),
+    /// Quitte l'école sans diplôme.
+    LeaveSchool,
+    /// S'inscrit à l'université dans cette filière : paie les frais (voir
+    /// `EducationState::university_funding`) et quitte le métier actuel.
+    StartUniversity(String),
+    /// Résultat appliqué de `StartUniversity` : qui a payé et combien.
+    /// Produit par le moteur, à ne pas écrire dans le JSON.
+    Tuition {
+        payer: Payer,
+        amount: i32,
+    },
 }
 
 /// Condition qui doit être vraie pour qu'un événement ou un choix soit disponible.
@@ -58,6 +73,24 @@ pub enum Condition {
     CareerIn(Vec<String>),
     /// Le métier actuel n'est pas dans la liste (vrai aussi sans emploi).
     CareerNotIn(Vec<String>),
+    /// Est à cette étape scolaire (`primary`, `secondary`, `university`).
+    InStage(Stage),
+    /// N'est pas scolarisé.
+    NotInSchool,
+    /// Détient un diplôme de cette filière d'au moins ce niveau.
+    Diploma(String, u8),
+    /// Est au secondaire et sa culture propose cette filière.
+    TrackOpen(String),
+    /// Ne suit pas actuellement cette filière.
+    NotOnTrack(String),
+    /// Sa culture propose plusieurs filières au secondaire.
+    HasTrackChoice,
+    /// Peut entrer dans ce métier au rang d'entrée (diplôme ou métier de la famille).
+    CanEnter(String),
+    /// Peut s'inscrire à l'université dans cette filière (âge, condition d'entrée, financement).
+    CanStartUniversity(String),
+    /// Peut s'inscrire à l'université dans au moins une filière.
+    CanStudy,
 }
 
 impl Condition {
@@ -85,6 +118,28 @@ impl Condition {
             Condition::NoCareer => !p.career.is_employed(),
             Condition::CareerIn(ids) => current_career.is_some_and(|c| ids.contains(c)),
             Condition::CareerNotIn(ids) => !current_career.is_some_and(|c| ids.contains(c)),
+            Condition::InStage(stage) => p.education.stage == *stage,
+            Condition::NotInSchool => !p.education.in_school(),
+            Condition::Diploma(filiere, level) => p
+                .education
+                .diplomas
+                .iter()
+                .any(|d| d.filiere == *filiere && d.level >= *level),
+            Condition::TrackOpen(filiere) => p.education.track_open(p.culture, filiere),
+            Condition::NotOnTrack(filiere) => p.education.filiere.as_ref() != Some(filiere),
+            Condition::HasTrackChoice => {
+                education().culture(p.culture).secondary.filieres.len() > 1
+            }
+            Condition::CanEnter(career) => {
+                can_enter(career, &p.class, p.education.level_of(career))
+            }
+            Condition::CanStartUniversity(filiere) => game.can_start_university(filiere),
+            Condition::CanStudy => education()
+                .culture(p.culture)
+                .university
+                .filieres
+                .iter()
+                .any(|track| game.can_start_university(&track.id)),
         }
     }
 }
@@ -190,13 +245,14 @@ pub fn pick_outcome(outcomes: &[Outcome], rng: &mut impl Rng) -> usize {
     pick_weighted(&weights, rng)
 }
 
-const EVENT_FILES: [&str; 6] = [
+const EVENT_FILES: [&str; 7] = [
     include_str!("../data/events/health.json"),
     include_str!("../data/events/family.json"),
     include_str!("../data/events/work.json"),
     include_str!("../data/events/magic.json"),
     include_str!("../data/events/world.json"),
     include_str!("../data/events/career.json"),
+    include_str!("../data/events/education.json"),
 ];
 
 pub fn all_event_defs() -> &'static [EventDef] {
@@ -271,16 +327,29 @@ mod tests {
     }
 
     #[test]
-    fn les_evenements_ne_referencent_que_des_metiers_connus() {
-        let connu = |id: &String| careers().get(id).is_some();
+    fn les_evenements_ne_referencent_que_des_metiers_et_filieres_connus() {
+        let metier = |id: &String| careers().get(id).is_some();
+        let filiere = |id: &String| education().filiere(id).is_some();
         for d in all_event_defs() {
             let conditions = d
                 .conditions
                 .iter()
                 .chain(d.choices.iter().flat_map(|c| c.requires.iter()));
             for cond in conditions {
-                if let Condition::CareerIn(ids) | Condition::CareerNotIn(ids) = cond {
-                    assert!(ids.iter().all(connu), "{} : métier inconnu", d.id);
+                match cond {
+                    Condition::CareerIn(ids) | Condition::CareerNotIn(ids) => {
+                        assert!(ids.iter().all(metier), "{} : métier inconnu", d.id);
+                    }
+                    Condition::CanEnter(id) => {
+                        assert!(metier(id), "{} : métier inconnu {id}", d.id);
+                    }
+                    Condition::Diploma(id, _)
+                    | Condition::TrackOpen(id)
+                    | Condition::NotOnTrack(id)
+                    | Condition::CanStartUniversity(id) => {
+                        assert!(filiere(id), "{} : filière inconnue {id}", d.id);
+                    }
+                    _ => {}
                 }
             }
             let outcomes = d
@@ -289,11 +358,56 @@ mod tests {
                 .chain(d.choices.iter().flat_map(|c| c.outcomes.iter()));
             for outcome in outcomes {
                 for effect in &outcome.effects {
-                    if let Effect::StartCareer(id) = effect {
-                        assert!(connu(id), "{} : métier inconnu {id}", d.id);
+                    match effect {
+                        Effect::StartCareer(id) => {
+                            assert!(metier(id), "{} : métier inconnu {id}", d.id);
+                        }
+                        Effect::ChooseTrack(id) | Effect::StartUniversity(id) => {
+                            assert!(filiere(id), "{} : filière inconnue {id}", d.id);
+                        }
+                        Effect::Tuition { .. } => {
+                            panic!("{} : `tuition` est produit par le moteur", d.id)
+                        }
+                        _ => {}
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn les_evenements_d_etudes_proposent_toutes_les_filieres() {
+        let choice_ids = |event: &str| -> Vec<String> {
+            event_def(event)
+                .unwrap_or_else(|| panic!("événement {event} absent"))
+                .choices
+                .iter()
+                .map(|c| c.id.clone())
+                .collect()
+        };
+        let choose = choice_ids("choose_track");
+        let change = choice_ids("change_track");
+        let entry = choice_ids("career_entry");
+        let back = choice_ids("return_to_study");
+        for f in &education().filieres {
+            assert!(choose.contains(&f.id), "choose_track : {}", f.id);
+            let switch = format!("switch_{}", f.id);
+            assert!(change.contains(&switch), "change_track : {switch}");
+            let study = format!("study_{}", f.id);
+            assert!(entry.contains(&study), "career_entry : {study}");
+            assert!(back.contains(&study), "return_to_study : {study}");
+        }
+    }
+
+    #[test]
+    fn career_entry_propose_tous_les_metiers() {
+        let entry = event_def("career_entry").unwrap();
+        for career in &careers().careers {
+            let id = format!("enter_{}", career.id);
+            assert!(
+                entry.choices.iter().any(|c| c.id == id),
+                "career_entry : {id} manquant"
+            );
         }
     }
 

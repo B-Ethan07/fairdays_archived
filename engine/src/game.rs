@@ -4,7 +4,7 @@ use crate::activities;
 use crate::appearance::Appearance;
 use crate::career::{CareerEvent, careers};
 use crate::character::Character;
-use crate::education::EducationEvent;
+use crate::education::{EducationEvent, Funding, Payer, UNIVERSITY_MIN_AGE};
 use crate::event::{
     Choice, Effect, EventDef, Outcome, all_event_defs, event_def, pick_outcome, pick_weighted,
 };
@@ -114,14 +114,9 @@ fn work_year(player: &mut Character, rng: &mut impl Rng, work_hard: bool) -> Vec
         .career
         .data()
         .map_or(0, |career| player.education.level_for(career));
-    let events = player.career.yearly(
-        rng,
-        &player.stats,
-        player.person.age,
-        &player.class,
-        work_hard,
-        level,
-    );
+    let events = player
+        .career
+        .yearly(rng, &player.stats, player.person.age, work_hard, level);
     player.money += events.iter().map(CareerEvent::income).sum::<i32>();
     events.into_iter().map(LogEvent::Career).collect()
 }
@@ -158,6 +153,28 @@ impl Game {
 
     pub fn has_flag(&self, flag: &str) -> bool {
         self.flags.contains(flag)
+    }
+    /// Qui paierait l'université dans cette filière (None : personne).
+    pub fn university_funding(&self, filiere: &str) -> Option<Funding> {
+        let p = &self.player;
+        let parent_alive = p.family.father.alive || p.family.mother.alive;
+        p.education.university_funding(
+            p.culture,
+            &p.class,
+            filiere,
+            p.family.estate,
+            parent_alive,
+            p.money,
+        )
+    }
+
+    /// Âge, condition d'entrée de la culture et financement réunis.
+    pub fn can_start_university(&self, filiere: &str) -> bool {
+        let p = &self.player;
+        p.person.age >= UNIVERSITY_MIN_AGE
+            && p.education
+                .can_start_university(p.culture, filiere, &p.stats)
+            && self.university_funding(filiere).is_some()
     }
 
     /// L'événement à choix en attente, s'il y en a un.
@@ -250,9 +267,37 @@ impl Game {
                 Effect::Graduate
             }
             Effect::StartCareer(career) => {
-                p.career.start_career(career, OFFER_START_RANK);
+                p.career.start_career(career, OFFER_START_RANK, &p.class);
                 effect.clone()
             }
+            Effect::ChooseTrack(filiere) => {
+                p.education.choose_track(p.culture, filiere);
+                effect.clone()
+            }
+            Effect::LeaveSchool => {
+                p.education.leave();
+                Effect::LeaveSchool
+            }
+            Effect::StartUniversity(filiere) => {
+                let Some(funding) = self.university_funding(filiere) else {
+                    return effect.clone();
+                };
+                let culture = self.player.culture;
+                if !self.player.education.start_university(culture, filiere) {
+                    return effect.clone();
+                }
+                match funding.payer {
+                    Payer::Family => self.player.family.estate -= funding.amount,
+                    Payer::Player => self.player.money -= funding.amount,
+                    Payer::Free | Payer::Scholarship => {}
+                }
+                self.player.career.quit();
+                Effect::Tuition {
+                    payer: funding.payer,
+                    amount: funding.amount,
+                }
+            }
+            Effect::Tuition { .. } => effect.clone(),
             Effect::QuitCareer => {
                 p.career.quit();
                 Effect::QuitCareer
@@ -478,6 +523,9 @@ impl Game {
 mod tests {
     use super::*;
     use crate::career::{Apprenticeship, CareerState};
+    use crate::education::{Diploma, Stage};
+    use crate::event::Condition;
+    use crate::names::Culture;
     use crate::stats::{STAT_MAX, Stats};
 
     /// Crée des parties jusqu'à ce que le joueur survive à l'année (la mort est aléatoire).
@@ -532,6 +580,127 @@ mod tests {
         for stat in [Stat::Looks, Stat::Intellect, Stat::Charisma, Stat::Magic] {
             assert_eq!(game.player.stats.get(stat), 50, "{}", stat.id());
         }
+    }
+
+    #[test]
+    fn quitter_l_ecole_a_16_ans_ne_donne_pas_de_diplome() {
+        let mut rng = rand::rng();
+        let mut game = partie_avec_evenement("stay_or_leave");
+        game.player.person.age = 16;
+        game.player.education.stage = Stage::Secondary;
+        game.player.education.filiere = Some("codex".to_string());
+
+        game.resolve_event_choice(&mut rng, 1).unwrap(); // « leave »
+
+        assert!(!game.player.education.in_school());
+        assert!(game.player.education.diplomas.is_empty());
+    }
+
+    #[test]
+    fn choisir_sa_filiere_change_la_filiere_suivie() {
+        let mut rng = rand::rng();
+        let mut game = partie_avec_evenement("choose_track");
+        game.player.culture = Culture::Atheria;
+        game.player.education.stage = Stage::Secondary;
+        let ids: Vec<_> = game
+            .pending_choices()
+            .iter()
+            .map(|c| c.id.as_str())
+            .collect();
+        assert_eq!(ids, ["codex", "anvil", "flow"]); // pas de Root hors d'Eldhor
+
+        game.resolve_event_choice(&mut rng, 1).unwrap();
+        assert_eq!(game.player.education.filiere.as_deref(), Some("anvil"));
+    }
+
+    #[test]
+    fn l_entree_dans_la_vie_active_depend_des_diplomes() {
+        let mut game = partie_avec_evenement("career_entry");
+        game.player.culture = Culture::Atheria;
+        game.player.class = "temple_servant".to_string();
+        game.player.person.age = 18;
+        game.player.career = CareerState::default();
+        game.player.family.estate = 0;
+        game.player.money = 0;
+        let ids = |game: &Game| -> Vec<String> {
+            game.pending_choices()
+                .iter()
+                .map(|c| c.id.clone())
+                .collect()
+        };
+
+        let sans_diplome = ids(&game);
+        assert!(sans_diplome.contains(&"enter_laborer".to_string()));
+        assert!(sans_diplome.contains(&"enter_provider".to_string()));
+        assert!(!sans_diplome.contains(&"enter_soldier".to_string()));
+        assert!(!sans_diplome.contains(&"enter_noble".to_string()));
+        assert!(!sans_diplome.contains(&"study_codex".to_string())); // rien pour payer
+
+        game.player.education.diplomas.push(Diploma {
+            filiere: "codex".to_string(),
+            level: 1,
+        });
+        let avec_diplome = ids(&game);
+        assert!(avec_diplome.contains(&"enter_official".to_string()));
+        assert!(avec_diplome.contains(&"enter_clergy".to_string()));
+        assert!(avec_diplome.contains(&"enter_craft".to_string()));
+        assert!(!avec_diplome.contains(&"enter_soldier".to_string()));
+    }
+
+    #[test]
+    fn l_universite_est_payee_par_la_famille_et_fait_quitter_le_metier() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.culture = Culture::Atheria;
+        game.player.class = "temple_servant".to_string();
+        game.player.person.age = 18;
+        game.player.career = CareerState::family_entry("temple_servant");
+        game.player.family.father.alive = true;
+        game.player.family.estate = 100;
+        game.player.money = 0;
+
+        // Cursus de codex à Atheria : 4 ans à 6 deniers.
+        let applied = game.apply_effect(&Effect::StartUniversity("codex".to_string()));
+
+        assert_eq!(
+            applied,
+            Effect::Tuition {
+                payer: Payer::Family,
+                amount: 24
+            }
+        );
+        assert_eq!(game.player.family.estate, 76);
+        assert_eq!(game.player.education.stage, Stage::University);
+        assert!(!game.player.career.is_employed());
+    }
+
+    #[test]
+    fn sans_financement_l_inscription_est_refusee() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.culture = Culture::Atheria;
+        game.player.class = "temple_servant".to_string();
+        game.player.career = CareerState::family_entry("temple_servant");
+        game.player.family.estate = 0;
+        game.player.money = 0;
+
+        let effect = Effect::StartUniversity("codex".to_string());
+        assert_eq!(game.apply_effect(&effect), effect);
+        assert!(!game.player.education.in_school());
+        assert!(game.player.career.is_employed());
+    }
+
+    #[test]
+    fn la_condition_diplome_compare_filiere_et_niveau() {
+        let mut rng = rand::rng();
+        let mut game = Game::new(&mut rng);
+        game.player.education.diplomas.push(Diploma {
+            filiere: "codex".to_string(),
+            level: 1,
+        });
+        assert!(Condition::Diploma("codex".to_string(), 1).holds(&game));
+        assert!(!Condition::Diploma("codex".to_string(), 2).holds(&game));
+        assert!(!Condition::Diploma("anvil".to_string(), 1).holds(&game));
     }
 
     #[test]

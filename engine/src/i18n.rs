@@ -88,6 +88,7 @@ macro_rules! locale_files {
             include_str!(concat!("../locales/", $lang, "/events/magic.json")),
             include_str!(concat!("../locales/", $lang, "/events/world.json")),
             include_str!(concat!("../locales/", $lang, "/events/career.json")),
+            include_str!(concat!("../locales/", $lang, "/events/education.json")),
             include_str!(concat!("../locales/", $lang, "/events/activities.json")),
         ]
     };
@@ -162,14 +163,6 @@ fn render_career(event: &CareerEvent, lang: Lang) -> String {
             lang,
             "event.career_fired",
             &[("career", career_name(lang, career))],
-        ),
-        CareerEvent::Hired { career, rank } => t(
-            lang,
-            "event.career_hired",
-            &[
-                ("career", career_name(lang, career)),
-                ("rank", rank_name(lang, career, rank)),
-            ],
         ),
         CareerEvent::PromotionBlocked { career, rank } => t(
             lang,
@@ -295,7 +288,19 @@ pub fn render(event: &LogEvent, lang: Lang) -> String {
                 Some(choice) => format!("life.{event_id}.{choice}.outcome_{}", outcome + 1),
                 None => format!("life.{event_id}.outcome_{}", outcome + 1),
             };
-            t(lang, &key, &effect_args(effects))
+            let mut text = t(lang, &key, &effect_args(effects));
+            // Frais d'université : qui a payé.
+            for effect in effects {
+                if let Effect::Tuition { payer, amount } = effect {
+                    text.push('\n');
+                    text.push_str(&t(
+                        lang,
+                        &format!("education.tuition.{}", payer.id()),
+                        &[("amount", amount.to_string())],
+                    ));
+                }
+            }
+            text
         }
         LogEvent::Career(event) => render_career(event, lang),
         LogEvent::Education(event) => render_education(event, lang),
@@ -423,6 +428,10 @@ mod tests {
             "education.expelled.university",
             "education.diploma.level_1",
             "education.diploma.level_2",
+            "education.tuition.free",
+            "education.tuition.scholarship",
+            "education.tuition.family",
+            "education.tuition.player",
         ] {
             assert!(l.0.contains_key(key), "{key}");
         }
@@ -444,7 +453,6 @@ mod tests {
             for key in [
                 "event.career_promotion",
                 "event.career_fired",
-                "event.career_hired",
                 "event.career_income",
                 "event.apprenticeship_income",
                 "event.career_blocked",

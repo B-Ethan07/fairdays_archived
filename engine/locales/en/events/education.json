@@ -1,0 +1,135 @@
+{
+  "life": {
+    "choose_track": {
+      "prompt": "The school asks you to choose a course of study.",
+      "codex": {
+        "label": "The Codex: law, record-keeping and order.",
+        "outcome_1": "You devote yourself to the Codex."
+      },
+      "anvil": {
+        "label": "The Anvil: war, labour and endurance.",
+        "outcome_1": "You devote yourself to the Anvil."
+      },
+      "flow": {
+        "label": "The Flow: trade, negotiation and movement.",
+        "outcome_1": "You devote yourself to the Flow."
+      },
+      "root": {
+        "label": "The Root: nature, magic and the esoteric.",
+        "outcome_1": "You devote yourself to the Root."
+      }
+    },
+    "change_track": {
+      "prompt": "Your studies are under way. You may still change your course of study, once.",
+      "keep": {
+        "label": "Stay on your current course.",
+        "outcome_1": "You stay on your course."
+      },
+      "switch_codex": {
+        "label": "Switch to the Codex.",
+        "outcome_1": "You change course and take up the Codex."
+      },
+      "switch_anvil": {
+        "label": "Switch to the Anvil.",
+        "outcome_1": "You change course and take up the Anvil."
+      },
+      "switch_flow": {
+        "label": "Switch to the Flow.",
+        "outcome_1": "You change course and take up the Flow."
+      },
+      "switch_root": {
+        "label": "Switch to the Root.",
+        "outcome_1": "You change course and take up the Root."
+      }
+    },
+    "stay_or_leave": {
+      "prompt": "You are 16. You may leave school to find work, or stay until you finish your secondary studies.",
+      "stay": {
+        "label": "Stay in school.",
+        "outcome_1": "You stay in school."
+      },
+      "leave": {
+        "label": "Leave school.",
+        "outcome_1": "You leave school without a diploma."
+      }
+    },
+    "career_entry": {
+      "prompt": "You are ready to make your own way. What will you do?",
+      "enter_laborer": {
+        "label": "Take up manual labour.",
+        "outcome_1": "You take up manual labour."
+      },
+      "enter_provider": {
+        "label": "Become a provider.",
+        "outcome_1": "You become a provider."
+      },
+      "enter_craft": {
+        "label": "Learn a craft.",
+        "outcome_1": "You enter a craft."
+      },
+      "enter_official": {
+        "label": "Enter the administration.",
+        "outcome_1": "You enter the administration."
+      },
+      "enter_soldier": {
+        "label": "Enlist as a soldier.",
+        "outcome_1": "You enlist as a soldier."
+      },
+      "enter_clergy": {
+        "label": "Enter the clergy.",
+        "outcome_1": "You enter the clergy."
+      },
+      "enter_merchant": {
+        "label": "Go into trade.",
+        "outcome_1": "You go into trade."
+      },
+      "enter_mystic": {
+        "label": "Follow the path of the mystics.",
+        "outcome_1": "You take up the mystic path."
+      },
+      "enter_noble": {
+        "label": "Take your place at court.",
+        "outcome_1": "You take your place among the nobility."
+      },
+      "study_codex": {
+        "label": "Go to university: the Codex.",
+        "outcome_1": "You enrol at university to study the Codex."
+      },
+      "study_anvil": {
+        "label": "Go to university: the Anvil.",
+        "outcome_1": "You enrol at university to study the Anvil."
+      },
+      "study_flow": {
+        "label": "Go to university: the Flow.",
+        "outcome_1": "You enrol at university to study the Flow."
+      },
+      "study_root": {
+        "label": "Go to university: the Root.",
+        "outcome_1": "You enrol at university to study the Root."
+      }
+    },
+    "return_to_study": {
+      "prompt": "You feel the call of study. Will you go back to school?",
+      "decline": {
+        "label": "Not now.",
+        "outcome_1": "You stay where you are."
+      },
+      "study_codex": {
+        "label": "Return to university: The Codex.",
+        "outcome_1": "You leave your post and enrol at university to study the Codex."
+      },
+      "study_anvil": {
+        "label": "Return to university: The Anvil.",
+        "outcome_1": "You leave your post and enrol at university to study the Anvil."
+      },
+      "study_flow": {
+        "label": "Return to university: The Flow.",
+        "outcome_1": "You leave your post and enrol at university to study the Flow."
+      },
+      "study_root": {
+        "label": "Return to university: The Root.",
+        "outcome_1": "You leave your post and enrol at university to study the Root."
+      }
+    }
+  }
+}
