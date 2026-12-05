@@ -8,5 +8,11 @@
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^29.1.1",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "wasm": "wasm-pack build ../wasm --target web --out-dir ../app/src/engine/pkg --out-name engine",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && vue-tsc -b && vite build",
+    "test": "vitest run"
   }
 }

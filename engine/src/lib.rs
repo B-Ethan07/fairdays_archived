@@ -5,8 +5,6 @@ pub mod character;
 pub mod education;
 pub mod event;
 pub mod game;
-pub mod i18n;
-pub mod lore;
 pub mod names;
 pub mod person;
 pub mod social;
