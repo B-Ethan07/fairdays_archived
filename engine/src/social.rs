@@ -1,10 +1,9 @@
-use crate::i18n::{Lang, t};
 use crate::names::Culture;
 use crate::world::ClassData;
 
 // Les classes sociales dépendent de la culture : elles sont décrites dans
-// `data/world.json` (`classes` : poids, rang, patrimoine) et nommées dans
-// `locales/*.json` (`cultures.<culture>.classes.<id>`).
+// `data/world.json` (`classes` : poids, rang, patrimoine). Leur nom affiché
+// est géré côté front (`cultures.<culture>.classes.<id>`).
 // Un personnage ne stocke que l'identifiant de sa classe (ex. "priest").
 // La classe décrit la famille ; le métier du personnage est dans `career.rs`.
 
@@ -18,28 +17,15 @@ pub fn class_data(culture: Culture, class_id: &str) -> &'static ClassData {
         .unwrap_or_else(|| panic!("classe '{class_id}' inconnue pour {}", culture.id()))
 }
 
-/// Nom de la classe, au pluriel et en minuscules ("serviteurs du temple").
-pub fn label(lang: Lang, culture: Culture, class_id: &str) -> String {
-    t(
-        lang,
-        &format!("cultures.{}.classes.{class_id}", culture.id()),
-        &[],
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn chaque_classe_a_ses_donnees_et_son_nom() {
+    fn chaque_classe_a_ses_donnees() {
         for culture in Culture::ALL {
             for class in &culture.data().classes {
                 assert_eq!(class_data(culture, &class.id).id, class.id);
-                for lang in [Lang::Fr, Lang::En] {
-                    let nom = label(lang, culture, &class.id);
-                    assert!(!nom.starts_with("cultures."), "nom manquant : {nom}");
-                }
             }
         }
     }

@@ -1,7 +1,6 @@
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{Lang, t};
 use crate::world::{Bonus, world};
 
 pub const STAT_MIN: i32 = 0;
@@ -44,7 +43,8 @@ impl Stat {
         Stat::Magic,
     ];
 
-    /// Identifiant utilisé dans `world.json` et dans les fichiers de langue.
+    /// Identifiant utilisé dans `world.json` et comme clé de traduction côté front
+    /// (`stats.<id>.name`, `stats.<id>.description`).
     pub fn id(&self) -> &'static str {
         match self {
             Stat::Physical => "physical",
@@ -55,11 +55,6 @@ impl Stat {
         }
     }
 
-    /// Nom affiché ("Apparence" pour `Looks`).
-    pub fn label(&self, lang: Lang) -> String {
-        t(lang, &format!("stats.{}.name", self.id()), &[])
-    }
-
     /// Peut-on l'entraîner ? (champ `trainable` de `world.json`)
     pub fn is_trainable(&self) -> bool {
         world()
@@ -67,10 +62,6 @@ impl Stat {
             .iter()
             .find(|s| s.id == self.id())
             .is_some_and(|s| s.trainable)
-    }
-
-    pub fn description(&self, lang: Lang) -> String {
-        t(lang, &format!("stats.{}.description", self.id()), &[])
     }
 }
 

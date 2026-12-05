@@ -2,8 +2,6 @@ use rand::seq::IndexedRandom;
 use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::{Lang, t};
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HairColor {
     Black,
@@ -33,7 +31,7 @@ pub enum SkinTone {
 }
 
 impl HairColor {
-    fn id(&self) -> &'static str {
+    pub fn id(&self) -> &'static str {
         match self {
             HairColor::Black => "black",
             HairColor::Brown => "brown",
@@ -45,7 +43,7 @@ impl HairColor {
 }
 
 impl EyeColor {
-    fn id(&self) -> &'static str {
+    pub fn id(&self) -> &'static str {
         match self {
             EyeColor::Brown => "brown",
             EyeColor::Blue => "blue",
@@ -57,7 +55,7 @@ impl EyeColor {
 }
 
 impl SkinTone {
-    fn id(&self) -> &'static str {
+    pub fn id(&self) -> &'static str {
         match self {
             SkinTone::Pale => "pale",
             SkinTone::Fair => "fair",
@@ -126,27 +124,6 @@ impl Appearance {
             eyes: pick(rng, father.eyes, mother.eyes, random.eyes),
             skin: pick(rng, father.skin, mother.skin, random.skin),
         }
-    }
-
-    pub fn describe(&self, lang: Lang) -> String {
-        t(
-            lang,
-            "appearance.description",
-            &[
-                (
-                    "hair",
-                    t(lang, &format!("appearance.hair.{}", self.hair.id()), &[]),
-                ),
-                (
-                    "eyes",
-                    t(lang, &format!("appearance.eyes.{}", self.eyes.id()), &[]),
-                ),
-                (
-                    "skin",
-                    t(lang, &format!("appearance.skin.{}", self.skin.id()), &[]),
-                ),
-            ],
-        )
     }
 }
 
