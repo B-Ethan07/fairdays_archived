@@ -1,3 +1,4 @@
 [workspace]
-resolver = "2"
-members = ["engine", "cli"]
+resolver = "3"
+members = ["engine", "wasm"]
+exclude = ["app"]
