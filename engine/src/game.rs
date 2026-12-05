@@ -52,6 +52,7 @@ pub struct Game {
 /// Ce qui s'est passé pendant une année. Le moteur ne produit aucun texte :
 /// c'est la couche d'affichage (i18n) qui transforme ces faits en phrases.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum LogEvent {
     PlayerDied {
         age: u32,

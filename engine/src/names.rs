@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::world::{CultureData, world};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum Gender {
     Male,
     Female,
@@ -16,8 +17,12 @@ impl Gender {
     }
 }
 
-/// Les cinq peuples du monde (données dans `data/world.json`, textes dans `locales/`).
+/// Les cinq peuples du monde (données dans `data/world.json`, textes dans le front).
+/// Sérialisé en snake_case : la valeur est identique à `Culture::id()`, donc
+/// directement utilisable comme clé de traduction côté front.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
+#[serde(rename_all = "snake_case")]
 pub enum Culture {
     Atheria,
     IronKhanate,
@@ -39,7 +44,7 @@ impl Culture {
         *Self::ALL.choose(rng).unwrap()
     }
 
-    /// Identifiant utilisé dans `world.json` et dans les fichiers de langue.
+    /// Identifiant utilisé dans `world.json` et comme clé de traduction côté front.
     pub fn id(&self) -> &'static str {
         match self {
             Culture::Atheria => "atheria",

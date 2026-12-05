@@ -13,6 +13,7 @@ use crate::stats::Stat;
 /// (après plafonds : santé bornée, argent jamais négatif...).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum Effect {
     Health(i32),
     Money(i32),

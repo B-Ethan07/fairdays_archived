@@ -182,6 +182,7 @@ fn default_filiere(data: &CultureEducation, stats: &Stats) -> String {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum Stage {
     /// Pas scolarisé : trop jeune, parti, renvoyé ou diplômé.
     #[default]
@@ -204,6 +205,7 @@ impl Stage {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub struct Diploma {
     pub filiere: String,
     pub level: Level,
@@ -228,6 +230,7 @@ pub struct EducationState {
 
 /// Ce qui s'est passé à l'école pendant l'année.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum EducationEvent {
     /// Entrée au primaire ou au secondaire (texte propre à la culture).
     Enrolled {
@@ -253,6 +256,7 @@ pub enum EducationEvent {
 /// Qui paie l'université.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum Payer {
     /// Gratuit : culture sans frais ou classe dispensée.
     Free,

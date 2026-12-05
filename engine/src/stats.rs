@@ -26,6 +26,7 @@ const MAGIC_HEREDITY: f32 = 0.004;
 
 /// Les cinq caractéristiques du personnage. L'ordre est celui de `world.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum Stat {
     Physical,
     Looks,

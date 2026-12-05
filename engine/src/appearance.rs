@@ -3,6 +3,7 @@ use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum HairColor {
     Black,
     Brown,
@@ -12,6 +13,7 @@ pub enum HairColor {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum EyeColor {
     Brown,
     Blue,
@@ -21,6 +23,7 @@ pub enum EyeColor {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum SkinTone {
     Pale,
     Fair,
@@ -86,6 +89,7 @@ fn draw<T: Copy>(rng: &mut impl Rng, weighted: &[(T, u32)]) -> T {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub struct Appearance {
     pub hair: HairColor,
     pub eyes: EyeColor,

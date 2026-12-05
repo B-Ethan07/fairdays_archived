@@ -1,6 +1,7 @@
 pub mod activities;
 pub mod appearance;
 pub mod career;
+pub mod catalog;
 pub mod character;
 pub mod education;
 pub mod event;
@@ -9,4 +10,5 @@ pub mod names;
 pub mod person;
 pub mod social;
 pub mod stats;
+pub mod view;
 pub mod world;

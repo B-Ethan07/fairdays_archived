@@ -1,18 +1,3 @@
-//! Métiers : échelles de carrière (données dans `data/careers.json`) et état
-//! de carrière du personnage.
-//!
-//! La classe sociale décrit la famille (patrimoine, métier de la famille) ; la
-//! carrière décrit ce que fait le personnage : son métier, son rang, sa performance.
-//! Personne ne naît avec un rang : on entre dans la vie active au rang
-//! `ENTRY_RANK` (événement `career_entry`, apprentissage ou offre), puis on monte.
-//! Le métier de la famille est toujours accessible (piston) ; les autres exigent
-//! le diplôme du premier rang (voir `can_enter`). Les rangs supérieurs exigent
-//! un niveau de diplôme (`RankData::min_level`) : sans lui, la promotion est
-//! bloquée. Le niveau détenu est calculé par `education` et passé à
-//! `CareerState::yearly`.
-//! Les textes (noms de métiers et de rangs) sont dans `locales/*/career.json`
-//! sous `careers.<métier>.name` et `careers.<métier>.ranks.<rang>`.
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -178,6 +163,7 @@ pub struct CareerState {
 
 /// Ce qui s'est passé dans la carrière pendant l'année.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify_next::Tsify))]
 pub enum CareerEvent {
     ApprenticeIncome {
         amount: i32,
