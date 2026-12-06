@@ -25,6 +25,13 @@
     "help_study": "  e: study hard while at school; add e to a training shortcut (e.g. 2e).",
     "study_unavailable": "You are not at school next year: nothing to study.",
     "help_quit": "  q: quit the game.",
-    "invalid_choice": "Invalid choice."
+    "invalid_choice": "Invalid choice.",
+    "advance": "Advance a year",
+    "train": "Train an attribute",
+    "work_hard": "Work hard",
+    "study_hard": "Study hard",
+    "activity": "Activity",
+    "new_game": "New life",
+    "none": "—"
   }
 }

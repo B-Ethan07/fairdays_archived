@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { RouterView } from "vue-router";
+import GameScreen from "./components/GameScreen.vue";
 </script>
 
 <template>
-  <RouterView />
+  <GameScreen />
 </template>
