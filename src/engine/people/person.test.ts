@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mulberry32 } from "./rng";
+import { mulberry32 } from "../core/rng";
 import { deathChance, ageOneYear, type Person } from "./person";
 
 const look = { hair: "black", eyes: "brown", skin: "olive" } as const;

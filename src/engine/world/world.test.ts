@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getWorld, getCulture, validateWorld } from "./world";
-import { STATS } from "./stats";
+import { STATS } from "../core/stats";
 
 describe("world.json", () => {
   it("est valide", () => {

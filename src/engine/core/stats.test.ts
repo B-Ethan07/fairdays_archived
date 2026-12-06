@@ -1,8 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { mulberry32 } from "./rng";
 import {
-  STAT_MAX, STAT_MIN, BASE_MIN, BASE_MAX, BIRTH_MIN, BIRTH_MAX,
-  addStat, adultStats, deathFactor, newbornStats, uniformStats, statsFrom,
+  STAT_MAX,
+  STAT_MIN,
+  BASE_MIN,
+  BASE_MAX,
+  BIRTH_MIN,
+  BIRTH_MAX,
+  addStat,
+  adultStats,
+  deathFactor,
+  newbornStats,
+  uniformStats,
+  statsFrom,
 } from "./stats";
 
 const NEUTRAL = { physical: 1, looks: 1, intellect: 1, charisma: 1, magic: 1 };
@@ -23,7 +33,9 @@ describe("stats", () => {
   it("module la mortalité par le physique", () => {
     expect(deathFactor(uniformStats(50))).toBeCloseTo(1.0);
     expect(deathFactor({ ...uniformStats(50), physical: 0 })).toBeCloseTo(1.5);
-    expect(deathFactor({ ...uniformStats(50), physical: 100 })).toBeCloseTo(0.5);
+    expect(deathFactor({ ...uniformStats(50), physical: 100 })).toBeCloseTo(
+      0.5,
+    );
   });
 
   it("tirage adulte dans la plage de base sans bonus", () => {
@@ -50,7 +62,10 @@ describe("stats", () => {
     const rng = mulberry32(3);
     const parents = statsFrom((s) => (s === "magic" ? 0 : 50));
     for (let i = 0; i < 500; i++) {
-      expect(newbornStats(rng, NEUTRAL, 0, { father: parents, mother: parents }).magic).toBe(0);
+      expect(
+        newbornStats(rng, NEUTRAL, 0, { father: parents, mother: parents })
+          .magic,
+      ).toBe(0);
     }
   });
 
@@ -58,10 +73,14 @@ describe("stats", () => {
     const mean = (parents?: { father: any; mother: any }) => {
       const rng = mulberry32(4);
       let total = 0;
-      for (let i = 0; i < 500; i++) total += newbornStats(rng, NEUTRAL, 1, parents).physical;
+      for (let i = 0; i < 500; i++)
+        total += newbornStats(rng, NEUTRAL, 1, parents).physical;
       return total / 500;
     };
-    const strong = mean({ father: uniformStats(100), mother: uniformStats(100) });
+    const strong = mean({
+      father: uniformStats(100),
+      mother: uniformStats(100),
+    });
     const weak = mean({ father: uniformStats(0), mother: uniformStats(0) });
     expect(strong).toBeGreaterThan(weak + 10);
   });

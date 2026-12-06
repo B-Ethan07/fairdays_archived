@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { mulberry32 } from "./rng";
+import { mulberry32 } from "../core/rng";
 import { bornCharacter, subcultureOf } from "./character";
-import { classData } from "./social";
+import { classData } from "../world/social";
 
 describe("bornCharacter", () => {
   it("produit un personnage valide", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mulberry32 } from "./rng";
+import { mulberry32 } from "../core/rng";
 import { CULTURES, randomFirstName, randomFamilyName } from "./names";
 import { getWorld, getCulture } from "./world";
 

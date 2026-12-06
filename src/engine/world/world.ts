@@ -1,5 +1,5 @@
 import raw from "../data/world.json";
-import { STATS, type Bonus, type Stat } from "./stats";
+import { STATS, type Bonus, type Stat } from "../core/stats";
 
 export interface Subculture {
   id: string;

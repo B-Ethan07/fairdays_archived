@@ -1,5 +1,5 @@
-import type { Rng } from "./rng";
-import { pickOne } from "./rng";
+import type { Rng } from "../core/rng";
+import { pickOne } from "../core/rng";
 import { getCulture } from "./world";
 
 export type Gender = "male" | "female";

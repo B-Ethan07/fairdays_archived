@@ -1,0 +1,50 @@
+[
+  {
+    "id": "good_harvest",
+    "weight": 6,
+    "min_age": 14,
+    "cooldown": 3,
+    "conditions": [
+      {
+        "class_in": [
+          "highland_herder",
+          "herder",
+          "forager",
+          "temple_servant",
+          "camp_servant"
+        ]
+      }
+    ],
+    "outcomes": [
+      { "weight": 50, "effects": [{ "money": 12 }] },
+      { "weight": 50, "effects": [{ "money": 6 }] }
+    ]
+  },
+  {
+    "id": "harsh_winter",
+    "weight": 3,
+    "min_age": 3,
+    "cooldown": 8,
+    "outcomes": [{ "effects": [{ "money": -5 }, { "health": -3 }] }]
+  },
+  {
+    "id": "tax_collector",
+    "weight": 4,
+    "min_age": 16,
+    "cooldown": 6,
+    "conditions": [{ "money_min": 10 }],
+    "choices": [
+      {
+        "id": "pay",
+        "outcomes": [{ "effects": [{ "money": -8 }] }]
+      },
+      {
+        "id": "hide",
+        "outcomes": [
+          { "weight": 50, "effects": [] },
+          { "weight": 50, "effects": [{ "money": -15 }, { "reputation": -2 }] }
+        ]
+      }
+    ]
+  }
+]

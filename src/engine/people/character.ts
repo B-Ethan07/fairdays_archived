@@ -1,11 +1,17 @@
-import type { Rng } from "./rng";
-import { randInt, weightedPick } from "./rng";
-import { randomCulture, randomGender, type CultureId } from "./names";
-import { getCulture, type Subculture } from "./world";
-import { adultStats, newbornStats, type Stats } from "./stats";
-import { inheritAppearance, randomAppearance, profileOf } from "./appearance";
+import type { Rng } from "../core/rng";
+import { randInt, weightedPick } from "../core/rng";
+import { randomCulture, randomGender, type CultureId } from "../world/names";
+import { getCulture, type Subculture } from "../world/world";
+import { adultStats, newbornStats, type Stats } from "../core/stats";
+import {
+  inheritAppearance,
+  randomAppearance,
+  profileOf,
+} from "../world/appearance";
 import { newPerson, type Person } from "./person";
-import { classData } from "./social";
+import { classData } from "../world/social";
+import { emptyCareer, type CareerState } from "../life/career";
+import { emptyEducation, type EducationState } from "../life/education";
 
 export interface Family {
   father: Person;
@@ -28,6 +34,8 @@ export interface Character {
   money: number;
   reputation: number;
   married: boolean;
+  career: CareerState;
+  education: EducationState;
 }
 
 export function subcultureOf(character: Character): Subculture {
@@ -124,5 +132,7 @@ export function bornCharacter(rng: Rng): Character {
     money: 0,
     reputation: 0,
     married: false,
+    career: emptyCareer(),
+    education: emptyEducation(),
   };
 }

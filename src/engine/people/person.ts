@@ -1,8 +1,8 @@
-import type { Rng } from "./rng";
-import { randBool } from "./rng";
-import { randomFirstName, type CultureId, type Gender } from "./names";
-import type { Appearance } from "./appearance";
-import type { Stats } from "./stats";
+import type { Rng } from "../core/rng";
+import { randBool } from "../core/rng";
+import { randomFirstName, type CultureId, type Gender } from "../world/names";
+import type { Appearance } from "../world/appearance";
+import type { Stats } from "../core/stats";
 
 export interface Person {
   name: string;

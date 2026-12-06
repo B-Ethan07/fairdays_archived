@@ -1,5 +1,5 @@
-import type { Rng } from "./rng";
-import { randInt, weightedPick } from "./rng";
+import type { Rng } from "../core/rng";
+import { randInt, weightedPick } from "../core/rng";
 import { getCulture } from "./world";
 import type { CultureId } from "./names";
 
