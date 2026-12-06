@@ -9,7 +9,6 @@ import {
   profileOf,
 } from "../world/appearance";
 import { newPerson, type Person } from "./person";
-import { classData } from "../world/social";
 import { emptyCareer, type CareerState } from "../life/career";
 import { emptyEducation, type EducationState } from "../life/education";
 

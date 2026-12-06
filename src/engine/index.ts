@@ -22,5 +22,7 @@ export type { EducationEvent } from "./life/education";
 export type { LifeLog, EventOutcome } from "./life/log";
 export type { EventDef, Choice, Condition, Effect } from "./life/schema";
 export type { Character } from "./people/character";
+export { CULTURES, type CultureId } from "./world/names";
 export { mulberry32, type Rng } from "./core/rng";
 export { STATS, type Stat, type Stats } from "./core/stats";
+export { classData } from "./world/social";

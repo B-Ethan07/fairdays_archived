@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { mulberry32 } from "../core/rng";
 import type { CultureId } from "./names";
-import { getCulture } from "../world/world";
 import {
   profileOf,
   randomAppearance,

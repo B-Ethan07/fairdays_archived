@@ -19,6 +19,8 @@ import {
 /** Générateur propre à l'onglet : une nouvelle partie n'est pas reproductible. */
 const rng = mulberry32((Math.random() * 2 ** 32) >>> 0);
 
+export type Screen = "home" | "birth" | "game";
+
 export interface YearEntry {
   age: number;
   money: number;
@@ -26,6 +28,7 @@ export interface YearEntry {
 }
 
 export const useGameStore = defineStore("game", () => {
+  const screen = ref<Screen>("home");
   const game = ref<Game | null>(null);
   const years = ref<YearEntry[]>([]);
 
@@ -46,10 +49,28 @@ export const useGameStore = defineStore("game", () => {
     () => game.value !== null && studyPossible(game.value),
   );
 
-  function start() {
+  // --- Navigation -----------------------------------------------------------
+
+  /** Accueil -> Naissance : le personnage est tiré, le joueur découvre son acte de naissance. */
+  function startBirth() {
     game.value = createGame(rng);
     years.value = [];
+    screen.value = "birth";
   }
+
+  /** Naissance -> Jeu. */
+  function beginLife() {
+    if (game.value) screen.value = "game";
+  }
+
+  /** Abandonne la partie en cours et revient à l'accueil. */
+  function goHome() {
+    game.value = null;
+    years.value = [];
+    screen.value = "home";
+  }
+
+  // --- Partie ---------------------------------------------------------------
 
   function advance(options: YearOptions = {}) {
     const g = game.value;
@@ -67,6 +88,7 @@ export const useGameStore = defineStore("game", () => {
   }
 
   return {
+    screen,
     game,
     years,
     over,
@@ -75,7 +97,9 @@ export const useGameStore = defineStore("game", () => {
     canTrain,
     canWorkHard,
     canStudyHard,
-    start,
+    startBirth,
+    beginLife,
+    goHome,
     advance,
     choose,
   };

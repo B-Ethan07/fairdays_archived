@@ -1,0 +1,50 @@
+/* Dark mode uniquement. Les couleurs de culture sont surchargées par [data-culture]. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0d1317;
+  --surface: #131c22;
+  --surface-2: #1a252d;
+  --border: #25333d;
+  --text: #e3ebe8;
+  --text-muted: #8fa0a8;
+
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+
+  --radius: 6px;
+  --space: 1rem;
+
+  /* Accent par défaut (accueil, avant la naissance) : rose de la maquette */
+  --accent: #e8668b;
+  --accent-soft: rgb(232 102 139 / 0.15);
+  --accent-contrast: #14080c;
+}
+
+/* Une teinte par culture : accent + version translucide + texte lisible dessus */
+[data-culture="verridian_imperium"] {
+  --accent: #9b6bd6;
+  --accent-soft: rgb(155 107 214 / 0.15);
+  --accent-contrast: #100a1a;
+}
+[data-culture="eldhor"] {
+  --accent: #4fb77a;
+  --accent-soft: rgb(79 183 122 / 0.15);
+  --accent-contrast: #07140c;
+}
+[data-culture="iron_khanate"] {
+  --accent: #d6483f;
+  --accent-soft: rgb(214 72 63 / 0.15);
+  --accent-contrast: #180706;
+}
+[data-culture="atheria"] {
+  --accent: #e0b44a;
+  --accent-soft: rgb(224 180 74 / 0.15);
+  --accent-contrast: #181103;
+}
+[data-culture="azure_archipelago"] {
+  --accent: #3fa9e0;
+  --accent-soft: rgb(63 169 224 / 0.15);
+  --accent-contrast: #04121a;
+}
