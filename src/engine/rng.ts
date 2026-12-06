@@ -40,3 +40,7 @@ export function weightedPick<T>(
  */
 export const roundHalfAway = (x: number): number =>
   Math.sign(x) * Math.round(Math.abs(x));
+
+/** Élément tiré uniformément au hasard. */
+export const pickOne = <T>(rng: Rng, items: readonly T[]): T =>
+  items[randInt(rng, 0, items.length - 1)];
