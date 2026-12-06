@@ -1,0 +1,151 @@
+{
+  "careers": [
+    {
+      "id": "laborer",
+      "stat": "physical",
+      "ranks": [
+        { "id": "apprentice", "income": 5 },
+        { "id": "hand", "income": 6, "promotion_xp": 4 },
+        { "id": "skilled", "income": 10, "promotion_xp": 6 },
+        { "id": "foreman", "income": 15, "promotion_xp": 8, "min_level": 1 },
+        { "id": "master", "income": 22, "min_level": 1 }
+      ]
+    },
+    {
+      "id": "provider",
+      "stat": "physical",
+      "ranks": [
+        { "id": "apprentice", "income": 5 },
+        { "id": "provider", "income": 9, "promotion_xp": 4 },
+        { "id": "seasoned", "income": 12, "promotion_xp": 6 },
+        { "id": "guide", "income": 16, "promotion_xp": 8, "min_level": 1 },
+        { "id": "master", "income": 22, "min_level": 1 }
+      ]
+    },
+    {
+      "id": "craft",
+      "stat": "intellect",
+      "filieres": ["codex", "anvil"],
+      "ranks": [
+        { "id": "apprentice", "income": 5 },
+        { "id": "journeyman", "income": 11, "promotion_xp": 4, "min_level": 1 },
+        { "id": "craftsman", "income": 15, "promotion_xp": 6, "min_level": 1 },
+        { "id": "master", "income": 22, "promotion_xp": 8, "min_level": 2 },
+        { "id": "guildmaster", "income": 30, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "official",
+      "stat": "intellect",
+      "filieres": ["codex"],
+      "ranks": [
+        { "id": "apprentice", "income": 5 },
+        { "id": "scribe", "income": 10, "promotion_xp": 4, "min_level": 1 },
+        { "id": "clerk", "income": 14, "promotion_xp": 6, "min_level": 1 },
+        { "id": "magistrate", "income": 25, "promotion_xp": 8, "min_level": 2 },
+        { "id": "chief_magistrate", "income": 40, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "soldier",
+      "stat": "physical",
+      "filieres": ["anvil"],
+      "ranks": [
+        { "id": "squire", "income": 5 },
+        { "id": "soldier", "income": 12, "promotion_xp": 4, "min_level": 1 },
+        { "id": "sergeant", "income": 18, "promotion_xp": 6, "min_level": 1 },
+        { "id": "captain", "income": 24, "promotion_xp": 8, "min_level": 2 },
+        { "id": "commander", "income": 34, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "clergy",
+      "stat": "intellect",
+      "filieres": ["codex"],
+      "ranks": [
+        { "id": "novice", "income": 5 },
+        { "id": "cleric", "income": 12, "promotion_xp": 4, "min_level": 1 },
+        { "id": "priest", "income": 22, "promotion_xp": 6, "min_level": 1 },
+        { "id": "elder", "income": 30, "promotion_xp": 8, "min_level": 2 },
+        { "id": "high_dignitary", "income": 38, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "merchant",
+      "stat": "charisma",
+      "filieres": ["flow"],
+      "ranks": [
+        { "id": "runner", "income": 5 },
+        { "id": "peddler", "income": 11, "promotion_xp": 4, "min_level": 1 },
+        { "id": "merchant", "income": 24, "promotion_xp": 6, "min_level": 1 },
+        {
+          "id": "master_merchant",
+          "income": 32,
+          "promotion_xp": 8,
+          "min_level": 2
+        },
+        { "id": "house_head", "income": 50, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "mystic",
+      "stat": "magic",
+      "filieres": ["root"],
+      "ranks": [
+        { "id": "initiate", "income": 5 },
+        { "id": "adept", "income": 10, "promotion_xp": 4, "min_level": 1 },
+        { "id": "seer", "income": 16, "promotion_xp": 6, "min_level": 1 },
+        { "id": "sage", "income": 26, "promotion_xp": 8, "min_level": 2 },
+        { "id": "grand_sage", "income": 38, "min_level": 2 }
+      ]
+    },
+    {
+      "id": "noble",
+      "stat": "charisma",
+      "dismissal": false,
+      "family_only": true,
+      "ranks": [
+        { "id": "page", "income": 5 },
+        { "id": "courtier", "income": 15, "promotion_xp": 6 },
+        { "id": "lord", "income": 28, "promotion_xp": 8, "min_level": 1 },
+        { "id": "high_lord", "income": 42, "min_level": 2 }
+      ]
+    }
+  ],
+  "family_trades": {
+    "temple_servant": { "career": "laborer" },
+    "highland_herder": { "career": "provider" },
+    "sanctuary_artisan": { "career": "craft" },
+    "temple_guard": { "career": "soldier" },
+    "priest": { "career": "clergy" },
+    "high_clergy": { "career": "clergy" },
+
+    "camp_servant": { "career": "laborer" },
+    "herder": { "career": "provider" },
+    "warrior": { "career": "soldier" },
+    "war_smith": { "career": "craft" },
+    "war_captain": { "career": "soldier" },
+    "khan_kin": { "career": "noble" },
+
+    "laborer": { "career": "laborer" },
+    "clerk": { "career": "official" },
+    "tradesman": { "career": "craft" },
+    "magistrate": { "career": "official" },
+    "officer": { "career": "soldier" },
+    "senatorial": { "career": "noble" },
+
+    "dockworker": { "career": "laborer" },
+    "fisher": { "career": "provider" },
+    "artisan": { "career": "craft" },
+    "trader": { "career": "merchant" },
+    "ship_captain": { "career": "merchant" },
+    "trading_house": { "career": "merchant" },
+
+    "forager": { "career": "laborer" },
+    "hunter": { "career": "provider" },
+    "woodcrafter": { "career": "craft" },
+    "warden": { "career": "soldier" },
+    "tree_sage": { "career": "mystic" },
+    "clan_lord": { "career": "noble" }
+  }
+}

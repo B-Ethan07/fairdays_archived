@@ -1,0 +1,78 @@
+[
+  {
+    "id": "family_debt",
+    "weight": 5,
+    "min_age": 12,
+    "cooldown": 10,
+    "choices": [
+      {
+        "id": "pay",
+        "requires": [{ "money_min": 10 }],
+        "outcomes": [{ "effects": [{ "money": -10 }, { "reputation": 1 }] }]
+      },
+      {
+        "id": "refuse",
+        "outcomes": [
+          { "weight": 60, "effects": [{ "reputation": -2 }] },
+          { "weight": 40, "effects": [] }
+        ]
+      },
+      {
+        "id": "negotiate",
+        "requires": [
+          { "stat_at_least": ["Charisma", 50] },
+          { "money_min": 10 }
+        ],
+        "outcomes": [
+          { "weight": 60, "effects": [{ "money": -5 }] },
+          { "weight": 40, "effects": [{ "money": -10 }, { "reputation": -1 }] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "marriage",
+    "weight": 4,
+    "min_age": 16,
+    "cooldown": 5,
+    "conditions": ["not_married"],
+    "choices": [
+      {
+        "id": "accept",
+        "outcomes": [
+          {
+            "weight": 70,
+            "effects": [
+              { "stat": ["Charisma", 2] },
+              { "reputation": 3 },
+              "marry"
+            ]
+          },
+          { "weight": 30, "effects": [{ "reputation": 2 }, "marry"] }
+        ]
+      },
+      {
+        "id": "decline",
+        "outcomes": [{ "effects": [] }]
+      }
+    ]
+  },
+  {
+    "id": "sibling_quarrel",
+    "weight": 4,
+    "min_age": 6,
+    "cooldown": 8,
+    "conditions": ["has_sibling"],
+    "outcomes": [
+      { "weight": 50, "effects": [{ "reputation": -1 }] },
+      { "weight": 50, "effects": [{ "reputation": 1 }] }
+    ]
+  },
+  {
+    "id": "family_gift",
+    "weight": 3,
+    "min_age": 5,
+    "cooldown": 6,
+    "outcomes": [{ "effects": [{ "money": 5 }] }]
+  }
+]
