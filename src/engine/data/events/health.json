@@ -1,8 +1,8 @@
 [
   {
     "id": "illness",
-    "weight": 10,
-    "min_age": 3,
+    "weight": 6,
+    "min_age": 16,
     "cooldown": 6,
     "choices": [
       {
@@ -19,6 +19,30 @@
         "id": "healer",
         "requires": [{ "money_min": 10 }],
         "outcomes": [{ "effects": [{ "money": -10 }, { "health": -2 }] }]
+      }
+    ]
+  },
+  {
+    "id": "child_illness_paid",
+    "weight": 3,
+    "min_age": 3,
+    "max_age": 15,
+    "cooldown": 6,
+    "conditions": [{ "family_estate_min": 10 }],
+    "outcomes": [{ "effects": [{ "family_estate": -10 }, { "health": -2 }] }]
+  },
+  {
+    "id": "child_illness_unpaid",
+    "weight": 3,
+    "min_age": 3,
+    "max_age": 15,
+    "cooldown": 6,
+    "conditions": [{ "family_estate_below": 10 }],
+    "outcomes": [
+      { "weight": 70, "effects": [{ "health": -3 }] },
+      {
+        "weight": 30,
+        "effects": [{ "health": -10 }, { "set_flag": "chronic_illness" }]
       }
     ]
   },

@@ -15,7 +15,12 @@ export type Translate = (
 function effectArgs(effects: Effect[]): Record<string, number> {
   const args: Record<string, number> = {};
   for (const e of effects) {
-    if (e.kind === "health" || e.kind === "money" || e.kind === "reputation") {
+    if (
+      e.kind === "health" ||
+      e.kind === "money" ||
+      e.kind === "reputation" ||
+      e.kind === "family_estate"
+    ) {
       args[e.kind] = Math.abs(e.amount);
     } else if (e.kind === "stat") {
       args[e.stat] = Math.abs(e.amount);

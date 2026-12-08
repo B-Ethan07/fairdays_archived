@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { STATS, type EventDef, type Stat, type YearOptions } from "../../engine";
 
@@ -18,6 +18,10 @@ const activity = ref<string | null>(null);
 const workHard = ref(false);
 const studyHard = ref(false);
 
+// Les cases persistent d'une année à l'autre : on ne les décoche que si l'option disparaît.
+watch(() => props.canWorkHard, (ok) => { if (!ok) workHard.value = false; });
+watch(() => props.canStudyHard, (ok) => { if (!ok) studyHard.value = false; });
+
 function submit() {
     emit("advance", {
         training: training.value ?? undefined,
@@ -25,10 +29,9 @@ function submit() {
         workHard: workHard.value && props.canWorkHard,
         studyHard: studyHard.value && props.canStudyHard,
     });
+    // Entraînement et activité sont ponctuels : on les réinitialise.
     training.value = null;
     activity.value = null;
-    workHard.value = false;
-    studyHard.value = false;
 }
 </script>
 

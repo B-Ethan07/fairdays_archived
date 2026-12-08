@@ -1,24 +1,31 @@
 {
   "life": {
     "illness": {
-      "prompt": "Tu tombes malade. Comment réagis-tu ?",
+      "prompt": "You fall ill. How do you respond?",
       "rest": {
-        "label": "Te reposer et laisser passer la maladie.",
-        "outcome_1": "Tu gardes le lit quelques jours et la fièvre passe. Ta santé baisse de {health}.",
-        "outcome_2": "La maladie s'installe durablement. Ta santé baisse de {health}."
+        "label": "Rest and let the illness pass.",
+        "outcome_1": "You rest in bed for a few days and the fever passes. Your health decreases by {health}.",
+        "outcome_2": "The illness takes hold and becomes chronic. Your health decreases by {health}."
       },
       "healer": {
-        "label": "Faire appeler un guérisseur.",
-        "outcome_1": "Le guérisseur te soigne : tu perds {money} deniers et {health} points de santé."
+        "label": "Call a healer.",
+        "outcome_1": "The healer cures you: you lose {money} coins and {health} health points."
+      },
+      "child_illness_paid": {
+        "outcome_1": "You fall ill. Your parents call a healer and pay {family_estate} coins from the family estate. Your health decreases by {health}."
+      },
+      "child_illness_unpaid": {
+        "outcome_1": "You fall ill. No one can afford a healer, but the fever eventually passes. Your health decreases by {health}.",
+        "outcome_2": "Without medical care, the illness takes hold and becomes chronic. Your health decreases by {health}."
       }
     },
     "injury": {
-      "outcome_1": "Une mauvaise chute te laisse une vilaine blessure. Ta santé baisse de {health}.",
-      "outcome_2": "Tu fais une chute spectaculaire, mais tu t'en sors avec quelques bleus."
+      "outcome_1": "A bad fall leaves you with a nasty injury. Your health decreases by {health}.",
+      "outcome_2": "You take a spectacular fall, but you emerge with just a few bruises."
     },
     "healthy_year": {
-      "outcome_1": "Une année sans le moindre souci : ta santé remonte de {health}.",
-      "outcome_2": "Le grand air et une bonne table te réussissent : ta santé remonte de {health}."
+      "outcome_1": "A year without a single problem: your health improves by {health}.",
+      "outcome_2": "Fresh air and a good table serve you well: your health improves by {health}."
     }
   }
 }

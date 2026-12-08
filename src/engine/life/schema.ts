@@ -20,7 +20,15 @@ export type SimpleCondition =
 
 export type Condition =
   | { kind: SimpleCondition }
-  | { kind: "money_min" | "health_below" | "reputation_min"; value: number }
+  | {
+      kind:
+        | "money_min"
+        | "health_below"
+        | "reputation_min"
+        | "family_estate_min"
+        | "family_estate_below";
+      value: number;
+    }
   | { kind: "stat_at_least" | "stat_below"; stat: Stat; value: number }
   | {
       kind: "class_in" | "culture_in" | "career_in" | "career_not_in";
@@ -43,7 +51,10 @@ export type SimpleEffect =
   | "leave_school";
 
 export type Effect =
-  | { kind: "health" | "money" | "reputation"; amount: number }
+  | {
+      kind: "health" | "money" | "reputation" | "family_estate";
+      amount: number;
+    }
   | { kind: "stat"; stat: Stat; amount: number }
   | { kind: "set_flag" | "clear_flag"; flag: string }
   | { kind: SimpleEffect }
@@ -178,6 +189,8 @@ export function parseCondition(raw: unknown): Condition {
     case "money_min":
     case "health_below":
     case "reputation_min":
+    case "family_estate_min":
+    case "family_estate_below":
       return { kind: key as "money_min", value: asNumber(arg) };
     case "stat_at_least":
     case "stat_below": {
@@ -227,6 +240,7 @@ export function parseEffect(raw: unknown): Effect {
     case "health":
     case "money":
     case "reputation":
+    case "family_estate":
       return { kind: key, amount: asNumber(arg) };
     case "stat": {
       const [stat, amount] = pair(arg);
