@@ -1,36 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { isEmployed, rankId, type Character } from "../../engine";
+import type { Character } from "../../engine";
+import { useWorkSummary } from "../../composables/useWorkSummary";
 
 const props = defineProps<{ character: Character }>();
 const { t } = useI18n();
+const work = useWorkSummary(() => props.character);
 
 const lines = computed<string[]>(() => {
     const p = props.character;
+    const w = work.value;
     const yesNo = (v: boolean) => t(v ? "character_sheet.yes" : "character_sheet.no");
-
-    const careerId = p.career.career;
-    const careerName =
-        careerId && isEmployed(p.career) ? t(`careers.${careerId}.name`) : t("careers.none");
-    const rank = careerId && rankId(p.career) ? t(`careers.${careerId}.ranks.${rankId(p.career)}`) : "-";
-
-    const track =
-        p.education.stage !== "none" && p.education.filiere
-            ? t(`education.filieres.${p.education.filiere}`)
-            : "-";
-
-    const diplomas =
-        p.education.diplomas.length === 0
-            ? t("education.no_diplomas")
-            : p.education.diplomas
-                .map((d) =>
-                    t("education.diploma_label", {
-                        filiere: t(`education.filieres.${d.filiere}`),
-                        level: t(`education.level.${d.level}`),
-                    }),
-                )
-                .join(", ");
 
     const rows: [string, string | number][] = [
         ["character_sheet.age", p.person.age],
@@ -41,12 +22,12 @@ const lines = computed<string[]>(() => {
         ["character_sheet.culture", t(`cultures.${p.culture}.name`)],
         ["character_sheet.subculture", t(`cultures.${p.culture}.subcultures.${p.subculture}.name`)],
         ["character_sheet.class", t(`cultures.${p.culture}.classes.${p.class}`)],
-        ["character_sheet.education", t(`education.stage.${p.education.stage}`)],
-        ["character_sheet.track", track],
+        ["character_sheet.education", w.stage],
+        ["character_sheet.track", w.track],
         ["character_sheet.school_performance", p.education.performance],
-        ["character_sheet.diplomas", diplomas],
-        ["character_sheet.profession", careerName],
-        ["character_sheet.rank", rank],
+        ["character_sheet.diplomas", w.diplomas],
+        ["character_sheet.profession", w.profession],
+        ["character_sheet.rank", w.rank],
         ["character_sheet.experience", p.career.experience],
         ["character_sheet.married", yesNo(p.married)],
         ["character_sheet.apprenticed", yesNo(p.career.apprenticeship !== "never")],
