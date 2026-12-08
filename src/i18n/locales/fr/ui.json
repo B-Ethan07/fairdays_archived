@@ -32,6 +32,10 @@
     "none": "—",
     "be_born": "Naître",
     "begin_life": "Commencer cette vie",
-    "back": "Retour"
+    "back": "Retour",
+    "age": "Âge {age}",
+    "play": "Jouer",
+    "pause": "Pause",
+    "next_decision": "Prochaine décision"
   }
 }
