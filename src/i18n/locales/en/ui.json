@@ -39,6 +39,8 @@
     "age": "Age {age}",
     "play": "Play",
     "pause": "Pause",
-    "next_decision": "Next decision"
+    "next_decision": "Next decision",
+    "all_activities": "All activities",
+    "close": "Close"
   }
 }

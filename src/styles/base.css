@@ -58,3 +58,8 @@ select {
   border-radius: var(--radius);
   padding: var(--space);
 }
+
+button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

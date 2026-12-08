@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { availableActivities } from "../../engine";
 import { useGameStore } from "../../stores/game";
 import LocaleSwitcher from "../LocaleSwitcher.vue";
 import ActionPanel from "../game/ActionPanel.vue";
 import CharacterSheet from "../game/CharacterSheet.vue";
-import ChoicePanel from "../game/ChoicePanel.vue";
+import EventModal from "../game/EventModal.vue";
 import FamilyPanel from "../game/FamilyPanel.vue";
+import GameOverModal from "../game/GameOverModal.vue";
 import LifeLog from "../game/LifeLog.vue";
 import StatsPanel from "../game/StatsPanel.vue";
 
 const { t } = useI18n();
 const store = useGameStore();
-
-const activities = computed(() => (store.game ? availableActivities(store.game) : []));
-
-/** Le panneau d'actions n'est affiché que quand on peut avancer d'une année. */
-const canAct = computed(() => !store.pendingDef && !store.over);
 </script>
 
 <template>
@@ -37,20 +31,18 @@ const canAct = computed(() => !store.pendingDef && !store.over);
             </aside>
 
             <div class="col">
-                <ChoicePanel v-if="store.pendingDef" :def="store.pendingDef" :choices="store.choices"
-                    @choose="store.choose" />
-                <p v-else-if="store.over" class="card over">{{ t("ui.game_over") }}</p>
-
+                <p v-if="store.over" class="card over">{{ t("ui.game_over") }}</p>
                 <LifeLog :years="store.years" />
             </div>
 
             <aside class="col">
                 <FamilyPanel :character="store.game.player" />
-                <!-- v-show et non v-if : le composant reste monté, donc les cases cochées sont conservées -->
-                <ActionPanel v-show="canAct" :activities="activities" :can-train="store.canTrain"
-                    :can-work-hard="store.canWorkHard" :can-study-hard="store.canStudyHard" @advance="store.advance" />
+                <ActionPanel />
             </aside>
         </div>
+
+        <EventModal />
+        <GameOverModal />
     </main>
 </template>
 
