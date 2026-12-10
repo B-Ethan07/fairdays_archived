@@ -46,6 +46,12 @@ export function applyEffect(game: Game, effect: Effect): Effect {
     case "reputation":
       p.reputation += effect.amount;
       return effect;
+    case "family_estate": {
+      // Le patrimoine ne passe jamais sous zéro.
+      const applied = Math.max(effect.amount, -Math.max(p.family.estate, 0));
+      p.family.estate += applied;
+      return { kind: "family_estate", amount: applied };
+    }
     case "stat": {
       const before = p.stats[effect.stat];
       p.stats = addStat(p.stats, effect.stat, effect.amount);

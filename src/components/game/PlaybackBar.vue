@@ -1,77 +1,49 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { SPEEDS, type Speed } from "../../composables/usePlayback";
+import { renderLog } from "../../i18n/render";
+import type { YearEntry } from "../../stores/game";
 
-defineProps<{
-    age: number;
-    playing: boolean;
-    speed: Speed;
-    progress: number;
-    disabled: boolean;
-}>();
-defineEmits<{ toggle: []; setSpeed: [speed: Speed]; skip: [] }>();
-
+const props = withDefaults(
+    defineProps<{ years: YearEntry[]; order?: "newest-first" | "oldest-first" }>(),
+    { order: "newest-first" },
+);
 const { t } = useI18n();
+
+const ordered = computed(() =>
+    props.order === "newest-first" ? [...props.years].reverse() : props.years,
+);
 </script>
 
 <template>
-    <section class="card playback">
-        <div class="head">
-            <strong class="age">{{ t("ui.age", { age }) }}</strong>
-            <div class="track">
-                <div class="fill" :style="{ width: Math.min(progress, 1) * 100 + '%' }" />
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="primary" :disabled="disabled" @click="$emit('toggle')">
-                {{ playing ? t("ui.pause") : t("ui.play") }}
-            </button>
-            <button v-for="s in SPEEDS" :key="s" :aria-pressed="s === speed" :class="{ active: s === speed }"
-                @click="$emit('setSpeed', s)">
-                {{ s }}×
-            </button>
-            <button :disabled="disabled" @click="$emit('skip')">{{ t("ui.next_decision") }} »</button>
-        </div>
+    <section class="log">
+        <article v-for="year in ordered" :key="year.age" class="card">
+            <h3>{{ t("ui.year_header", { age: year.age, money: year.money }) }}</h3>
+            <p v-if="year.logs.length === 0" class="muted">{{ t("ui.no_event") }}</p>
+            <p v-for="(log, i) in year.logs" :key="i" class="line">{{ renderLog(log, t) }}</p>
+        </article>
     </section>
 </template>
 
 <style scoped>
-.playback {
+.log {
     display: grid;
     gap: 0.75rem;
 }
 
-.head {
-    display: grid;
-    gap: 0.4rem;
+h3 {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
 }
 
-.age {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
+.line {
+    white-space: pre-line;
+    margin: 0.3rem 0;
 }
 
-.track {
-    height: 0.4rem;
-    background: var(--surface-2);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.fill {
-    height: 100%;
-    background: var(--accent);
-}
-
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
-button.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+.muted {
+    color: var(--text-muted);
 }
 </style>

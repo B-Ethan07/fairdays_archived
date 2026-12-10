@@ -53,6 +53,10 @@ export function holds(condition: Condition, game: Game): boolean {
       return p.health < c.value;
     case "reputation_min":
       return p.reputation >= c.value;
+    case "family_estate_min":
+      return p.family.estate >= c.value;
+    case "family_estate_below":
+      return p.family.estate < c.value;
     case "stat_at_least":
       return p.stats[c.stat] >= c.value;
     case "stat_below":

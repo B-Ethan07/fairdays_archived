@@ -1,61 +1,67 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { STATS, type EventDef, type Stat, type YearOptions } from "../../engine";
+import type { EventDef } from "../../engine";
+import { RECENT_ACTIVITIES_MAX, useGameStore } from "../../stores/game";
+import BottomSheet from "../ui/BottomSheet.vue";
+import ActivityList from "./ActivityList.vue";
+import HardToggles from "./HardToggles.vue";
+import PlaybackControls from "./PlaybackControls.vue";
+import TrainingSelect from "./TrainingSelect.vue";
 
-const props = defineProps<{
-    activities: readonly EventDef[];
-    canTrain: boolean;
-    canWorkHard: boolean;
-    canStudyHard: boolean;
-}>();
-const emit = defineEmits<{ advance: [options: YearOptions] }>();
+const SHORTCUT_COUNT = RECENT_ACTIVITIES_MAX;
 
 const { t } = useI18n();
+const store = useGameStore();
+const activityOpen = ref(false);
 
-const training = ref<Stat | null>(null);
-const activity = ref<string | null>(null);
-const workHard = ref(false);
-const studyHard = ref(false);
+/** Raccourcis : activités récentes d'abord, puis ordre du JSON. L'activité choisie reste toujours visible. */
+const shortcuts = computed<EventDef[]>(() => {
+    const byId = new Map(store.activities.map((a) => [a.id, a]));
+    const ids = [...store.recentActivities, ...store.activities.map((a) => a.id)];
+    const picked: EventDef[] = [];
+    for (const id of ids) {
+        const def = byId.get(id);
+        if (def && !picked.includes(def)) picked.push(def);
+        if (picked.length === SHORTCUT_COUNT) break;
+    }
+    const selected = store.plan.activity ? byId.get(store.plan.activity) : undefined;
+    if (selected && !picked.includes(selected)) picked[picked.length - 1] = selected;
+    return picked;
+});
 
-function submit() {
-    emit("advance", {
-        training: training.value ?? undefined,
-        activity: activity.value ?? undefined,
-        workHard: workHard.value && props.canWorkHard,
-        studyHard: studyHard.value && props.canStudyHard,
-    });
-    training.value = null;
-    activity.value = null;
-    workHard.value = false;
-    studyHard.value = false;
+function toggleActivity(id: string) {
+    store.setActivity(store.plan.activity === id ? null : id);
 }
 </script>
 
 <template>
     <section class="card actions">
-        <label>
-            {{ t("ui.train") }}
-            <select v-model="training" :disabled="!canTrain || activity !== null">
-                <option :value="null">{{ t("ui.none") }}</option>
-                <option v-for="s in STATS" :key="s" :value="s">{{ t(`stats.${s}.name`) }}</option>
-            </select>
-        </label>
+        <TrainingSelect />
 
-        <label>
-            {{ t("ui.activity") }}
-            <select v-model="activity" :disabled="training !== null">
-                <option :value="null">{{ t("ui.none") }}</option>
-                <option v-for="a in activities" :key="a.id" :value="a.id">
+        <div class="field">
+            <span>{{ t("ui.activity") }}</span>
+            <div class="row">
+                <button v-for="a in shortcuts" :key="a.id" type="button" :aria-pressed="store.plan.activity === a.id"
+                    @click="toggleActivity(a.id)">
                     {{ t(`life.${a.id}.label`) }}
-                </option>
-            </select>
-        </label>
+                </button>
+                <button type="button" :disabled="store.activities.length === 0" @click="activityOpen = true">
+                    {{ t("ui.all_activities") }}
+                </button>
+            </div>
+        </div>
 
-        <label v-if="canWorkHard"><input v-model="workHard" type="checkbox" /> {{ t("ui.work_hard") }}</label>
-        <label v-if="canStudyHard"><input v-model="studyHard" type="checkbox" /> {{ t("ui.study_hard") }}</label>
+        <HardToggles />
 
-        <button class="primary" @click="submit">{{ t("ui.advance") }}</button>
+        <button class="primary" :disabled="!store.canAdvanceManually" @click="store.advance()">
+            {{ t("ui.advance") }}
+        </button>
+        <PlaybackControls />
+
+        <BottomSheet v-model="activityOpen" :title="t('ui.activity')">
+            <ActivityList @picked="activityOpen = false" />
+        </BottomSheet>
     </section>
 </template>
 
@@ -65,8 +71,14 @@ function submit() {
     gap: 0.75rem;
 }
 
-label {
+.field {
     display: grid;
     gap: 0.25rem;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 </style>

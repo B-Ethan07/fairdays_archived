@@ -10,6 +10,13 @@
       "healer": {
         "label": "Faire appeler un guérisseur.",
         "outcome_1": "Le guérisseur te soigne : tu perds {money} deniers et {health} points de santé."
+      },
+      "child_illness_paid": {
+        "outcome_1": "Tu tombes malade. Tes parents font venir un guérisseur et paient {family_estate} deniers sur le patrimoine familial. Ta santé baisse de {health}."
+      },
+      "child_illness_unpaid": {
+        "outcome_1": "Tu tombes malade. Personne ne peut payer un guérisseur, mais la fièvre finit par passer. Ta santé baisse de {health}.",
+        "outcome_2": "Faute de soins, la maladie s'installe durablement. Ta santé baisse de {health}."
       }
     },
     "injury": {
