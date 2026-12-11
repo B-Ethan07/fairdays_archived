@@ -1,5 +1,6 @@
 import type { Stat } from "../core/stats";
 import type { Gender } from "../world/names";
+import type { BirthRelation, Relation } from "../people/relations";
 import type { CareerEvent } from "./career";
 import type { EducationEvent } from "./education";
 import type { Effect } from "./schema";
@@ -17,9 +18,19 @@ export interface EventOutcome {
 
 export type LifeLog =
   | { kind: "player_died"; age: number }
-  | { kind: "parent_died"; gender: Gender; name: string; age: number }
-  | { kind: "sibling_died"; gender: Gender; name: string; age: number }
-  | { kind: "sibling_born"; gender: Gender; name: string }
+  | {
+      kind: "relative_died";
+      relation: Relation;
+      gender: Gender;
+      name: string;
+      age: number;
+    }
+  | {
+      kind: "relative_born";
+      relation: BirthRelation;
+      gender: Gender;
+      name: string;
+    }
   | { kind: "inherited"; total: number; heirs: number; share: number }
   | { kind: "stat_improved"; stat: Stat; gain: number; value: number }
   | { kind: "stat_at_max"; stat: Stat }

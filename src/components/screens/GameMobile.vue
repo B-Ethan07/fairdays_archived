@@ -114,7 +114,7 @@ onMounted(scrollToBottom);
         </BottomSheet>
 
         <BottomSheet v-model="familyOpen" :title="t('ui.family')">
-            <FamilyPanel :character="player" />
+            <FamilyPanel />
         </BottomSheet>
 
         <BottomSheet v-model="activityOpen" :title="t('ui.activity')">

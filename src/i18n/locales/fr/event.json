@@ -1,17 +1,33 @@
 {
   "event": {
     "player_died": "Tu meurs à {age} ans.",
-    "parent_died": {
-      "male": "Ton père {name} meurt à {age} ans.",
-      "female": "Ta mère {name} meurt à {age} ans."
+    "relative_died": {
+      "parent": {
+        "male": "Ton père {name} meurt à {age} ans.",
+        "female": "Ta mère {name} meurt à {age} ans."
+      },
+      "sibling": {
+        "male": "Ton frère {name} meurt à {age} ans.",
+        "female": "Ta sœur {name} meurt à {age} ans."
+      },
+      "spouse": {
+        "male": "Ton mari {name} meurt à {age} ans.",
+        "female": "Ta femme {name} meurt à {age} ans."
+      },
+      "child": {
+        "male": "Ton fils {name} meurt à {age} ans.",
+        "female": "Ta fille {name} meurt à {age} ans."
+      }
     },
-    "sibling_died": {
-      "male": "Ton frère {name} meurt à {age} ans.",
-      "female": "Ta sœur {name} meurt à {age} ans."
-    },
-    "sibling_born": {
-      "male": "Ton frère {name} vient de naître.",
-      "female": "Ta sœur {name} vient de naître."
+    "relative_born": {
+      "sibling": {
+        "male": "Ton frère {name} vient de naître.",
+        "female": "Ta sœur {name} vient de naître."
+      },
+      "child": {
+        "male": "Ton fils {name} vient de naître.",
+        "female": "Ta fille {name} vient de naître."
+      }
     },
     "inherited": {
       "one": "Tes parents ne sont plus. Tu hérites seul de leur patrimoine : {share} deniers.",

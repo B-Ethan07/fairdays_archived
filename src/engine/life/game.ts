@@ -1,16 +1,14 @@
 import { randBool, randInt, weightedPick, type Rng } from "../core/rng";
 import { addStat, deathFactor, type Stat } from "../core/stats";
-import { bornCharacter, type Character } from "../people/character";
-import { ageOneYear, newPerson } from "../people/person";
-import { inheritAppearance, profileOf } from "../world/appearance";
-import { randomGender } from "../world/names";
-import { yearly as careerYearly } from "./career";
+import { bornLife, type Character } from "../people/character";
+import { ageOneYear, type Person, type PersonId } from "../people/person";
 import { performActivity } from "./activities";
 import { applyOutcome } from "./effects";
 import { availableChoices, eventDef, eventDefs, isAvailable } from "./events";
+import { agePeople, inherit } from "./family";
 import type { LifeLog } from "./log";
 import type { EventDef } from "./schema";
-import { WORK_MIN_AGE, isApprentice } from "./career";
+import { WORK_MIN_AGE, isApprentice, yearly as careerYearly } from "./career";
 import {
   inSchool,
   levelOf,
@@ -24,7 +22,6 @@ const TRAINING_GAIN_MAX = 3;
 /** Le joueur subit un quart de la mortalité normale. */
 const PLAYER_MORTALITY_MULTIPLIER = 0.25;
 const DEFAULT_EVENT_CHANCE = 0.4;
-const CHILD_CHANCE = 0.2;
 
 /**
  * État complet d'une partie. Ne contient que des données sérialisables :
@@ -32,6 +29,10 @@ const CHILD_CHANCE = 0.2;
  */
 export interface Game {
   player: Character;
+  /** Tous les autres personnages, par id. Les liens (parents, conjoint) sont dans `Person`. */
+  people: Record<PersonId, Person>;
+  /** Proximité (0–100) du joueur avec chaque personne de `people`. */
+  bonds: Record<PersonId, number>;
   /** Id de l'événement à choix en attente de décision. */
   pendingEvent: string | null;
   flags: string[];
@@ -48,8 +49,11 @@ export interface YearOptions {
 }
 
 export function createGame(rng: Rng): Game {
+  const { player, people, bonds } = bornLife(rng);
   return {
-    player: bornCharacter(rng),
+    player,
+    people,
+    bonds,
     pendingEvent: null,
     flags: [],
     eventHistory: {},
@@ -116,7 +120,7 @@ export function nextYear(
   );
 
   log.push(...workYear(game, rng, options.workHard ?? false));
-  log.push(...ageFamily(game, rng));
+  log.push(...agePeople(game, rng));
   log.push(...inherit(game));
   log.push(...rollLifeEvent(game, rng));
   return log;
@@ -171,71 +175,6 @@ function workYear(game: Game, rng: Rng, workHard: boolean): LifeLog[] {
       p.money += e.amount;
   }
   return events.map((event) => ({ kind: "career" as const, event }));
-}
-
-/** Vieillissement des parents et de la fratrie, naissance éventuelle d'un frère ou d'une sœur. */
-function ageFamily(game: Game, rng: Rng): LifeLog[] {
-  const p = game.player;
-  const f = p.family;
-  const log: LifeLog[] = [];
-
-  if (ageOneYear(f.father, rng, 1)) {
-    log.push({
-      kind: "parent_died",
-      gender: "male",
-      name: f.father.name,
-      age: f.father.age,
-    });
-  }
-  if (ageOneYear(f.mother, rng, 1)) {
-    log.push({
-      kind: "parent_died",
-      gender: "female",
-      name: f.mother.name,
-      age: f.mother.age,
-    });
-  }
-  for (const s of f.siblings) {
-    if (ageOneYear(s, rng, 1)) {
-      log.push({
-        kind: "sibling_died",
-        gender: s.gender,
-        name: s.name,
-        age: s.age,
-      });
-    }
-  }
-
-  const canHaveChild =
-    f.father.alive &&
-    f.mother.alive &&
-    f.mother.age >= 16 &&
-    f.mother.age <= 40;
-  if (canHaveChild && randBool(rng, CHILD_CHANCE)) {
-    const gender = randomGender(rng);
-    const look = inheritAppearance(
-      rng,
-      f.father.appearance,
-      f.mother.appearance,
-      profileOf(p.culture),
-    );
-    const baby = newPerson(rng, p.culture, gender, 0, look);
-    f.siblings.push(baby);
-    log.push({ kind: "sibling_born", gender, name: baby.name });
-  }
-  return log;
-}
-
-/** Héritage quand les deux parents sont morts. */
-function inherit(game: Game): LifeLog[] {
-  const f = game.player.family;
-  if (f.father.alive || f.mother.alive || f.estate <= 0) return [];
-  const heirs = 1 + f.siblings.filter((s) => s.alive).length;
-  const total = f.estate;
-  const share = Math.trunc(total / heirs);
-  f.estate = 0;
-  game.player.money += share;
-  return [{ kind: "inherited", total, heirs, share }];
 }
 
 /**

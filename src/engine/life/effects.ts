@@ -16,6 +16,7 @@ import {
   startUniversity,
 } from "./education";
 import { universityFundingFor } from "./conditions";
+import { marry } from "./family";
 import type { Game } from "./game";
 import type { EventOutcome } from "./log";
 import type { Effect, Outcome } from "./schema";
@@ -29,7 +30,7 @@ const clamp = (v: number, lo: number, hi: number) =>
  * Applique un effet et renvoie ce qui a réellement changé.
  * Les plafonds (santé, argent) sont appliqués ici, donc le journal reflète la réalité.
  */
-export function applyEffect(game: Game, effect: Effect): Effect {
+export function applyEffect(game: Game, effect: Effect, rng: Rng): Effect {
   const p = game.player;
   switch (effect.kind) {
     case "health": {
@@ -68,7 +69,7 @@ export function applyEffect(game: Game, effect: Effect): Effect {
       game.flags = game.flags.filter((f) => f !== effect.flag);
       return effect;
     case "marry":
-      p.married = true;
+      marry(game, rng);
       return effect;
     case "apprentice":
       // L'apprentissage remplace l'école et prend le métier de la famille.
@@ -118,6 +119,6 @@ export function applyOutcome(
 ): EventOutcome {
   const indexes = outcomes.map((_, i) => i);
   const index = weightedPick(rng, indexes, (i) => outcomes[i].weight);
-  const effects = outcomes[index].effects.map((e) => applyEffect(game, e));
+  const effects = outcomes[index].effects.map((e) => applyEffect(game, e, rng));
   return { kind: "event_outcome", eventId, choiceId, outcome: index, effects };
 }

@@ -34,7 +34,7 @@ const store = useGameStore();
             </div>
 
             <aside class="col">
-                <FamilyPanel :character="store.game.player" />
+                <FamilyPanel />
                 <ActionPanel />
             </aside>
         </div>

@@ -14,7 +14,9 @@
     "parentage_female": "{name}, daughter of {father} and {mother}",
     "person_summary": "{name}, age {age}{state}: {appearance}",
     "person_deceased_male": " (deceased)",
-    "person_deceased_female": " (deceased)"
+    "person_deceased_female": " (deceased)",
+    "spouse": "Spouse: {text}",
+    "children": "Children:"
   },
   "appearance": {
     "description": "{hair} hair, {eyes} eyes, {skin} skin",

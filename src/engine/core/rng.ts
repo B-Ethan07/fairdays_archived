@@ -12,6 +12,12 @@ export function mulberry32(seed: number): Rng {
   };
 }
 
+/** Identifiant court tiré du générateur (reproductible avec la graine). */
+export const randomId = (rng: Rng): string =>
+  Math.floor(rng() * 36 ** 8)
+    .toString(36)
+    .padStart(8, "0");
+
 /** Entier entre min et max inclus. */
 export const randInt = (rng: Rng, min: number, max: number): number =>
   min + Math.floor(rng() * (max - min + 1));

@@ -1,27 +1,43 @@
 {
   "event": {
-    "player_died": "Tu meurs à {age} ans.",
-    "parent_died": {
-      "male": "Ton père {name} meurt à {age} ans.",
-      "female": "Ta mère {name} meurt à {age} ans."
+    "player_died": "You die at age {age}.",
+    "relative_died": {
+      "parent": {
+        "male": "Your father {name} dies at age {age}.",
+        "female": "Your mother {name} dies at age {age}."
+      },
+      "sibling": {
+        "male": "Your brother {name} dies at age {age}.",
+        "female": "Your sister {name} dies at age {age}."
+      },
+      "spouse": {
+        "male": "Your husband {name} dies at age {age}.",
+        "female": "Your wife {name} dies at age {age}."
+      },
+      "child": {
+        "male": "Your son {name} dies at age {age}.",
+        "female": "Your daughter {name} dies at age {age}."
+      }
     },
-    "sibling_died": {
-      "male": "Ton frère {name} meurt à {age} ans.",
-      "female": "Ta sœur {name} meurt à {age} ans."
-    },
-    "sibling_born": {
-      "male": "Ton frère {name} vient de naître.",
-      "female": "Ta sœur {name} vient de naître."
+    "relative_born": {
+      "sibling": {
+        "male": "Your brother {name} is born.",
+        "female": "Your sister {name} is born."
+      },
+      "child": {
+        "male": "Your son {name} is born.",
+        "female": "Your daughter {name} is born."
+      }
     },
     "inherited": {
-      "one": "Tes parents ne sont plus. Tu hérites seul de leur patrimoine : {share} deniers.",
-      "other": "Tes parents ne sont plus. Leur patrimoine ({total} deniers) est partagé entre {heirs} héritiers : tu reçois {share} deniers."
+      "one": "Your parents are no more. You inherit their estate alone: {share} deniers.",
+      "other": "Your parents are no more. Their estate ({total} deniers) is shared between {heirs} heirs: you receive {share} deniers."
     },
-    "stat_improved": "Tu t'entraînes : {stat} +{gain} (maintenant {value}).",
-    "stat_at_max": "Tu t'entraînes, mais {stat} est déjà au maximum.",
-    "apprenticeship_income": "Ton travail d'apprenti te rapporte {amount} deniers.",
-    "graduate_income": "Ton travail de diplômé te rapporte {amount} deniers.",
-    "career_income": "Ton métier te rapporte {amount} deniers.",
-    "career_promotion": "Tes efforts sont récompensés : tu atteins le rang {rank}."
+    "stat_improved": "You train: {stat} +{gain} (now {value}).",
+    "stat_at_max": "You train, but {stat} is already at maximum.",
+    "apprenticeship_income": "Your apprenticeship work earns you {amount} deniers.",
+    "graduate_income": "Your graduate work earns you {amount} deniers.",
+    "career_income": "Your career earns you {amount} deniers.",
+    "career_promotion": "Your efforts are rewarded: you reach the rank {rank}."
   }
 }

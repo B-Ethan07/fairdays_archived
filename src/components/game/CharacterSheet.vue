@@ -29,7 +29,7 @@ const lines = computed<string[]>(() => {
         ["character_sheet.profession", w.profession],
         ["character_sheet.rank", w.rank],
         ["character_sheet.experience", p.career.experience],
-        ["character_sheet.married", yesNo(p.married)],
+        ["character_sheet.married", yesNo(p.person.spouseId !== undefined)],
         ["character_sheet.apprenticed", yesNo(p.career.apprenticeship !== "never")],
         ["character_sheet.graduated", yesNo(p.career.apprenticeship === "graduated")],
     ];

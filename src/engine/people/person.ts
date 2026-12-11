@@ -1,16 +1,22 @@
 import type { Rng } from "../core/rng";
-import { randBool } from "../core/rng";
+import { randBool, randomId } from "../core/rng";
 import { randomFirstName, type CultureId, type Gender } from "../world/names";
 import type { Appearance } from "../world/appearance";
 import type { Stats } from "../core/stats";
 
+export type PersonId = string;
+
 export interface Person {
+  id: PersonId;
   name: string;
   gender: Gender;
   age: number;
   alive: boolean;
   appearance: Appearance;
-  /** Stats d'adulte, utilisées pour l'hérédité. Présentes seulement chez les parents. */
+  /** Parents (0 à 2). Enfants, frères et sœurs s'en déduisent : rien n'est dupliqué. */
+  parentIds: PersonId[];
+  spouseId?: PersonId;
+  /** Stats d'adulte (hérédité). Absentes chez les frères et sœurs. */
   stats?: Stats;
 }
 
@@ -20,13 +26,16 @@ export function newPerson(
   gender: Gender,
   age: number,
   appearance: Appearance,
+  parentIds: PersonId[] = [],
 ): Person {
   return {
+    id: randomId(rng),
     name: randomFirstName(rng, culture, gender),
     gender,
     age,
     alive: true,
     appearance,
+    parentIds,
   };
 }
 

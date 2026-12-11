@@ -1,24 +1,34 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import type { Character } from "../../engine";
+import { useGameStore } from "../../stores/game";
 import { usePersonText } from "../../composables/usePersonText";
 
-defineProps<{ character: Character }>();
 const { t } = useI18n();
+const store = useGameStore();
 const { shortLabel } = usePersonText();
 </script>
 
 <template>
-    <section class="card">
+    <section v-if="store.family" class="card">
         <ul>
-            <li>{{ t("birth.father", { text: shortLabel(character.family.father) }) }}</li>
-            <li>{{ t("birth.mother", { text: shortLabel(character.family.mother) }) }}</li>
+            <li v-for="p in store.family.parents" :key="p.id">
+                {{ t(p.gender === "male" ? "birth.father" : "birth.mother", { text: shortLabel(p) }) }}
+            </li>
+            <li v-if="store.family.spouse">{{ t("birth.spouse", { text: shortLabel(store.family.spouse) }) }}</li>
         </ul>
+
         <h3>{{ t("birth.siblings") }}</h3>
-        <p v-if="character.family.siblings.length === 0" class="muted">{{ t("birth.only_child") }}</p>
+        <p v-if="store.family.siblings.length === 0" class="muted">{{ t("birth.only_child") }}</p>
         <ul v-else>
-            <li v-for="(s, i) in character.family.siblings" :key="i">{{ shortLabel(s) }}</li>
+            <li v-for="s in store.family.siblings" :key="s.id">{{ shortLabel(s) }}</li>
         </ul>
+
+        <template v-if="store.family.children.length > 0">
+            <h3>{{ t("birth.children") }}</h3>
+            <ul>
+                <li v-for="c in store.family.children" :key="c.id">{{ shortLabel(c) }}</li>
+            </ul>
+        </template>
     </section>
 </template>
 

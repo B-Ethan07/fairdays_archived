@@ -1,34 +1,56 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { renderLog } from "../../i18n/render";
 import { useGameStore } from "../../stores/game";
-import BottomSheet from "../ui/BottomSheet.vue";
+import { usePersonText } from "../../composables/usePersonText";
 
 const { t } = useI18n();
 const store = useGameStore();
-
-// Fermable : le joueur peut relire son journal. Le message « Game over » reste affiché dans l'écran.
-const open = ref(false);
-watch(() => store.over, (over) => { open.value = over; }, { immediate: true });
-
-const deathLine = computed(() => {
-    const log = store.years.at(-1)?.logs.find((l) => l.kind === "player_died");
-    return log ? renderLog(log, t) : "";
-});
+const { shortLabel } = usePersonText();
 </script>
 
 <template>
-    <BottomSheet v-model="open" :title="t('ui.game_over')">
-        <p v-if="deathLine" class="line">{{ deathLine }}</p>
-        <button class="primary" @click="store.goHome()">{{ t("ui.new_game") }}</button>
-    </BottomSheet>
+    <section v-if="store.family" class="card">
+        <ul>
+            <li v-for="p in store.family.parents" :key="p.id">
+                {{ t(p.gender === "male" ? "birth.father" : "birth.mother", { text: shortLabel(p) }) }}
+            </li>
+            <li v-if="store.family.spouse">{{ t("birth.spouse", { text: shortLabel(store.family.spouse) }) }}</li>
+        </ul>
+
+        <h3>{{ t("birth.siblings") }}</h3>
+        <p v-if="store.family.siblings.length === 0" class="muted">{{ t("birth.only_child") }}</p>
+        <ul v-else>
+            <li v-for="s in store.family.siblings" :key="s.id">{{ shortLabel(s) }}</li>
+        </ul>
+
+        <template v-if="store.family.children.length > 0">
+            <h3>{{ t("birth.children") }}</h3>
+            <ul>
+                <li v-for="c in store.family.children" :key="c.id">{{ shortLabel(c) }}</li>
+            </ul>
+        </template>
+    </section>
 </template>
 
 <style scoped>
-.line {
+ul {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+}
+
+h3 {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+}
+
+.muted {
+    color: var(--text-muted);
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: 1.1rem;
 }
 </style>

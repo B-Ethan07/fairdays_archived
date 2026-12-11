@@ -13,9 +13,11 @@ const { describeLook, summary } = usePersonText();
 
 const view = computed(() => {
     const p = player.value;
-    if (!p) return null;
+    const family = store.family;
+    if (!p || !family) return null;
     const c = p.culture;
-    const { father, mother, siblings } = p.family;
+    // À la naissance : parents[0] = père, parents[1] = mère.
+    const [father, mother] = family.parents;
     return {
         culture: c,
         name: p.person.name,
@@ -38,9 +40,10 @@ const view = computed(() => {
         }),
         estate: t("character_sheet.family_estate", { value: p.family.estate }),
         appearance: t("birth.appearance", { text: describeLook(p.person.appearance) }),
-        father: t("birth.father", { text: summary(father) }),
-        mother: t("birth.mother", { text: summary(mother) }),
-        siblings: siblings.map(summary),
+        parents: family.parents.map((x) =>
+            t(x.gender === "male" ? "birth.father" : "birth.mother", { text: summary(x) }),
+        ),
+        siblings: family.siblings.map(summary),
         stats: STATS.map((s) => ({ id: s, name: t(`stats.${s}.name`), value: p.stats[s] })),
     };
 });
@@ -71,8 +74,7 @@ const view = computed(() => {
                     </div>
                     <div>
                         <dt>{{ view.appearance }}</dt>
-                        <dd>{{ view.father }}</dd>
-                        <dd>{{ view.mother }}</dd>
+                        <dd v-for="(line, i) in view.parents" :key="i">{{ line }}</dd>
                     </div>
                     <div>
                         <dt>{{ t("birth.siblings") }}</dt>

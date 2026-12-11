@@ -12,6 +12,7 @@ import {
   pendingChoices,
   pendingEventDef,
   resolveEventChoice,
+  familyOf,
   type Game,
   type LifeLog,
   type Stat,
@@ -74,6 +75,9 @@ export const useGameStore = defineStore("game", () => {
   );
   const activities = computed(() =>
     game.value ? availableActivities(game.value) : [],
+  );
+  const family = computed(() =>
+    game.value ? familyOf(game.value.people, game.value.player.person) : null,
   );
   const canTrain = computed(
     () => game.value !== null && trainPossible(game.value),
@@ -245,6 +249,7 @@ export const useGameStore = defineStore("game", () => {
     pendingDef,
     choices,
     activities,
+    family,
     canTrain,
     canWorkHard,
     canStudyHard,

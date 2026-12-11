@@ -88,18 +88,15 @@ export function renderLog(log: LifeLog, t: Translate): string {
   switch (log.kind) {
     case "player_died":
       return t("event.player_died", { age: log.age });
-    case "parent_died":
-      return t(`event.parent_died.${log.gender}`, {
+    case "relative_died":
+      return t(`event.relative_died.${log.relation}.${log.gender}`, {
         name: log.name,
         age: log.age,
       });
-    case "sibling_died":
-      return t(`event.sibling_died.${log.gender}`, {
+    case "relative_born":
+      return t(`event.relative_born.${log.relation}.${log.gender}`, {
         name: log.name,
-        age: log.age,
       });
-    case "sibling_born":
-      return t(`event.sibling_born.${log.gender}`, { name: log.name });
     case "inherited":
       return t(
         log.heirs === 1 ? "event.inherited.one" : "event.inherited.other",

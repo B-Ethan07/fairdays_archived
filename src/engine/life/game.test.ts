@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { mulberry32 } from "../core/rng";
 import { uniformStats } from "../core/stats";
+import { spouseOf } from "../people/relations";
 import {
   createGame,
   pendingChoices,
@@ -19,14 +20,14 @@ function partieAvec(id: string, age: number): Game {
 }
 
 describe("événements", () => {
-  it("accepter un mariage marie le personnage", () => {
+  it("accepter un mariage donne un conjoint au personnage", () => {
     const game = partieAvec("marriage", 20);
     expect(pendingChoices(game).map((c) => c.id)).toEqual([
       "accept",
       "decline",
     ]);
     resolveEventChoice(game, mulberry32(4), 0);
-    expect(game.player.married).toBe(true);
+    expect(spouseOf(game.people, game.player.person)).toBeDefined();
     expect(game.pendingEvent).toBeNull();
   });
 
@@ -50,22 +51,22 @@ describe("effets", () => {
   it("l'argent ne devient jamais négatif", () => {
     const game = createGame(mulberry32(7));
     game.player.money = 3;
-    expect(applyEffect(game, { kind: "money", amount: -8 })).toEqual({
-      kind: "money",
-      amount: -3,
-    });
+    expect(
+      applyEffect(game, { kind: "money", amount: -8 }, mulberry32(1)),
+    ).toEqual({ kind: "money", amount: -3 });
     expect(game.player.money).toBe(0);
   });
 
   it("la santé reste entre 0 et 100", () => {
     const game = createGame(mulberry32(8));
+    const rng = mulberry32(1);
     game.player.health = 98;
-    expect(applyEffect(game, { kind: "health", amount: 5 })).toEqual({
+    expect(applyEffect(game, { kind: "health", amount: 5 }, rng)).toEqual({
       kind: "health",
       amount: 2,
     });
     expect(game.player.health).toBe(100);
-    applyEffect(game, { kind: "health", amount: -500 });
+    applyEffect(game, { kind: "health", amount: -500 }, rng);
     expect(game.player.health).toBe(0);
   });
 });

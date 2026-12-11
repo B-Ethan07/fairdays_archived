@@ -1,3 +1,4 @@
+import { parentsOf, siblingsOf, spouseOf } from "../people/relations";
 import { canEnter, isEmployed } from "./career";
 import {
   canStartUniversity as eduCanStartUniversity,
@@ -18,7 +19,7 @@ export function universityFundingFor(
   filiere: string,
 ): Funding | null {
   const p = game.player;
-  const parentAlive = p.family.father.alive || p.family.mother.alive;
+  const parentAlive = parentsOf(game.people, p.person).some((x) => x.alive);
   return universityFunding(
     p.education,
     p.culture,
@@ -70,11 +71,11 @@ export function holds(condition: Condition, game: Game): boolean {
     case "not_flag":
       return !game.flags.includes(c.flag);
     case "has_sibling":
-      return p.family.siblings.some((s) => s.alive);
+      return siblingsOf(game.people, p.person).some((s) => s.alive);
     case "married":
-      return p.married;
+      return spouseOf(game.people, p.person)?.alive === true;
     case "not_married":
-      return !p.married;
+      return spouseOf(game.people, p.person)?.alive !== true;
     case "apprenticed":
       return p.career.apprenticeship !== "never";
     case "not_apprenticed":
