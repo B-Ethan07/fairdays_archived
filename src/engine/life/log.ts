@@ -1,6 +1,6 @@
 import type { Stat } from "../core/stats";
 import type { Gender } from "../world/names";
-import type { BirthRelation, Relation } from "../people/relations";
+import type { BirthRelation, Tie } from "../people/relations";
 import type { CareerEvent } from "./career";
 import type { EducationEvent } from "./education";
 import type { Effect } from "./schema";
@@ -14,13 +14,15 @@ export interface EventOutcome {
   outcome: number;
   /** Effets réellement appliqués (après plafonds). */
   effects: Effect[];
+  /** Nom de la personne visée, pour une interaction. */
+  targetName?: string;
 }
 
 export type LifeLog =
   | { kind: "player_died"; age: number }
   | {
       kind: "relative_died";
-      relation: Relation;
+      relation: Tie;
       gender: Gender;
       name: string;
       age: number;
@@ -31,6 +33,7 @@ export type LifeLog =
       gender: Gender;
       name: string;
     }
+  | { kind: "friendship_ended"; name: string }
   | { kind: "inherited"; total: number; heirs: number; share: number }
   | { kind: "stat_improved"; stat: Stat; gain: number; value: number }
   | { kind: "stat_at_max"; stat: Stat }

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "spend_time",
+    "min_age": 6,
+    "relations": ["parent", "sibling", "spouse", "child", "friend"],
+    "outcomes": [
+      { "weight": 70, "effects": [{ "bond": 8 }] },
+      { "weight": 30, "effects": [{ "bond": 4 }] }
+    ]
+  },
+  {
+    "id": "give_gift",
+    "min_age": 6,
+    "relations": ["parent", "sibling", "spouse", "child", "friend"],
+    "conditions": [{ "money_min": 3 }],
+    "outcomes": [
+      { "weight": 80, "effects": [{ "money": -3 }, { "bond": 10 }] },
+      { "weight": 20, "effects": [{ "money": -3 }, { "bond": 3 }] }
+    ]
+  },
+  {
+    "id": "ask_help",
+    "min_age": 12,
+    "relations": ["parent", "sibling", "spouse", "friend"],
+    "min_bond": 50,
+    "outcomes": [
+      { "weight": 60, "effects": [{ "money": 6 }, { "bond": -3 }] },
+      { "weight": 40, "effects": [{ "bond": -5 }] }
+    ]
+  },
+  {
+    "id": "make_up",
+    "min_age": 6,
+    "relations": ["parent", "sibling", "spouse", "child", "friend"],
+    "max_bond": 30,
+    "outcomes": [{ "effects": [{ "bond": 15 }] }]
+  },
+  {
+    "id": "end_friendship",
+    "min_age": 6,
+    "relations": ["friend"],
+    "outcomes": [{ "effects": ["end_friendship"] }]
+  }
+]

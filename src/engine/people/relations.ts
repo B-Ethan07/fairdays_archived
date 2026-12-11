@@ -3,13 +3,15 @@ import type { Person, PersonId } from "./person";
 export type People = Record<PersonId, Person>;
 export type Relation = "parent" | "sibling" | "spouse" | "child";
 export type BirthRelation = Extract<Relation, "sibling" | "child">;
+export type Tie = Relation | "friend";
 
 /** Proximité de départ (0–100) du joueur avec chaque type de proche. */
-export const BOND: Record<Relation, number> = {
+export const BOND: Record<Tie, number> = {
   parent: 70,
   sibling: 50,
   spouse: 60,
   child: 80,
+  friend: 40,
 };
 
 /** Lien de `other` envers `player`, ou null (grands-parents, oncles… pas suivis ici). */

@@ -4,7 +4,7 @@ import { useGameStore } from "../../stores/game";
 import LocaleSwitcher from "../LocaleSwitcher.vue";
 import ActionPanel from "../game/ActionPanel.vue";
 import CharacterSheet from "../game/CharacterSheet.vue";
-import FamilyPanel from "../game/FamilyPanel.vue";
+import SocialPanel from "../game/SocialPanel.vue";
 import LifeLog from "../game/LifeLog.vue";
 import StatsPanel from "../game/StatsPanel.vue";
 
@@ -34,7 +34,7 @@ const store = useGameStore();
             </div>
 
             <aside class="col">
-                <FamilyPanel />
+                <SocialPanel />
                 <ActionPanel />
             </aside>
         </div>

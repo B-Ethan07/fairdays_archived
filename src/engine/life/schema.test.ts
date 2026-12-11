@@ -3,6 +3,7 @@ import { eventDefs } from "./events";
 import { activityDefs } from "./activities";
 import { careerData } from "./career";
 import { filiereStat } from "./education";
+import { interactionDefs } from "./interactions";
 import type { EventDef } from "./schema";
 
 function refs(def: EventDef) {
@@ -40,12 +41,20 @@ function refs(def: EventDef) {
 
 describe("données d'événements", () => {
   it("chargent sans erreur et les ids sont uniques", () => {
-    const ids = [...eventDefs(), ...activityDefs()].map((d) => d.id);
+    const ids = [
+      ...eventDefs(),
+      ...activityDefs(),
+      ...interactionDefs().map((i) => i.def),
+    ].map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("les références aux métiers et filières existent", () => {
-    for (const def of [...eventDefs(), ...activityDefs()]) {
+    for (const def of [
+      ...eventDefs(),
+      ...activityDefs(),
+      ...interactionDefs().map((i) => i.def),
+    ]) {
       const r = refs(def);
       for (const id of r.careers)
         expect(careerData(id), `${def.id} : métier ${id}`).toBeDefined();

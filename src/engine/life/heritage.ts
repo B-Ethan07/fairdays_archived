@@ -4,6 +4,7 @@ import type { Person, PersonId } from "../people/person";
 import { childrenOf, initialBonds } from "../people/relations";
 import { emptyCareer } from "./career";
 import { emptyEducation } from "./education";
+import { INTERACTIONS_PER_YEAR } from "./family";
 import type { Game } from "./game";
 
 /** Enfants vivants du joueur : les héritiers possibles. */
@@ -26,6 +27,7 @@ export function continueAs(game: Game, heirId: PersonId): Game {
     [player.person.id]: { ...player.person, stats: player.stats },
   };
   delete next[heirId];
+  for (const id of game.friends) delete next[id];
 
   const character: Character = {
     person,
@@ -45,6 +47,9 @@ export function continueAs(game: Game, heirId: PersonId): Game {
     player: character,
     people: next,
     bonds: initialBonds(person, next),
+    friends: [],
+    socialized: [],
+    interactionsLeft: INTERACTIONS_PER_YEAR,
     pendingEvent: null,
     flags: [],
     eventHistory: {},

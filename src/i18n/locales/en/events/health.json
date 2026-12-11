@@ -10,14 +10,14 @@
       "healer": {
         "label": "Call a healer.",
         "outcome_1": "The healer cures you: you lose {money} coins and {health} health points."
-      },
-      "child_illness_paid": {
-        "outcome_1": "You fall ill. Your parents call a healer and pay {family_estate} coins from the family estate. Your health decreases by {health}."
-      },
-      "child_illness_unpaid": {
-        "outcome_1": "You fall ill. No one can afford a healer, but the fever eventually passes. Your health decreases by {health}.",
-        "outcome_2": "Without medical care, the illness takes hold and becomes chronic. Your health decreases by {health}."
       }
+    },
+    "child_illness_paid": {
+      "outcome_1": "You fall ill. Your parents call a healer and pay {family_estate} coins from the family estate. Your health decreases by {health}."
+    },
+    "child_illness_unpaid": {
+      "outcome_1": "You fall ill. No one can afford a healer, but the fever eventually passes. Your health decreases by {health}.",
+      "outcome_2": "Without medical care, the illness takes hold and becomes chronic. Your health decreases by {health}."
     },
     "injury": {
       "outcome_1": "A bad fall leaves you with a nasty injury. Your health decreases by {health}.",

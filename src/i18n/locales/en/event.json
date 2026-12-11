@@ -17,6 +17,10 @@
       "child": {
         "male": "Your son {name} dies at age {age}.",
         "female": "Your daughter {name} dies at age {age}."
+      },
+      "friend": {
+        "male": "Your friend {name} dies at age {age}.",
+        "female": "Your friend {name} dies at age {age}."
       }
     },
     "relative_born": {
@@ -38,6 +42,8 @@
     "apprenticeship_income": "Your apprenticeship work earns you {amount} deniers.",
     "graduate_income": "Your graduate work earns you {amount} deniers.",
     "career_income": "Your career earns you {amount} deniers.",
-    "career_promotion": "Your efforts are rewarded: you reach the rank {rank}."
+    "career_promotion": "Your efforts are rewarded: you reach the rank {rank}.",
+    "friendship_ended": "Your friendship with {name} has ended.",
+    "friendship_bonded": "You spend time with {name} and your friendship"
   }
 }

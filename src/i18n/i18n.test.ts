@@ -4,6 +4,7 @@ import { STATS } from "../engine/core/stats";
 import { allCareers } from "../engine/life/career";
 import { eventDefs } from "../engine/life/events";
 import { activityDefs } from "../engine/life/activities";
+import { interactionDefs } from "../engine/life/interactions";
 
 type Dict = Record<string, unknown>;
 
@@ -50,6 +51,10 @@ describe("traductions (en)", () => {
           );
         }
       }
+    }
+    for (const { def } of interactionDefs()) {
+      need(`life.${def.id}.label`);
+      def.outcomes.forEach((_, i) => need(`life.${def.id}.outcome_${i + 1}`));
     }
     for (const def of activityDefs()) {
       need(`life.${def.id}.label`);

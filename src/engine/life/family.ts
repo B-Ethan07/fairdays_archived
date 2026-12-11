@@ -1,7 +1,12 @@
 import { randBool, randInt, type Rng } from "../core/rng";
 import { adultStats, newbornStats, type Stats } from "../core/stats";
 import { subcultureOf } from "../people/character";
-import { ageOneYear, newPerson, type Person } from "../people/person";
+import {
+  ageOneYear,
+  newPerson,
+  type Person,
+  type PersonId,
+} from "../people/person";
 import {
   BOND,
   parentsOf,
@@ -9,6 +14,7 @@ import {
   siblingsOf,
   spouseOf,
   type BirthRelation,
+  type Tie,
 } from "../people/relations";
 import {
   inheritAppearance,
@@ -20,14 +26,88 @@ import { WORK_MIN_AGE } from "./career";
 import type { Game } from "./game";
 import type { LifeLog } from "./log";
 
+export const MAX_FRIENDS = 5;
+export const INTERACTIONS_PER_YEAR = 2;
+
 const BIRTH_CHANCE = 0.2;
 const MOTHER_MIN_AGE = 16;
 const MOTHER_MAX_AGE = 40;
 const SPOUSE_AGE_SPREAD: [number, number] = [-3, 5];
+const FRIEND_AGE_SPREAD = 3;
+const BOND_MAX = 100;
+/** Proximité perdue par an sans voir la personne : rapide pour un ami, très lente pour la famille. */
+const EROSION = { friend: 5, family: 1 };
 
 /** Stats d'adulte d'une personne ; pour le joueur, ses stats actuelles. */
 const statsOf = (game: Game, person: Person): Stats | undefined =>
   person.id === game.player.person.id ? game.player.stats : person.stats;
+
+// --- Liens ---------------------------------------------------------------------
+
+/** Lien du joueur avec cette personne : famille, ami, ou null. */
+export function tieOf(game: Game, person: Person): Tie | null {
+  return (
+    relationOf(game.player.person, person) ??
+    (game.friends.includes(person.id) ? "friend" : null)
+  );
+}
+
+/** Change la proximité (bornée 0–100). Renvoie la variation réellement appliquée. */
+export function shiftBond(game: Game, id: PersonId, amount: number): number {
+  const before = game.bonds[id] ?? 0;
+  const after = Math.min(BOND_MAX, Math.max(0, before + amount));
+  game.bonds[id] = after;
+  return after - before;
+}
+
+/** Un nouvel ami, d'âge proche de celui du joueur. */
+export function befriend(game: Game, rng: Rng): Person {
+  const { player } = game;
+  const age = Math.max(
+    0,
+    player.person.age + randInt(rng, -FRIEND_AGE_SPREAD, FRIEND_AGE_SPREAD),
+  );
+  const friend = newPerson(
+    rng,
+    player.culture,
+    randomGender(rng),
+    age,
+    randomAppearance(rng, profileOf(player.culture)),
+  );
+  game.people[friend.id] = friend;
+  game.bonds[friend.id] = BOND.friend;
+  game.friends.push(friend.id);
+  return friend;
+}
+
+/** Fin d'une amitié : l'ami quitte le registre et libère sa place. */
+export function removeFriend(game: Game, id: PersonId): void {
+  game.friends = game.friends.filter((f) => f !== id);
+  game.socialized = game.socialized.filter((f) => f !== id);
+  delete game.people[id];
+  delete game.bonds[id];
+}
+
+/** Fin de l'année sociale : érosion pour ceux qu'on n'a pas vus, puis budget d'interactions remis à neuf. */
+export function socialYear(game: Game): LifeLog[] {
+  const log: LifeLog[] = [];
+  for (const id of Object.keys(game.bonds)) {
+    const person = game.people[id];
+    if (!person?.alive || game.socialized.includes(id)) continue;
+
+    const isFriend = game.friends.includes(id);
+    shiftBond(game, id, -(isFriend ? EROSION.friend : EROSION.family));
+    if (isFriend && game.bonds[id] === 0) {
+      removeFriend(game, id);
+      log.push({ kind: "friendship_ended", name: person.name });
+    }
+  }
+  game.socialized = [];
+  game.interactionsLeft = INTERACTIONS_PER_YEAR;
+  return log;
+}
+
+// --- Mariage et naissances ----------------------------------------------------
 
 /** Mariage : crée le conjoint et le relie au joueur dans les deux sens. */
 export function marry(game: Game, rng: Rng): void {
@@ -127,21 +207,26 @@ export function rollBirths(
   );
 }
 
-/** Vieillit tout l'entourage. Seuls les décès de proches suivis (parent, fratrie, conjoint, enfant) sont racontés. */
+// --- Année -----------------------------------------------------------------------
+
+/**
+ * Vieillit tout l'entourage. Seuls les décès de proches suivis (famille, amis) sont racontés ;
+ * un ami mort libère sa place.
+ */
 export function agePeople(game: Game, rng: Rng): LifeLog[] {
   const log: LifeLog[] = [];
   for (const person of Object.values(game.people)) {
     if (!ageOneYear(person, rng, 1)) continue;
-    const relation = relationOf(game.player.person, person);
-    if (relation) {
-      log.push({
-        kind: "relative_died",
-        relation,
-        gender: person.gender,
-        name: person.name,
-        age: person.age,
-      });
-    }
+    const relation = tieOf(game, person);
+    if (!relation) continue;
+    log.push({
+      kind: "relative_died",
+      relation,
+      gender: person.gender,
+      name: person.name,
+      age: person.age,
+    });
+    if (relation === "friend") removeFriend(game, person.id);
   }
   return [...log, ...rollBirths(game, rng)];
 }

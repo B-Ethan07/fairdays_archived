@@ -12,18 +12,21 @@ export type Translate = (
 ) => string;
 
 /** Variables de texte d'un résultat. Valeurs absolues : le texte dit « perd » ou « gagne ». */
-function effectArgs(effects: Effect[]): Record<string, number> {
-  const args: Record<string, number> = {};
+function effectArgs(effects: Effect[]): Record<string, string | number> {
+  const args: Record<string, string | number> = {};
   for (const e of effects) {
     if (
       e.kind === "health" ||
       e.kind === "money" ||
       e.kind === "reputation" ||
-      e.kind === "family_estate"
+      e.kind === "family_estate" ||
+      e.kind === "bond"
     ) {
       args[e.kind] = Math.abs(e.amount);
     } else if (e.kind === "stat") {
       args[e.stat] = Math.abs(e.amount);
+    } else if (e.kind === "friend_made") {
+      args.name = e.name;
     }
   }
   return args;
@@ -34,7 +37,12 @@ function outcomeText(log: EventOutcome, t: Translate): string {
   const key = log.choiceId
     ? `life.${log.eventId}.${log.choiceId}.outcome_${n}`
     : `life.${log.eventId}.outcome_${n}`;
-  const lines = [t(key, effectArgs(log.effects))];
+  // `name` : la personne visée par une interaction (sinon, un nouvel ami).
+  const args = {
+    ...effectArgs(log.effects),
+    ...(log.targetName ? { name: log.targetName } : {}),
+  };
+  const lines = [t(key, args)];
   for (const e of log.effects) {
     if (e.kind === "tuition") {
       lines.push(t(`education.tuition.${e.payer}`, { amount: e.amount }));
@@ -97,6 +105,8 @@ export function renderLog(log: LifeLog, t: Translate): string {
       return t(`event.relative_born.${log.relation}.${log.gender}`, {
         name: log.name,
       });
+    case "friendship_ended":
+      return t("event.friendship_ended", { name: log.name });
     case "inherited":
       return t(
         log.heirs === 1 ? "event.inherited.one" : "event.inherited.other",

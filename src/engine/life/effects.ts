@@ -1,5 +1,6 @@
 import { weightedPick, type Rng } from "../core/rng";
 import { addStat } from "../core/stats";
+import type { Person } from "../people/person";
 import {
   beginApprenticeship,
   ENTRY_RANK,
@@ -16,7 +17,7 @@ import {
   startUniversity,
 } from "./education";
 import { universityFundingFor } from "./conditions";
-import { marry } from "./family";
+import { befriend, marry, removeFriend, shiftBond } from "./family";
 import type { Game } from "./game";
 import type { EventOutcome } from "./log";
 import type { Effect, Outcome } from "./schema";
@@ -29,8 +30,14 @@ const clamp = (v: number, lo: number, hi: number) =>
 /**
  * Applique un effet et renvoie ce qui a réellement changé.
  * Les plafonds (santé, argent) sont appliqués ici, donc le journal reflète la réalité.
+ * `target` : la personne visée par une interaction (effets `bond` et `end_friendship`).
  */
-export function applyEffect(game: Game, effect: Effect, rng: Rng): Effect {
+export function applyEffect(
+  game: Game,
+  effect: Effect,
+  rng: Rng,
+  target?: Person,
+): Effect {
   const p = game.player;
   switch (effect.kind) {
     case "health": {
@@ -53,6 +60,11 @@ export function applyEffect(game: Game, effect: Effect, rng: Rng): Effect {
       p.family.estate += applied;
       return { kind: "family_estate", amount: applied };
     }
+    case "bond":
+      return {
+        kind: "bond",
+        amount: target ? shiftBond(game, target.id, effect.amount) : 0,
+      };
     case "stat": {
       const before = p.stats[effect.stat];
       p.stats = addStat(p.stats, effect.stat, effect.amount);
@@ -70,6 +82,11 @@ export function applyEffect(game: Game, effect: Effect, rng: Rng): Effect {
       return effect;
     case "marry":
       marry(game, rng);
+      return effect;
+    case "befriend":
+      return { kind: "friend_made", name: befriend(game, rng).name };
+    case "end_friendship":
+      if (target) removeFriend(game, target.id);
       return effect;
     case "apprentice":
       // L'apprentissage remplace l'école et prend le métier de la famille.
@@ -105,6 +122,7 @@ export function applyEffect(game: Game, effect: Effect, rng: Rng): Effect {
       return { kind: "tuition", payer: funding.payer, amount: funding.amount };
     }
     case "tuition":
+    case "friend_made":
       return effect;
   }
 }
@@ -116,9 +134,19 @@ export function applyOutcome(
   choiceId: string | null,
   outcomes: Outcome[],
   rng: Rng,
+  target?: Person,
 ): EventOutcome {
   const indexes = outcomes.map((_, i) => i);
   const index = weightedPick(rng, indexes, (i) => outcomes[i].weight);
-  const effects = outcomes[index].effects.map((e) => applyEffect(game, e, rng));
-  return { kind: "event_outcome", eventId, choiceId, outcome: index, effects };
+  const effects = outcomes[index].effects.map((e) =>
+    applyEffect(game, e, rng, target),
+  );
+  return {
+    kind: "event_outcome",
+    eventId,
+    choiceId,
+    outcome: index,
+    effects,
+    ...(target ? { targetName: target.name } : {}),
+  };
 }

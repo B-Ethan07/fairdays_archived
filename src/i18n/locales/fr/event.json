@@ -17,6 +17,10 @@
       "child": {
         "male": "Ton fils {name} meurt à {age} ans.",
         "female": "Ta fille {name} meurt à {age} ans."
+      },
+      "friend": {
+        "male": "Ton ami {name} meurt à {age} ans.",
+        "female": "Ta amie {name} meurt à {age} ans."
       }
     },
     "relative_born": {
@@ -38,6 +42,8 @@
     "apprenticeship_income": "Ton travail d'apprenti te rapporte {amount} deniers.",
     "graduate_income": "Ton travail de diplômé te rapporte {amount} deniers.",
     "career_income": "Ton métier te rapporte {amount} deniers.",
-    "career_promotion": "Tes efforts sont récompensés : tu atteins le rang {rank}."
+    "career_promotion": "Tes efforts sont récompensés : tu atteins le rang {rank}.",
+    "friendship_ended": "Ton amitié avec {name} est terminée.",
+    "friendship_bonded": "Tu passes du temps avec {name} et ton amitié s'approfondit."
   }
 }

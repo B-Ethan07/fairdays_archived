@@ -16,6 +16,7 @@ export type SimpleCondition =
   | "no_career"
   | "not_in_school"
   | "has_track_choice"
+  | "friends_below_max"
   | "can_study";
 
 export type Condition =
@@ -48,11 +49,13 @@ export type SimpleEffect =
   | "apprentice"
   | "graduate"
   | "quit_career"
-  | "leave_school";
+  | "leave_school"
+  | "befriend"
+  | "end_friendship";
 
 export type Effect =
   | {
-      kind: "health" | "money" | "reputation" | "family_estate";
+      kind: "health" | "money" | "reputation" | "family_estate" | "bond";
       amount: number;
     }
   | { kind: "stat"; stat: Stat; amount: number }
@@ -60,8 +63,8 @@ export type Effect =
   | { kind: SimpleEffect }
   | { kind: "start_career"; career: string }
   | { kind: "choose_track" | "start_university"; filiere: string }
-  /** Produit par le moteur lors d'une inscription. Jamais lu depuis le JSON. */
-  | { kind: "tuition"; payer: Payer; amount: number };
+  | { kind: "tuition"; payer: Payer; amount: number }
+  | { kind: "friend_made"; name: string };
 
 export interface Outcome {
   weight: number;
@@ -169,6 +172,7 @@ const SIMPLE_CONDITIONS: readonly string[] = [
   "not_in_school",
   "has_track_choice",
   "can_study",
+  "friends_below_max",
 ];
 
 const SIMPLE_EFFECTS: readonly string[] = [
@@ -177,6 +181,8 @@ const SIMPLE_EFFECTS: readonly string[] = [
   "graduate",
   "quit_career",
   "leave_school",
+  "befriend",
+  "end_friendship",
 ];
 
 export function parseCondition(raw: unknown): Condition {
@@ -239,6 +245,7 @@ export function parseEffect(raw: unknown): Effect {
   switch (key) {
     case "health":
     case "money":
+    case "bond":
     case "reputation":
     case "family_estate":
       return { kind: key, amount: asNumber(arg) };

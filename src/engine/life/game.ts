@@ -5,7 +5,12 @@ import { ageOneYear, type Person, type PersonId } from "../people/person";
 import { performActivity } from "./activities";
 import { applyOutcome } from "./effects";
 import { availableChoices, eventDef, eventDefs, isAvailable } from "./events";
-import { agePeople, inherit } from "./family";
+import {
+  agePeople,
+  INTERACTIONS_PER_YEAR,
+  inherit,
+  socialYear,
+} from "./family";
 import type { LifeLog } from "./log";
 import type { EventDef } from "./schema";
 import { WORK_MIN_AGE, isApprentice, yearly as careerYearly } from "./career";
@@ -31,6 +36,12 @@ export interface Game {
   player: Character;
   /** Tous les autres personnages, par id. Les liens (parents, conjoint) sont dans `Person`. */
   people: Record<PersonId, Person>;
+  /** Amis du joueur (MAX_FRIENDS au plus), sous-ensemble de `people`. */
+  friends: PersonId[];
+  /** Personnes vues cette année : elles échappent à l'érosion. */
+  socialized: PersonId[];
+  /** Interactions restantes cette année. */
+  interactionsLeft: number;
   /** Proximité (0–100) du joueur avec chaque personne de `people`. */
   bonds: Record<PersonId, number>;
   /** Id de l'événement à choix en attente de décision. */
@@ -54,6 +65,9 @@ export function createGame(rng: Rng): Game {
     player,
     people,
     bonds,
+    friends: [],
+    socialized: [],
+    interactionsLeft: INTERACTIONS_PER_YEAR,
     pendingEvent: null,
     flags: [],
     eventHistory: {},
@@ -121,6 +135,7 @@ export function nextYear(
 
   log.push(...workYear(game, rng, options.workHard ?? false));
   log.push(...agePeople(game, rng));
+  log.push(...socialYear(game));
   log.push(...inherit(game));
   log.push(...rollLifeEvent(game, rng));
   return log;

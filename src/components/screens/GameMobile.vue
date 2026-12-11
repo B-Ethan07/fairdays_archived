@@ -5,7 +5,7 @@ import { useGameStore } from "../../stores/game";
 import LocaleSwitcher from "../LocaleSwitcher.vue";
 import ActivityList from "../game/ActivityList.vue";
 import CharacterSheet from "../game/CharacterSheet.vue";
-import FamilyPanel from "../game/FamilyPanel.vue";
+import SocialPanel from "../game/SocialPanel.vue";
 import HardToggles from "../game/HardToggles.vue";
 import LifeLog from "../game/LifeLog.vue";
 import PlaybackControls from "../game/PlaybackControls.vue";
@@ -113,8 +113,8 @@ onMounted(scrollToBottom);
             <HardToggles />
         </BottomSheet>
 
-        <BottomSheet v-model="familyOpen" :title="t('ui.family')">
-            <FamilyPanel />
+        <BottomSheet v-model="familyOpen" :title="t('ui.social')">
+            <SocialPanel />
         </BottomSheet>
 
         <BottomSheet v-model="activityOpen" :title="t('ui.activity')">

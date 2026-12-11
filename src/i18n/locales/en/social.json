@@ -1,0 +1,40 @@
+{
+  "social": {
+    "status": "Interactions left this year: {left} · Friends: {friends}/{max}",
+    "profile": "Profile",
+    "bond": "Bond {value}",
+    "no_budget": "No interactions left this year.",
+    "tie": {
+      "parent": "Parent",
+      "sibling": "Sibling",
+      "spouse": "Spouse",
+      "child": "Child",
+      "friend": "Friend"
+    }
+  },
+  "life": {
+    "spend_time": {
+      "label": "Spend time together",
+      "outcome_1": "You spend a warm day with {name}. Bond +{bond}.",
+      "outcome_2": "A quiet moment with {name}. Bond +{bond}."
+    },
+    "give_gift": {
+      "label": "Give a gift (3 d.)",
+      "outcome_1": "{name} is delighted with your gift. Bond +{bond}, -{money} d.",
+      "outcome_2": "{name} thanks you politely. Bond +{bond}, -{money} d."
+    },
+    "ask_help": {
+      "label": "Ask for help",
+      "outcome_1": "{name} slips you {money} deniers. Bond -{bond}.",
+      "outcome_2": "{name} cannot help you this time. Bond -{bond}."
+    },
+    "make_up": {
+      "label": "Make amends",
+      "outcome_1": "You and {name} patch things up. Bond +{bond}."
+    },
+    "end_friendship": {
+      "label": "End the friendship",
+      "outcome_1": "You part ways with {name}."
+    }
+  }
+}

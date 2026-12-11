@@ -29,3 +29,10 @@ export { CULTURES, type CultureId } from "./world/names";
 export { mulberry32, type Rng } from "./core/rng";
 export { STATS, type Stat, type Stats } from "./core/stats";
 export { classData } from "./world/social";
+export {
+  interact,
+  availableInteractions,
+  type InteractionDef,
+} from "./life/interactions";
+export { MAX_FRIENDS, INTERACTIONS_PER_YEAR, tieOf } from "./life/family";
+export { childrenOf, type Tie } from "./people/relations";

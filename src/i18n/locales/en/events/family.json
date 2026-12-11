@@ -35,6 +35,17 @@
     },
     "family_gift": {
       "outcome_1": "A relative slips you a few coins: you gain {money} deniers."
+    },
+    "friend_offer": {
+      "prompt": "Someone your age takes a liking to you and offers to be friends.",
+      "accept": {
+        "label": "Become friends.",
+        "outcome_1": "{name} becomes your friend."
+      },
+      "decline": {
+        "label": "Politely decline.",
+        "outcome_1": "You keep to yourself."
+      }
     }
   }
 }

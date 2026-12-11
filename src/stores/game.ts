@@ -13,6 +13,8 @@ import {
   pendingEventDef,
   resolveEventChoice,
   familyOf,
+  interact as interactWith,
+  type PersonId,
   type Game,
   type LifeLog,
   type Stat,
@@ -188,12 +190,32 @@ export const useGameStore = defineStore("game", () => {
     step();
   }
 
+  function record(log: LifeLog) {
+    const g = game.value;
+    if (!g) return;
+    const last = years.value.at(-1);
+    if (last) last.logs.push(log);
+    else
+      years.value.push({
+        age: g.player.person.age,
+        money: g.player.money,
+        logs: [log],
+      });
+  }
+
   /** Le résultat du choix s'ajoute à la dernière année du journal. L'auto ne reprend pas. */
   function choose(index: number) {
     const g = game.value;
     if (!g || g.pendingEvent === null) return;
     const log = resolveEventChoice(g, rng, index);
-    years.value.at(-1)?.logs.push(log);
+    record(log);
+  }
+
+  function interact(personId: PersonId, interactionId: string) {
+    const g = game.value;
+    if (!g) return;
+    const log = interactWith(g, rng, personId, interactionId);
+    if (log) record(log);
   }
 
   // --- Mode auto ------------------------------------------------------------
@@ -265,6 +287,7 @@ export const useGameStore = defineStore("game", () => {
     toggleStudyHard,
     advance,
     choose,
+    interact,
     play,
     pause,
     toggleAuto,

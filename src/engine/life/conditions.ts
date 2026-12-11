@@ -12,6 +12,7 @@ import {
 } from "./education";
 import type { Game } from "./game";
 import type { Condition } from "./schema";
+import { MAX_FRIENDS } from "./family";
 
 /** Financement de l'université pour ce personnage (null si personne ne peut payer). */
 export function universityFundingFor(
@@ -76,6 +77,8 @@ export function holds(condition: Condition, game: Game): boolean {
       return spouseOf(game.people, p.person)?.alive === true;
     case "not_married":
       return spouseOf(game.people, p.person)?.alive !== true;
+    case "friends_below_max":
+      return game.friends.length < MAX_FRIENDS;
     case "apprenticed":
       return p.career.apprenticeship !== "never";
     case "not_apprenticed":
